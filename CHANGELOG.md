@@ -46,6 +46,8 @@ dépendances transitives.
   RCE via OOM corruption #1609
 - [CVE-2026-109619](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp) (criticité CRITIQUE)
   RCE via stale global state #1609
+- Une enveloppe Actes refusée sur la vérification PAdES liste tous les fichiers en erreur, et plus seulement le
+  premier. #1602
 
 ## [5.1.19] - 2026-10-12
 

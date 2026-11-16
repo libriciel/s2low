@@ -264,13 +264,60 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
         $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
-        $this->assertEquals(
-            "Enveloppe invalide : Problème sur 10_DE-002-000000000-20181001-201810241655-CC-1-1_1.pdf : erreur de test",
+        $this->assertSame(
+            "Enveloppe invalide : Problème sur 10_DE-002-000000000-20181001-201810241655-CC-1-1_1.pdf : erreur de test"
+            . " ; Problème sur 99_CO-002-000000000-20181001-201810241655-CC-1-1_2.pdf : erreur de test",
             $transaction_info['message']
         );
         $logsSQL = $this->getObjectInstancier()->get(LogsSQL::class);
         $liste = $logsSQL->getLastLog();
         $this->assertMatchesRegularExpression("#Transaction.*[0-9]* : passage à l'état erreur#", $liste['message']);
+    }
+
+    public function testReportsOnlyTheInvalidFilesWhenOthersAreValid(): void
+    {
+        $padesMock = $this->getMockBuilder(PadesValid::class)->disableOriginalConstructor()->getMock();
+        $padesMock->method('validate')->willReturnCallback(
+            static function (string $filepath): bool {
+                if (str_starts_with(basename($filepath), '99_CO')) {
+                    throw new Exception('signature invalide');
+                }
+                return true;
+            }
+        );
+
+        $transaction_id = $this->validateAll(
+            __DIR__ . '/../../fixtures/ok/abc-TACT--000000000--20181024-4.tar.gz',
+            padesMock: $padesMock
+        );
+
+        $transaction_info = $this->getActesTransactionsSQL()->getLastTransactionWorkflowInfo($transaction_id);
+        $this->assertSame(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
+        $this->assertSame(
+            'Enveloppe invalide : Problème sur 99_CO-002-000000000-20181001-201810241655-CC-1-1_2.pdf'
+            . ' : signature invalide',
+            $transaction_info['message']
+        );
+    }
+
+    public function testKeepsTransactionPostedWhenPadesValidFailsAfterAnInvalidFile(): void
+    {
+        $padesMock = $this->getMockBuilder(PadesValid::class)->disableOriginalConstructor()->getMock();
+        $padesMock->method('validate')->willReturnOnConsecutiveCalls(
+            $this->throwException(new Exception('signature invalide')),
+            $this->throwException(new RecoverableException('pades-valid injoignable'))
+        );
+        $data = $this->createOneTransaction(__DIR__ . '/../../fixtures/ok/abc-TACT--000000000--20181024-4.tar.gz');
+
+        try {
+            $this->getActesAnalysFichierAEnvoyerWorker($padesMock)->work($data['envelope_id']);
+            $this->fail('Une RecoverableException était attendue');
+        } catch (RecoverableException $e) {
+            $this->assertSame('pades-valid injoignable', $e->getMessage());
+        }
+
+        $transaction_info = $this->getActesTransactionsSQL()->getInfo($data['transaction_id']);
+        $this->assertSame(ActesStatusSQL::STATUS_POSTE, $transaction_info['last_status_id']);
     }
 
     /**

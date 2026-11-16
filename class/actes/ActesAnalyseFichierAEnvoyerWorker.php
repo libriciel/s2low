@@ -10,6 +10,7 @@ use S2lowLegacy\Class\RecoverableException;
 use S2lowLegacy\Class\TmpFolder;
 use S2lowLegacy\Class\WorkerScript;
 use Exception;
+use Libriciel\LibActes\ArchiveData;
 use Libriciel\LibActes\ArchiveValidator;
 use S2low\Services\PdfValidator;
 
@@ -155,23 +156,43 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
     /**
      * @throws RecoverableException
      */
-    private function validatePades($archive_filepath, $tmp_dir): void
+    private function validatePades(string $archive_filepath, string $tmp_dir): void
     {
         $archive = new \Libriciel\LibActes\Archive();
 
         $archiveData = $archive->getArchiveDataFromTarball($archive_filepath, $tmp_dir);
 
+        $errorMessages = [];
+        foreach ($this->getFilePaths($archiveData) as $filepath) {
+            try {
+                $this->validatePADESOneFile($filepath);
+            } catch (RecoverableException $e) {
+                throw $e;
+            } catch (Exception $e) {
+                $errorMessages[] = $e->getMessage();
+            }
+        }
+
+        if ($errorMessages !== []) {
+            throw new Exception(implode(' ; ', $errorMessages));
+        }
+    }
+
+    private function getFilePaths(ArchiveData $archiveData): array
+    {
+        $filePaths = [];
         foreach ($archiveData->fichierXML as $fichierXML) {
             foreach ($fichierXML->getFileList() as $filekey) {
                 if (is_array($fichierXML->$filekey)) {
-                    foreach ($fichierXML->$filekey as $i => $filepath) {
-                        $this->validatePADESOneFile($filepath);
+                    foreach ($fichierXML->$filekey as $filepath) {
+                        $filePaths[] = $filepath;
                     }
                 } else {
-                    $this->validatePADESOneFile($fichierXML->$filekey);
+                    $filePaths[] = $fichierXML->$filekey;
                 }
             }
         }
+        return $filePaths;
     }
 
     /**
