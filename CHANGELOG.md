@@ -11,6 +11,10 @@ dépendances transitives.
 - Ajout d'index sur la récupération des droits des utilisateurs, des modules des collectivités et des fichiers joints
   des mails sécurisés #1646
 
+### Corrections
+
+- Les listes de transactions Actes et Helios affichent le nombre de pages correspondant aux transactions filtrées. #1628
+
 ## [5.1.23] - 2026-12-14
 
 ### Corrections
