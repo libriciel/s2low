@@ -13,7 +13,11 @@ include:
   - component: $LIBRICIEL_CATALOG_PATH/vulnerability-scan/container@2.0.0
     inputs:
       image: "${CONTAINER_IMAGE}"
-      needs: [ "build" ]
+      needs:
+        - job: build
+          optional: true
+        - job: build_no_cache
+          optional: true
   - component: $LIBRICIEL_CATALOG_PATH/project-standards/check-libriciel-standards@3.1.0
   - component: $LIBRICIEL_CATALOG_PATH/software-release/publish-compose@3.5.0
   - component: $LIBRICIEL_CATALOG_PATH/sbom-manager/build@2.0.1
