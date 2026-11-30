@@ -57,7 +57,7 @@ phpcbf: docker-compose-up ## Fix all code style errors
 	$(DOCKER_COMPOSE_EXEC) phpcbf
 
 npm-install: docker-compose-up ## Install npm modules
-	$(DOCKER_COMPOSE) run -it webpack npm update
+	$(DOCKER_COMPOSE) run -it webpack npm install
 
 webpack: docker-compose-up ## Compile webpack assets
 	$(DOCKER_COMPOSE) run -it webpack npx webpack --config webpack.config.js
