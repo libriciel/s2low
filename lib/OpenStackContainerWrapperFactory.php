@@ -7,10 +7,15 @@ use Psr\Log\LoggerInterface;
 
 class OpenStackContainerWrapperFactory
 {
+    private const CONNECT_TIMEOUT_SECONDS = 10;
+    private const STALLED_TRANSFER_TIMEOUT_SECONDS = 60;
+
     private LoggerInterface $logger;
 
-    public function __construct(LoggerInterface $logger)
-    {
+    public function __construct(
+        LoggerInterface $logger,
+        private readonly int $stalledTransferTimeoutSeconds = self::STALLED_TRANSFER_TIMEOUT_SECONDS
+    ) {
         $this->logger = $logger;
     }
 
@@ -26,7 +31,15 @@ class OpenStackContainerWrapperFactory
                 'name' => $configuration->openstack_username,
                 'password' => $configuration->openstack_password,
                 'domain' => ['name' => 'Default']
-            ]
+            ],
+            'requestOptions' => [
+                'connect_timeout' => self::CONNECT_TIMEOUT_SECONDS,
+                // Pas d'option « timeout » : elle borne la durée totale et couperait l'envoi des gros fichiers.
+                'curl' => [
+                    CURLOPT_LOW_SPEED_LIMIT => 1,
+                    CURLOPT_LOW_SPEED_TIME => $this->stalledTransferTimeoutSeconds,
+                ],
+            ],
         ];
 
         $openStack = new OpenStack($parametres);
