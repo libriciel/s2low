@@ -178,6 +178,7 @@ class OpenStackSwiftWrapper
      * @param $container_name
      * @param $filename
      * @return bool|ResponseInterface
+     * @throws PausingQueueException
      */
 
     public function fileExistsOnCloud($container_name, $filename): bool|ResponseInterface
@@ -185,7 +186,7 @@ class OpenStackSwiftWrapper
         try {
             $containerWrapper = $this->openStackContainersStore->getContainerWrapper($container_name);
             return $containerWrapper->objectExists($filename);
-        } catch (Exception $e) {
+        } catch (UnrecoverableException) {
             return false;
         }
     }

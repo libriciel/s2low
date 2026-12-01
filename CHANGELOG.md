@@ -4,6 +4,14 @@ Ce changelog documente les correctifs de sécurité identifiés lors de la publi
 l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les
 dépendances transitives.
 
+## [Unreleased]
+
+### Corrections
+
+- Les processus qui échangent avec le cloud (ménage, envoi des fichiers) ne restent plus bloqués quand le cloud ne
+  répond pas : la requête est abandonnée après une minute sans échange, et le processus se met en pause après plusieurs
+  échecs consécutifs au lieu de poursuivre fichier après fichier.
+
 ## [5.1.22] - 2026-11-30
 
 ### Corrections
