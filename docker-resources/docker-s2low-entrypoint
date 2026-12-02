@@ -50,4 +50,9 @@ then
   export OPENSTACK_ENABLE=false
 fi
 
+if [ ! "${HELIOS_NB_PROCESS_MENAGE_PES_RETOUR}" ]
+then
+  export HELIOS_NB_PROCESS_MENAGE_PES_RETOUR=1
+fi
+
 exec "$@"

@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\helios;
 
+use S2lowLegacy\Class\FilePartition;
 use S2lowLegacy\Class\IWorker;
 use Exception;
 
@@ -11,7 +12,8 @@ class HeliosMenagePesRetourWorker implements IWorker
     private const NB_DAYS_IN_DISK = 15;
 
     public function __construct(
-        private PESRetourCloudStorage $pesRetourCloudStorage
+        private PESRetourCloudStorage $pesRetourCloudStorage,
+        private readonly FilePartition $partition
     ) {
     }
 
@@ -37,7 +39,7 @@ class HeliosMenagePesRetourWorker implements IWorker
      */
     public function work($data)
     {
-        $this->pesRetourCloudStorage->deleteFilesOnDisk(self::NB_DAYS_IN_DISK, true);
+        $this->pesRetourCloudStorage->deleteFilesOnDisk(self::NB_DAYS_IN_DISK, true, $this->partition);
     }
 
     public function getMutexName($data): string

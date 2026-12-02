@@ -6,6 +6,7 @@ namespace S2low\Tests\S2lowLegacy\Class\helios;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use S2lowLegacy\Class\FilePartition;
 use S2lowLegacy\Class\helios\HeliosMenagePesRetourWorker;
 use S2lowLegacy\Class\helios\PESRetourCloudStorable;
 use S2lowLegacy\Class\helios\PESRetourCloudStorage;
@@ -16,6 +17,7 @@ use S2lowLegacy\Model\HeliosRetourSQL;
 final class HeliosMenagePesRetourWorkerTest extends TestCase
 {
     private const THIRTY_DAYS_IN_SECONDS = 30 * 86400;
+    private const PARTITION_COUNT = 3;
 
     private TmpFolder $tmpFolder;
     private string $heliosResponsesRoot;
@@ -65,6 +67,45 @@ final class HeliosMenagePesRetourWorkerTest extends TestCase
         self::assertFileExists($acquitPath);
     }
 
+    public function testDeletesOnlyFilesOfItsPartition(): void
+    {
+        $partition = new FilePartition(1, self::PARTITION_COUNT);
+        $pesRetourPaths = $this->createOldPesRetourFiles();
+
+        $this->createWorkerWithEveryFileInCloud($partition)->work(1);
+
+        foreach ($pesRetourPaths as $pesRetourPath) {
+            self::assertSame(
+                !$partition->contains(basename($pesRetourPath)),
+                file_exists($pesRetourPath),
+                $pesRetourPath
+            );
+        }
+    }
+
+    public function testAllPartitionsTogetherDeleteEveryFile(): void
+    {
+        $pesRetourPaths = $this->createOldPesRetourFiles();
+
+        for ($index = 0; $index < self::PARTITION_COUNT; $index++) {
+            $this->createWorkerWithEveryFileInCloud(new FilePartition($index, self::PARTITION_COUNT))->work(1);
+        }
+
+        foreach ($pesRetourPaths as $pesRetourPath) {
+            self::assertFileDoesNotExist($pesRetourPath);
+        }
+    }
+
+    private function createOldPesRetourFiles(): array
+    {
+        return array_map(
+            fn(int $number): string => $this->createOldResponseFile(
+                sprintf('PES2R_RCE_P_250_00_%06d_20261125_20261125_20261126035554.xml', $number)
+            ),
+            range(1, 30)
+        );
+    }
+
     private function createOldResponseFile(string $filename): string
     {
         $path = $this->heliosResponsesRoot . '/' . $filename;
@@ -74,8 +115,9 @@ final class HeliosMenagePesRetourWorkerTest extends TestCase
         return $path;
     }
 
-    private function createWorkerWithEveryFileInCloud(): HeliosMenagePesRetourWorker
-    {
+    private function createWorkerWithEveryFileInCloud(
+        FilePartition $partition = new FilePartition(0, 1)
+    ): HeliosMenagePesRetourWorker {
         $openStackSwiftWrapper = $this->createStub(OpenStackSwiftWrapper::class);
         $openStackSwiftWrapper->method('fileExistsOnCloud')->willReturn(true);
 
@@ -85,7 +127,8 @@ final class HeliosMenagePesRetourWorkerTest extends TestCase
                 $openStackSwiftWrapper,
                 new NullLogger(),
                 true
-            )
+            ),
+            $partition
         );
     }
 }

@@ -4,6 +4,13 @@ Ce changelog documente les correctifs de sécurité identifiés lors de la publi
 l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les
 dépendances transitives.
 
+## [Unreleased]
+
+### Ajouts
+
+- Le ménage des PES Retour sur le disque peut être réparti entre plusieurs processus avec la variable
+  `HELIOS_NB_PROCESS_MENAGE_PES_RETOUR` (1 par défaut) : chaque processus traite une part distincte des fichiers.
+
 ## [5.1.22] - 2026-11-30
 
 ### Corrections

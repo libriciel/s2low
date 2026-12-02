@@ -155,12 +155,11 @@ class CloudStorage
         }
     }
 
-    /**
-     * @param int $no_access_during_nb_days
-     * @param bool $do
-     */
-    public function deleteFilesOnDisk(int $no_access_during_nb_days = 9999, bool $do = true): void
-    {
+    public function deleteFilesOnDisk(
+        int $no_access_during_nb_days = 9999,
+        bool $do = true,
+        FilePartition $partition = new FilePartition(0, 1)
+    ): void {
 
         $sigtermHandler = SigTermHandler::getInstance();
 
@@ -169,6 +168,9 @@ class CloudStorage
         foreach ($finder as $file) {
             if ($sigtermHandler->isSigtermCalled()) {
                 break;
+            }
+            if (!$partition->contains($file->getFilename())) {
+                continue;
             }
             $fileDontExist = $file->getRealPath() === false;
             if ($fileDontExist) {

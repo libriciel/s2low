@@ -496,6 +496,9 @@ services:
   S2lowLegacy\Class\CustomizableWorkerRunner:
     autowire: false
 
+  S2lowLegacy\Class\FilePartition:
+    autowire: false
+
   S2lowLegacy\Class\JobFetcherFromDB:
     autowire: false
 
@@ -639,6 +642,9 @@ services:
     arguments:
       $logger: '@monolog.logger.request'
       $openstack_enable: '%app.openstack_enable%'
+
+  S2lowLegacy\Class\helios\HeliosMenagePesRetourWorker:
+    autowire: false
 
   S2lowLegacy\Class\mailsec\MailIncludedFilesCloudStorable:
     public: true
