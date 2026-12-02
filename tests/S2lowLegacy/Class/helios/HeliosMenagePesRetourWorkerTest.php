@@ -71,15 +71,39 @@ final class HeliosMenagePesRetourWorkerTest extends TestCase
     {
         $partition = new FilePartition(1, self::PARTITION_COUNT);
         $pesRetourPaths = $this->createOldPesRetourFiles();
+        $ownedPaths = array_filter($pesRetourPaths, fn(string $path): bool => $partition->contains(basename($path)));
+        $foreignPaths = array_diff($pesRetourPaths, $ownedPaths);
+        self::assertNotEmpty($ownedPaths);
+        self::assertNotEmpty($foreignPaths);
 
         $this->createWorkerWithEveryFileInCloud($partition)->work(1);
 
-        foreach ($pesRetourPaths as $pesRetourPath) {
-            self::assertSame(
-                !$partition->contains(basename($pesRetourPath)),
-                file_exists($pesRetourPath),
-                $pesRetourPath
-            );
+        foreach ($ownedPaths as $ownedPath) {
+            self::assertFileDoesNotExist($ownedPath);
+        }
+        foreach ($foreignPaths as $foreignPath) {
+            self::assertFileExists($foreignPath);
+        }
+    }
+
+    public function testQueriesCloudOnlyForFilesOfItsPartition(): void
+    {
+        $partition = new FilePartition(1, self::PARTITION_COUNT);
+        $this->createOldPesRetourFiles();
+        $queriedFilenames = [];
+        $openStackSwiftWrapper = $this->createStub(OpenStackSwiftWrapper::class);
+        $openStackSwiftWrapper->method('fileExistsOnCloud')->willReturnCallback(
+            function (string $containerName, string $filename) use (&$queriedFilenames): bool {
+                $queriedFilenames[] = $filename;
+                return true;
+            }
+        );
+
+        $this->createWorker($openStackSwiftWrapper, $partition)->work(1);
+
+        self::assertNotEmpty($queriedFilenames);
+        foreach ($queriedFilenames as $queriedFilename) {
+            self::assertTrue($partition->contains($queriedFilename), $queriedFilename);
         }
     }
 
@@ -121,6 +145,13 @@ final class HeliosMenagePesRetourWorkerTest extends TestCase
         $openStackSwiftWrapper = $this->createStub(OpenStackSwiftWrapper::class);
         $openStackSwiftWrapper->method('fileExistsOnCloud')->willReturn(true);
 
+        return $this->createWorker($openStackSwiftWrapper, $partition);
+    }
+
+    private function createWorker(
+        OpenStackSwiftWrapper $openStackSwiftWrapper,
+        FilePartition $partition
+    ): HeliosMenagePesRetourWorker {
         return new HeliosMenagePesRetourWorker(
             new PESRetourCloudStorage(
                 new PESRetourCloudStorable($this->createStub(HeliosRetourSQL::class), $this->heliosResponsesRoot),

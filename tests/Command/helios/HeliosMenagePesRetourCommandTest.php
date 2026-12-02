@@ -7,12 +7,40 @@ namespace S2low\Tests\Command\helios;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use S2low\Command\Helios\Workers\HeliosMenagePesRetourCommand;
+use S2lowLegacy\Class\helios\HeliosMenagePesRetourWorker;
 use S2lowLegacy\Class\helios\PESRetourCloudStorage;
+use S2lowLegacy\Class\JobFetcherFromDB;
+use S2lowLegacy\Class\WorkerRunner;
 use S2lowLegacy\Class\WorkerRunnerBuilder;
 use Symfony\Component\Console\Tester\CommandTester;
 
 final class HeliosMenagePesRetourCommandTest extends TestCase
 {
+    public static function validOptions(): iterable
+    {
+        yield 'sans option' => [[]];
+        yield 'dernière partition' => [['--partition-index' => '4', '--partition-count' => '5']];
+    }
+
+    /**
+     * @dataProvider validOptions
+     */
+    public function testRunsMenageWorkerWithValidOptions(array $options): void
+    {
+        $workerRunner = $this->createMock(WorkerRunner::class);
+        $workerRunner->expects(self::once())->method('work')->willReturn(true);
+        $workerRunnerBuilder = $this->createMock(WorkerRunnerBuilder::class);
+        $workerRunnerBuilder->expects(self::once())
+            ->method('script')
+            ->with(self::isInstanceOf(HeliosMenagePesRetourWorker::class), JobFetcherFromDB::class)
+            ->willReturn($workerRunner);
+        $commandTester = $this->createCommandTester($workerRunnerBuilder);
+
+        $commandTester->execute($options);
+
+        $commandTester->assertCommandIsSuccessful();
+    }
+
     public static function invalidOptions(): iterable
     {
         yield 'index non entier' => [
@@ -38,14 +66,21 @@ final class HeliosMenagePesRetourCommandTest extends TestCase
      */
     public function testRefusesInvalidPartitionOptions(array $options, string $expectedMessage): void
     {
-        $commandTester = new CommandTester(new HeliosMenagePesRetourCommand(
-            $this->createStub(WorkerRunnerBuilder::class),
-            $this->createStub(PESRetourCloudStorage::class)
-        ));
+        $workerRunnerBuilder = $this->createMock(WorkerRunnerBuilder::class);
+        $workerRunnerBuilder->expects(self::never())->method('script');
+        $commandTester = $this->createCommandTester($workerRunnerBuilder);
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($expectedMessage);
 
         $commandTester->execute($options);
+    }
+
+    private function createCommandTester(WorkerRunnerBuilder $workerRunnerBuilder): CommandTester
+    {
+        return new CommandTester(new HeliosMenagePesRetourCommand(
+            $workerRunnerBuilder,
+            $this->createStub(PESRetourCloudStorage::class)
+        ));
     }
 }
