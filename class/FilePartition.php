@@ -10,20 +10,27 @@ final class FilePartition
 {
     public function __construct(
         private readonly int $index,
-        private readonly int $count
+        private readonly int $partitionCount
     ) {
-        if ($count < 1) {
-            throw new InvalidArgumentException("Le nombre de partitions doit être au moins 1, $count reçu");
+        if ($partitionCount < 1) {
+            throw new InvalidArgumentException("Le nombre de partitions doit être au moins 1, $partitionCount reçu");
         }
-        if ($index < 0 || $index >= $count) {
+        if ($index < 0 || $index >= $partitionCount) {
             throw new InvalidArgumentException(
-                sprintf("L'index de partition doit être compris entre 0 et %d, %d reçu", $count - 1, $index)
+                sprintf("L'index de partition doit être compris entre 0 et %d, %d reçu", $partitionCount - 1, $index)
             );
         }
     }
 
     public function contains(string $filename): bool
     {
-        return crc32($filename) % $this->count === $this->index;
+        return $this->partitionIndexOf($filename) === $this->index;
+    }
+
+    private function partitionIndexOf(string $filename): int
+    {
+        $filenameFingerprint = crc32($filename);
+
+        return $filenameFingerprint % $this->partitionCount;
     }
 }
