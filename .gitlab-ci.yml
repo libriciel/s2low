@@ -103,7 +103,7 @@ unit_test:
       - name: registry.libriciel.fr/public/outils/postgres:14.5@sha256:a0c6930be56082d2b6f747630ab6e5799c566c7ec45c49033e8b647ca2e50bee
         alias: postgres
         command: [ "postgres","-c", "max_connections=200" ]
-      - name: registry.libriciel.fr/public/signature/pdf-stamp:4.1.16@sha256:af35db3a191e4b85e204528a3a8de357008af11c9dce7dd846e5f4768005706a
+      - name: registry.libriciel.fr/public/signature/pdf-stamp:4.1.19@sha256:fd1508d3641b8309f254be07532883cdad515718c447795c23568471e87c5653
         alias: pdf-stamp
     script:
         - cd /app
@@ -134,7 +134,7 @@ quality:
 .security_scan_base:
   stage: test
   image:
-    name: hubdocker.libriciel.fr/aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+    name: hubdocker.libriciel.fr/aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
     entrypoint: [""]
   services:
     - docker:dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
