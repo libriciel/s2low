@@ -19,13 +19,9 @@ final class S3ClientFactoryTest extends TestCase
      */
     public function testCreateReturnsS3ClientInterface(): void
     {
-        $factory = new S3ClientFactory(
-            'http://localhost:9000',
-            'test-key',
-            'test-secret'
-        );
+        $factory = new S3ClientFactory('http://localhost:9000');
 
-        $client = $factory->create();
+        $client = $factory->create('test-key', 'test-secret');
 
         $this->assertInstanceOf(S3ClientInterface::class, $client);
         $this->assertInstanceOf(S3Client::class, $client);
@@ -36,35 +32,24 @@ final class S3ClientFactoryTest extends TestCase
      */
     public function testCreateConfiguresClientWithCorrectEndpoint(): void
     {
-        $endpoint = 'http://minio:9000';
-        $factory = new S3ClientFactory(
-            $endpoint,
-            'test-key',
-            'test-secret'
-        );
+        $factory = new S3ClientFactory('http://minio:9000');
 
-        $client = $factory->create();
+        $client = $factory->create('test-key', 'test-secret');
 
-        $this->assertInstanceOf(S3Client::class, $client);
+        $this->assertSame('http://minio:9000', (string) $client->getEndpoint());
     }
 
     /**
-     * Vérifie que le client est configuré avec les credentials fournis
+     * Vérifie que le client s'authentifie avec les clés reçues
      */
-    public function testCreateConfiguresClientWithCredentials(): void
+    public function testCreateConfiguresClientWithGivenCredentials(): void
     {
-        $key = 'my-access-key';
-        $secret = 'my-secret-key';
+        $factory = new S3ClientFactory('http://localhost:9000');
 
-        $factory = new S3ClientFactory(
-            'http://localhost:9000',
-            $key,
-            $secret
-        );
+        $credentials = $factory->create('my-access-key', 'my-secret-key')->getCredentials()->wait();
 
-        $client = $factory->create();
-
-        $this->assertInstanceOf(S3Client::class, $client);
+        $this->assertSame('my-access-key', $credentials->getAccessKeyId());
+        $this->assertSame('my-secret-key', $credentials->getSecretKey());
     }
 
     /**
@@ -72,14 +57,10 @@ final class S3ClientFactoryTest extends TestCase
      */
     public function testCreateReturnsNewInstanceEachTime(): void
     {
-        $factory = new S3ClientFactory(
-            'http://localhost:9000',
-            'test-key',
-            'test-secret'
-        );
+        $factory = new S3ClientFactory('http://localhost:9000');
 
-        $client1 = $factory->create();
-        $client2 = $factory->create();
+        $client1 = $factory->create('test-key', 'test-secret');
+        $client2 = $factory->create('test-key', 'test-secret');
 
         $this->assertNotSame($client1, $client2);
     }
