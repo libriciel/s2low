@@ -51,6 +51,16 @@ parameters:
   app.cloud_bucket.pes_acquit: '%env(default:app.cloud_bucket.pes_acquit.default:string:CLOUD_BUCKET_PES_ACQUIT)%'
   app.cloud_bucket.pes_retour: '%env(default:app.cloud_bucket.pes_retour.default:string:CLOUD_BUCKET_PES_RETOUR)%'
   app.cloud_bucket.mailsec: '%env(default:app.cloud_bucket.mailsec.default:string:CLOUD_BUCKET_MAIL_SEC)%'
+  app.cloud_credential.acte_enveloppe.key: '%env(string:default:app.cloud.parameters.credential.key:CLOUD_KEY_ACTE_ENVELOPPE)%'
+  app.cloud_credential.acte_enveloppe.secret: '%env(string:default:app.cloud.parameters.credential.secret:CLOUD_SECRET_ACTE_ENVELOPPE)%'
+  app.cloud_credential.pes_aller.key: '%env(string:default:app.cloud.parameters.credential.key:CLOUD_KEY_PES_ALLER)%'
+  app.cloud_credential.pes_aller.secret: '%env(string:default:app.cloud.parameters.credential.secret:CLOUD_SECRET_PES_ALLER)%'
+  app.cloud_credential.pes_acquit.key: '%env(string:default:app.cloud.parameters.credential.key:CLOUD_KEY_PES_ACQUIT)%'
+  app.cloud_credential.pes_acquit.secret: '%env(string:default:app.cloud.parameters.credential.secret:CLOUD_SECRET_PES_ACQUIT)%'
+  app.cloud_credential.pes_retour.key: '%env(string:default:app.cloud.parameters.credential.key:CLOUD_KEY_PES_RETOUR)%'
+  app.cloud_credential.pes_retour.secret: '%env(string:default:app.cloud.parameters.credential.secret:CLOUD_SECRET_PES_RETOUR)%'
+  app.cloud_credential.mailsec.key: '%env(string:default:app.cloud.parameters.credential.key:CLOUD_KEY_MAIL_SEC)%'
+  app.cloud_credential.mailsec.secret: '%env(string:default:app.cloud.parameters.credential.secret:CLOUD_SECRET_MAIL_SEC)%'
   app.cloud_storage_enabled: '%env(bool:OPENSTACK_ENABLE)%'
 
 
@@ -706,11 +716,20 @@ services:
     factory: ['@S2low\Factory\OpenStackContainerStoreFactory', "create"]
 
   ## Stockage Enveloppe Acte
+  app.s3_client.acte_enveloppe:
+    class: Aws\S3\S3ClientInterface
+    public: true
+    factory: ['@S2low\Factory\S3ClientFactory', 'create']
+    arguments:
+      $key: '%app.cloud_credential.acte_enveloppe.key%'
+      $secret: '%app.cloud_credential.acte_enveloppe.secret%'
+
   app.clientCloudStorage.acte_enveloppe:
     class: S2low\Port\CloudClientInterface
     factory: ['@S2low\Factory\S3FileStorageFactory', 'create']
     arguments:
       $bucket: '%app.cloud_bucket.acte_enveloppe%'
+      $client: '@app.s3_client.acte_enveloppe'
 
   app.finder.acte_enveloppe:
     class: Symfony\Component\Finder\Finder
@@ -745,11 +764,20 @@ services:
   ################
 
   ## Stockage Pes Aller
+  app.s3_client.pes_aller:
+    class: Aws\S3\S3ClientInterface
+    public: true
+    factory: ['@S2low\Factory\S3ClientFactory', 'create']
+    arguments:
+      $key: '%app.cloud_credential.pes_aller.key%'
+      $secret: '%app.cloud_credential.pes_aller.secret%'
+
   app.clientCloudStorage.pes_aller:
     class: S2low\Port\CloudClientInterface
     factory: ['@S2low\Factory\S3FileStorageFactory', 'create']
     arguments:
       $bucket: '%app.cloud_bucket.pes_aller%'
+      $client: '@app.s3_client.pes_aller'
 
   app.finder.pes_aller:
     class: Symfony\Component\Finder\Finder
@@ -784,11 +812,20 @@ services:
   ####################
 
   ## Stockage Pes Retour
+  app.s3_client.pes_retour:
+    class: Aws\S3\S3ClientInterface
+    public: true
+    factory: ['@S2low\Factory\S3ClientFactory', 'create']
+    arguments:
+      $key: '%app.cloud_credential.pes_retour.key%'
+      $secret: '%app.cloud_credential.pes_retour.secret%'
+
   app.clientCloudStorage.pes_retour:
     class: S2low\Port\CloudClientInterface
     factory: ['@S2low\Factory\S3FileStorageFactory', 'create']
     arguments:
       $bucket: '%app.cloud_bucket.pes_retour%'
+      $client: '@app.s3_client.pes_retour'
 
   app.finder.pes_retour:
     class: Symfony\Component\Finder\Finder
@@ -823,11 +860,20 @@ services:
   #####################
 
   ## Stockage Pes Acquit
+  app.s3_client.pes_acquit:
+    class: Aws\S3\S3ClientInterface
+    public: true
+    factory: ['@S2low\Factory\S3ClientFactory', 'create']
+    arguments:
+      $key: '%app.cloud_credential.pes_acquit.key%'
+      $secret: '%app.cloud_credential.pes_acquit.secret%'
+
   app.clientCloudStorage.pes_acquit:
     class: S2low\Port\CloudClientInterface
     factory: ['@S2low\Factory\S3FileStorageFactory', 'create']
     arguments:
       $bucket: '%app.cloud_bucket.pes_acquit%'
+      $client: '@app.s3_client.pes_acquit'
 
   app.finder.pes_acquit:
     class: Symfony\Component\Finder\Finder
@@ -862,11 +908,20 @@ services:
   #####################
 
   ## Stockage Mail Securise
+  app.s3_client.mailsec:
+    class: Aws\S3\S3ClientInterface
+    public: true
+    factory: ['@S2low\Factory\S3ClientFactory', 'create']
+    arguments:
+      $key: '%app.cloud_credential.mailsec.key%'
+      $secret: '%app.cloud_credential.mailsec.secret%'
+
   app.clientCloudStorage.mailsec:
     class: S2low\Port\CloudClientInterface
     factory: ['@S2low\Factory\S3FileStorageFactory', 'create']
     arguments:
       $bucket: '%app.cloud_bucket.mailsec%'
+      $client: '@app.s3_client.mailsec'
 
   app.finder.mailsec:
     class: Symfony\Component\Finder\Finder
@@ -908,15 +963,9 @@ services:
     arguments:
       $cloudStorageEnabled: '%app.cloud_storage_enabled%'
 
-  Aws\S3\S3ClientInterface:
-    public: true
-    factory: ['@S2low\Factory\S3ClientFactory', "create"]
-
   S2low\Factory\S3ClientFactory:
     arguments:
       $endpoint: '%app.cloud.parameters.endpoint%'
-      $key: '%app.cloud.parameters.credential.key%'
-      $secret: '%app.cloud.parameters.credential.secret%'
 
   S2lowLegacy\Class\actes\ActesCloudStorable:
     public: true

@@ -18,6 +18,16 @@ parameters:
   app.cloud_bucket.pes_acquit: ''
   app.cloud_bucket.pes_retour: ''
   app.cloud_bucket.mailsec: ''
+  app.cloud_credential.acte_enveloppe.key: 'key-acte_enveloppe'
+  app.cloud_credential.acte_enveloppe.secret: 'secret-acte_enveloppe'
+  app.cloud_credential.pes_aller.key: 'key-pes_aller'
+  app.cloud_credential.pes_aller.secret: 'secret-pes_aller'
+  app.cloud_credential.pes_acquit.key: 'key-pes_acquit'
+  app.cloud_credential.pes_acquit.secret: 'secret-pes_acquit'
+  app.cloud_credential.pes_retour.key: 'key-pes_retour'
+  app.cloud_credential.pes_retour.secret: 'secret-pes_retour'
+  app.cloud_credential.mailsec.key: 'key-mailsec'
+  app.cloud_credential.mailsec.secret: 'secret-mailsec'
   app.envelope_submission_enabled: true
 services:
   _defaults:

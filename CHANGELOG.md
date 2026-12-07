@@ -35,6 +35,8 @@ dépendances transitives.
 - Un groupe désigné pour administrer un module d'une collectivité n'est plus supprimable. #1584
 - Ajout d'un groupe Actes et d'un groupe Helios par collectivité : chaque groupe n'administre que son module. #1585 #1599 #1621 #1622 #1623 #1625
 - Refonte du menu et ajout des informations importantes selon le statut de l'utilisateur connecté. #1556
+- Chaque bucket S3 (actes, PES aller, PES acquit, PES retour, mails sécurisés) peut avoir sa propre access key et sa
+  propre secret key ; à défaut, les clés globales sont utilisées. #1632
 
 ### Corrections
 

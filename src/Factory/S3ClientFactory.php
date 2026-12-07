@@ -11,12 +11,10 @@ class S3ClientFactory
 {
     public function __construct(
         private readonly string $endpoint,
-        private readonly string $key,
-        private readonly string $secret
     ) {
     }
 
-    public function create(): S3ClientInterface
+    public function create(string $key, string $secret): S3ClientInterface
     {
         return new S3Client([
             'version' => 'latest',
@@ -24,8 +22,8 @@ class S3ClientFactory
             'endpoint' => $this->endpoint,
             'use_path_style_endpoint' => true,
             'credentials' => [
-                'key'    => $this->key,
-                'secret' => $this->secret,
+                'key'    => $key,
+                'secret' => $secret,
             ],
         ]);
     }
