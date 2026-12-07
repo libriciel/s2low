@@ -77,7 +77,7 @@ class ActesTransactionsSQL extends SQL
         ?string $date = null
     ): int {
 
-        $message = mb_substr($message ?? '', 0, 512); // quickfix transition 8.0
+        $message ??= '';
 
         if ($date === null) {
             $date = date('Y-m-d H:i:s');

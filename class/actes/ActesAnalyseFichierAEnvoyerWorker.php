@@ -12,7 +12,13 @@ use S2lowLegacy\Class\WorkerScript;
 use Exception;
 use Libriciel\LibActes\ArchiveData;
 use Libriciel\LibActes\ArchiveValidator;
+use S2low\Enum\PadesFailureReason;
+use S2low\Exceptions\PadesFailureException;
+use S2low\Services\Actes\Pades\InvalidPdf;
+use S2low\Services\Actes\Pades\PadesFailure;
+use S2low\Services\Actes\Pades\PadesVerificationReport;
 use S2low\Services\PdfValidator;
+use UnexpectedValueException;
 
 class ActesAnalyseFichierAEnvoyerWorker implements IWorker
 {
@@ -123,7 +129,7 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
             } catch (Error $error) {
                 throw new Exception($error->getMessage(), $error->getCode(), $error);
             }
-            $this->validatePades($archive_path, $tmp_dir);
+            $this->validatePades($archive_path, $tmp_dir, $transaction_ids);
         } catch (RecoverableException $e) {
             $tmpFolder->delete($tmp_dir);
             $this->logger->error("[$envelope_libelle] : erreur lors de l'analyse PADES VALID : " . $e->getMessage());
@@ -156,25 +162,30 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
     /**
      * @throws RecoverableException
      */
-    private function validatePades(string $archive_filepath, string $tmp_dir): void
+    private function validatePades(string $archive_filepath, string $tmp_dir, array $transaction_ids): void
     {
         $archive = new \Libriciel\LibActes\Archive();
 
         $archiveData = $archive->getArchiveDataFromTarball($archive_filepath, $tmp_dir);
 
-        $errorMessages = [];
+        $postedFilenames = $this->getPostedFilenames($transaction_ids);
+        $pdfCount = 0;
+        $invalidPdfs = [];
         foreach ($this->getFilePaths($archiveData) as $filepath) {
-            try {
-                $this->validatePADESOneFile($filepath);
-            } catch (RecoverableException $e) {
-                throw $e;
-            } catch (Exception $e) {
-                $errorMessages[] = $e->getMessage();
+            if (!$this->isPdf($filepath)) {
+                continue;
+            }
+            $pdfCount++;
+            $failures = $this->verifyPdf($filepath);
+            if ($failures !== []) {
+                $filename = basename($filepath);
+                $invalidPdfs[] = new InvalidPdf($postedFilenames[$filename] ?? $filename, ...$failures);
             }
         }
 
-        if ($errorMessages !== []) {
-            throw new Exception(implode(' ; ', $errorMessages));
+        $report = new PadesVerificationReport($pdfCount, ...$invalidPdfs);
+        if ($report->hasInvalidPdf()) {
+            throw new Exception($report->describe());
         }
     }
 
@@ -195,26 +206,48 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
         return $filePaths;
     }
 
-    /**
-     * @throws RecoverableException
-     */
-    private function validatePADESOneFile($filepath): void
+    private function getPostedFilenames(array $transaction_ids): array
+    {
+        $postedFilenames = [];
+        foreach ($transaction_ids as $transaction_id) {
+            foreach ($this->actesTransactionsSQL->getAllFile($transaction_id) as $file) {
+                if (!empty($file['posted_filename'])) {
+                    $postedFilenames[$file['filename']] = $file['posted_filename'];
+                }
+            }
+        }
+        return $postedFilenames;
+    }
+
+    private function isPdf(string $filepath): bool
     {
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
         $mime_type = finfo_file($finfo, $filepath);
         finfo_close($finfo);
-        if ($mime_type != 'application/pdf') {
-            return;
+        return $mime_type === 'application/pdf';
+    }
+
+    /**
+     * @throws RecoverableException
+     */
+    private function verifyPdf(string $filepath): array
+    {
+        try {
+            $this->pdfValidator->check($filepath);
+        } catch (UnexpectedValueException $e) {
+            return [new PadesFailure(PadesFailureReason::UnreadablePdf, $e->getMessage())];
         }
 
-        $this->pdfValidator->check($filepath);
         try {
             $this->padesValid->validate($filepath);
+        } catch (PadesFailureException $e) {
+            return $e->getFailures();
         } catch (RecoverableException $e) {
             throw $e;
         } catch (Exception $e) {
-            throw new Exception("Problème sur " . basename($filepath) . " : " . $e->getMessage(), $e->getCode(), $e);
+            return [new PadesFailure(PadesFailureReason::Unknown, $e->getMessage())];
         }
+        return [];
     }
 
     public function getMutexName($data): string

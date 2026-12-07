@@ -101,13 +101,13 @@ class ActesTransactionsSQLTest extends S2lowTestCase
     /**
      * @throws Exception
      */
-    public function testUpdateStatusTooLong()
+    public function testUpdateStatusKeepsAMessageLongerThan512Characters(): void
     {
         $transaction_id = $this->createTransaction(14);
-        $message = str_repeat("1234567890", 53);
+        $message = str_repeat("Signature modifiée ", 100);
         $this->getActesTransactionsSQL()->updateStatus($transaction_id, ActesStatusSQL::STATUS_POSTE, $message);
         $info = $this->getActesTransactionsSQL()->getStatusInfo($transaction_id, 1);
-        $this->assertEquals(512, mb_strlen($info['message']));
+        $this->assertSame($message, $info['message']);
     }
 
     /**

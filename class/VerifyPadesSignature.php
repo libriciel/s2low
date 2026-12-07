@@ -3,7 +3,12 @@
 namespace S2lowLegacy\Class;
 
 use DateTime;
+use DateTimeImmutable;
 use Exception;
+use S2low\Enum\PadesFailureReason;
+use S2low\Exceptions\PadesFailureException;
+use S2low\Services\Actes\Pades\PadesFailure;
+use S2low\Services\Actes\Pades\SignatureIdentity;
 use S2lowLegacy\Lib\PemCertificate;
 use S2lowLegacy\Lib\PemCertificateFactory;
 
@@ -25,30 +30,40 @@ class VerifyPadesSignature
 
     /**
      * @param $signature
-     * @throws Exception
+     * @throws PadesFailureException
      */
     public function validateSignatureWithoutCertificateChecking($signature): PemCertificate
     {
         $this->checkNecessaryFields($signature);
-        $pemCertificate = $this->pemCertificateFactory
-            ->getFromMinimalString($signature->signingCert);
-        $pemCertificate->checkCertificateIsValidAtDate(
-            $this->getDateTimeFromSignature($signature)
-        );
+        $pemCertificate = $this->getPemCertificate($signature);
+        try {
+            $pemCertificate->checkCertificateIsValidAtDate(
+                $this->getDateTimeFromSignature($signature)
+            );
+        } catch (Exception $e) {
+            throw $this->failureCausedBy($e, $signature, PadesFailureReason::CertificateOutsideValidityPeriod);
+        }
         return $pemCertificate;
     }
 
     /**
      * @param $signature
-     * @throws Exception
+     * @throws PadesFailureException
+     * @throws RecoverableException
      */
     public function validateSignature($signature): void
     {
         $pemCertificate = $this->validateSignatureWithoutCertificateChecking($signature);
-        $this->validateCertificateFomSignature(
-            $pemCertificate->getContent(),
-            $this->getTimestampFromSignature($signature)
-        );
+        try {
+            $this->validateCertificateFomSignature(
+                $pemCertificate->getContent(),
+                $this->getTimestampFromSignature($signature)
+            );
+        } catch (RecoverableException $e) {
+            throw $e;
+        } catch (Exception $e) {
+            throw $this->failureCausedBy($e, $signature, PadesFailureReason::fromCertificateError($e->getMessage()));
+        }
     }
 
     /**
@@ -74,17 +89,70 @@ class VerifyPadesSignature
         return true;
     }
 
-    private function checkNecessaryFields($signature)
+    private function checkNecessaryFields(object $signature): void
     {
-        if (empty($signature->valid) || ! $signature->valid) {
-            throw new Exception("Au moins une signature n'est pas valide");
+        if (empty($signature->valid)) {
+            $invalidityReason = (string)($signature->invalidityReason ?? '');
+            $this->fail($signature, PadesFailureReason::fromPadesValidSignature($signature), $invalidityReason);
         }
         if (empty($signature->signingCert)) {
-            throw new Exception("Impossible de récupérer le certificat de signature");
-        };
-        if (empty($signature->signatureDate)) {
-            throw new Exception("Impossible de determiner la date de la signature");
+            $this->fail(
+                $signature,
+                PadesFailureReason::MissingCertificate,
+                'Impossible de récupérer le certificat de signature'
+            );
         }
+        if (empty($signature->signatureDate)) {
+            $this->fail(
+                $signature,
+                PadesFailureReason::MissingSignatureDate,
+                'Impossible de determiner la date de la signature'
+            );
+        }
+    }
+
+    private function fail(object $signature, PadesFailureReason $reason, string $technicalReason): never
+    {
+        throw new PadesFailureException([$this->describeFailure($signature, $reason, $technicalReason)]);
+    }
+
+    private function failureCausedBy(
+        Exception $cause,
+        object $signature,
+        PadesFailureReason $reason
+    ): PadesFailureException {
+        return new PadesFailureException(
+            [$this->describeFailure($signature, $reason, $cause->getMessage())],
+            $cause
+        );
+    }
+
+    private function getPemCertificate(object $signature): PemCertificate
+    {
+        try {
+            return $this->pemCertificateFactory->getFromMinimalString($signature->signingCert);
+        } catch (Exception $e) {
+            throw $this->failureCausedBy($e, $signature, PadesFailureReason::UnreadableCertificate);
+        }
+    }
+
+    private function describeFailure(
+        object $signature,
+        PadesFailureReason $reason,
+        string $technicalReason
+    ): PadesFailure {
+        return new PadesFailure($reason, $technicalReason, $this->identify($signature));
+    }
+
+    private function identify(object $signature): SignatureIdentity
+    {
+        $signer = $signature->signedBy ?? null;
+        return new SignatureIdentity(
+            is_string($signer) ? $signer : null,
+            empty($signature->signatureDate)
+                ? null
+                : DateTimeImmutable::createFromMutable($this->getDateTimeFromSignature($signature))
+        );
     }
 
     /**

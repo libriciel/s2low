@@ -4,6 +4,16 @@ Ce changelog documente les correctifs de sécurité identifiés lors de la publi
 l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les
 dépendances transitives.
 
+## 5.1.23
+
+### Corrections
+
+- Une enveloppe Actes refusée sur la vérification PAdES liste tous les PDF en erreur, et plus seulement le premier.
+  Chaque PDF est désigné par son nom de dépôt, avec la cause en clair (document modifié après sa signature,
+  certificat expiré, format de signature non reconnu, etc.), le signataire et la date de la signature refusée.
+  Un PDF réenregistré après sa signature (fusion, compression, conversion) est signalé comme tel. #1602
+- Le message d'état d'une transaction Actes n'est plus tronqué à 512 caractères. #1602
+
 ## [5.1.22] - 2026-11-30
 
 ### Corrections
@@ -46,8 +56,6 @@ dépendances transitives.
   RCE via OOM corruption #1609
 - [CVE-2026-109619](https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp) (criticité CRITIQUE)
   RCE via stale global state #1609
-- Une enveloppe Actes refusée sur la vérification PAdES liste tous les fichiers en erreur, et plus seulement le
-  premier. #1602
 
 ## [5.1.19] - 2026-10-12
 
