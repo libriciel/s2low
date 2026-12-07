@@ -31,6 +31,11 @@ Document reçu le :  {{ date }}
 URL pour récupérer les fichiers : {{ url }}
 {% endif %}
 
+{% if attaches_acte_files %}
+La taille d'un fichier joint à ce mail est limitée à 10 Mo : les fichiers plus volumineux ne sont pas joints.
+Tous les fichiers peuvent être récupérés en vous connectant au TdT avec le lien suivant : {{ url }}
+{% endif %}
+
 {% if archive_url %}
 Archive disponible sur :{{ archive_url }}
 {% endif %}

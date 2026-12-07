@@ -10,6 +10,7 @@ use S2lowLegacy\Class\actes\ActesRetriever;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActeTamponne;
 use S2lowLegacy\Class\actes\BordereauPdfGenerator;
+use S2lowLegacy\Class\Helpers;
 use Psr\Log\LoggerInterface;
 use S2lowLegacy\Class\TmpFolder;
 use S2lowLegacy\Model\AuthoritySQL;
@@ -18,6 +19,8 @@ use Twig\Environment;
 
 class ActesNotificationsTest extends S2lowTestCase
 {
+    private const SIZE_LIMIT_NOTICE = "La taille d'un fichier joint à ce mail est limitée à 10 Mo";
+
     private TmpFolder $tmpFolder;
     private MailerSymfony $mailer;
     private MailerSymfonyFactory $mailerFactory;
@@ -176,6 +179,59 @@ class ActesNotificationsTest extends S2lowTestCase
                 Level::Info
             )
         );
+    }
+
+    public function testMailWithAttachedFilesMentionsSizeLimitAndRetrievalLink(): void
+    {
+        $this->setNewNotification(false);
+        $sentMails = $this->captureSentMails();
+        $transactionId = $this->createTransaction();
+        $retrievalLink = Helpers::getLink('/modules/actes/actes_transac_show.php?id=') . $transactionId;
+
+        $this->createActesNotification($this->mailerFactory)->sendAutomaticNotification();
+
+        static::assertCount(3, $sentMails);
+        foreach ($sentMails as $sentMail) {
+            static::assertStringContainsString(self::SIZE_LIMIT_NOTICE, $sentMail['text']);
+            static::assertStringContainsString($retrievalLink, $sentMail['text']);
+            static::assertStringContainsString(self::SIZE_LIMIT_NOTICE, $sentMail['html']);
+            static::assertStringContainsString("href=\"$retrievalLink\"", $sentMail['html']);
+        }
+    }
+
+    public function testMailWithoutAttachedFilesDoesNotMentionSizeLimit(): void
+    {
+        $this->setNewNotification(true);
+        $sentMails = $this->captureSentMails();
+        $this->createTransaction();
+
+        $this->createActesNotification($this->mailerFactory)->sendAutomaticNotification();
+
+        $ownerMail = $sentMails[0];
+        static::assertStringNotContainsString(self::SIZE_LIMIT_NOTICE, $ownerMail['text']);
+        static::assertStringNotContainsString(self::SIZE_LIMIT_NOTICE, $ownerMail['html']);
+    }
+
+    private function setNewNotification(bool $newNotification): void
+    {
+        $this->getSQLQuery()->query(
+            'UPDATE authorities SET new_notification = ? WHERE id = 1',
+            $newNotification ? 'true' : 'false'
+        );
+    }
+
+    private function captureSentMails(): ArrayObject
+    {
+        $sentMails = new ArrayObject();
+        $this->mailer->method('sendMailWithHtml')->willReturnCallback(
+            function (string $subject, string $text, string $html) use ($sentMails): bool {
+                $sentMails[] = ['text' => $text, 'html' => $html];
+                return true;
+            }
+        );
+        $this->mailerFactory->method('getInstance')->willReturn($this->mailer);
+
+        return $sentMails;
     }
 
     public function testNotifyWithWrongZipWillnotAddFiles()

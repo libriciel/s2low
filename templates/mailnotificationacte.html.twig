@@ -95,6 +95,11 @@
             </tbody>
         </table>
             <p></p>
+        {% if attaches_acte_files %}
+            <p>La taille d'un fichier joint à ce mail est limitée à 10 Mo : les fichiers plus volumineux ne sont pas
+                joints. Tous les fichiers peuvent être récupérés en vous connectant au TdT avec le lien suivant :
+                <a href="{{ url }}">{{ url }}</a></p>
+        {% endif %}
         <p>Information de sécurité : tous les documents ont été testés par l'anti-virus CLAMAV.</p>
         <p>Pour toute demande d'information, vous pouvez contacter l'expéditeur précisé dans le contenu du message sur la
             plateforme sécurisée.</p>

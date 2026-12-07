@@ -11,6 +11,11 @@ dépendances transitives.
 - Ajout d'index sur la récupération des droits des utilisateurs, des modules des collectivités et des fichiers joints
   des mails sécurisés #1646
 
+### Évolutions
+
+- Le mail de notification d'un acte qui joint les fichiers de l'acte indique que la taille d'un fichier joint est
+  limitée à 10 Mo et donne le lien pour récupérer tous les fichiers en se connectant au TdT.
+
 ## [5.1.23] - 2026-12-14
 
 ### Corrections
