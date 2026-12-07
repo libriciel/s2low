@@ -4,6 +4,13 @@ Ce changelog documente les correctifs de sécurité identifiés lors de la publi
 l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les
 dépendances transitives.
 
+## [Unreleased]
+
+### Évolutions
+
+- Le mail de notification d'un acte qui joint les fichiers de l'acte indique que la taille d'un fichier joint est
+  limitée à 10 Mo et donne le lien pour récupérer tous les fichiers en se connectant au TdT.
+
 ## [5.1.22] - 2026-11-30
 
 ### Corrections

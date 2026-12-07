@@ -162,6 +162,7 @@ class ActesNotification
         }
         $status_info = $this->actesTransactionsSQL->getStatusInfo($transactionInfo['id'], 4);
         $flux_retour = $this->actesTransactionsSQL->getStatusInfoWithFluxRetour($transactionInfo['id'], 4);
+        $attachesActeFiles = false;
         if ($status_info && $flux_retour) {
             $ar_actes_filename = "{$transactionInfo['unique_id']}-{$transactionInfo['type']}-{$transactionInfo['id']}-reponse.xml";
             $mailer->addStringAsFile($ar_actes_filename, $flux_retour['flux_retour']);
@@ -172,13 +173,14 @@ class ActesNotification
 
 
             $mailer->addStringAsFile("bordereau_acquittement.pdf", $bordereauPdf);
-            if ($withFile && !$add_url_recup) {
+            $attachesActeFiles = $withFile && !$add_url_recup;
+            if ($attachesActeFiles) {
                 foreach ($fichiers_tamponnees as $fichier) {
                     $mailer->addFile($fichier);
                 }
             }
         }
-        $mailContent = $this->getMailContent($transactionInfo, $add_url_recup, $this->useProdNotifications);
+        $mailContent = $this->getMailContent($transactionInfo, $add_url_recup, $attachesActeFiles);
         $mailText = $this->twig->render('mailtextenotificationacte.twig', $mailContent);
         $mailHtml = $this->twig->render('mailnotificationacte.html.twig', $mailContent);
         $authority_info = $this->authoritySQL->getInfo($transactionInfo['authority_id']);
@@ -210,7 +212,7 @@ class ActesNotification
      * @throws \Twig\Error\RuntimeError
      * @throws \Twig\Error\LoaderError
      */
-    private function getMailContent($transaction_info, $add_url_recup, $useProdNotifications): array
+    private function getMailContent(array $transaction_info, $add_url_recup, bool $attachesActeFiles): array
     {
 
         $last_status_id = $transaction_info['last_status_id'];
@@ -236,7 +238,8 @@ class ActesNotification
             "date" => $status_info['date'],
             "submission_date" => $envelope_info['submission_date'],
             "add_url_recup" => $add_url_recup,
-            "isProd" => $useProdNotifications
+            "attaches_acte_files" => $attachesActeFiles,
+            "isProd" => $this->useProdNotifications
         ];
     }
 
