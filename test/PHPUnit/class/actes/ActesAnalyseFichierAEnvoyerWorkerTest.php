@@ -2,6 +2,10 @@
 
 use PHPUnit\ActesUtilitiesTestTrait;
 use Psr\Log\LoggerInterface;
+use S2low\Enum\PadesFailureReason;
+use S2low\Exceptions\PadesFailureException;
+use S2low\Services\Actes\Pades\PadesFailure;
+use S2low\Services\Actes\Pades\SignatureIdentity;
 use S2low\Services\PdfValidator;
 use S2lowLegacy\Class\actes\ActesAnalyseFichierAEnvoyerWorker;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
@@ -33,8 +37,10 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         );
     }
 
-    private function getActesAnalysFichierAEnvoyerWorker($padesMock = null): ActesAnalyseFichierAEnvoyerWorker
-    {
+    private function getActesAnalysFichierAEnvoyerWorker(
+        $padesMock = null,
+        ?PdfValidator $pdfValidator = null
+    ): ActesAnalyseFichierAEnvoyerWorker {
         $padesValid = $padesMock ?? self::getContainer()->get(PadesValid::class);
 
         return new ActesAnalyseFichierAEnvoyerWorker(
@@ -46,7 +52,7 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
             $padesValid,
             self::getContainer()->get(WorkerScript::class),
             self::getContainer()->get(ActesTypePJSQL::class),
-            self::getContainer()->get(PdfValidator::class),
+            $pdfValidator ?? self::getContainer()->get(PdfValidator::class),
             self::getContainer()->get(ArchiveValidatorFactory::class)
         );
     }
@@ -265,8 +271,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
         $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
         $this->assertSame(
-            "Enveloppe invalide : Problème sur 10_DE-002-000000000-20181001-201810241655-CC-1-1_1.pdf : erreur de test"
-            . " ; Problème sur 99_CO-002-000000000-20181001-201810241655-CC-1-1_2.pdf : erreur de test",
+            "Enveloppe invalide : 2 PDF sur 2 en erreur\n"
+            . "- 10_DE-002-000000000-20181001-201810241655-CC-1-1_1.pdf : erreur de test\n"
+            . "- 99_CO-002-000000000-20181001-201810241655-CC-1-1_2.pdf : erreur de test",
             $transaction_info['message']
         );
         $logsSQL = $this->getObjectInstancier()->get(LogsSQL::class);
@@ -294,9 +301,100 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $transaction_info = $this->getActesTransactionsSQL()->getLastTransactionWorkflowInfo($transaction_id);
         $this->assertSame(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
         $this->assertSame(
-            'Enveloppe invalide : Problème sur 99_CO-002-000000000-20181001-201810241655-CC-1-1_2.pdf'
-            . ' : signature invalide',
+            "Enveloppe invalide : 1 PDF sur 2 en erreur\n"
+            . "- 99_CO-002-000000000-20181001-201810241655-CC-1-1_2.pdf : signature invalide",
             $transaction_info['message']
+        );
+    }
+
+    public function testNamesTheInvalidFileByItsPostedFilenameWithTheFailingSignature(): void
+    {
+        $padesMock = $this->getMockBuilder(PadesValid::class)->disableOriginalConstructor()->getMock();
+        $padesMock->method('validate')->willReturnCallback(
+            static function (string $filepath): bool {
+                if (str_starts_with(basename($filepath), '99_CO')) {
+                    throw new PadesFailureException([
+                        new PadesFailure(
+                            PadesFailureReason::DocumentModified,
+                            'Signed content does not match signature',
+                            new SignatureIdentity(
+                                'LOPES_Celine',
+                                new DateTimeImmutable('2017-08-09 10:50', new DateTimeZone('Europe/Paris'))
+                            )
+                        ),
+                    ]);
+                }
+                return true;
+            }
+        );
+        $data = $this->createOneTransaction(__DIR__ . '/../../fixtures/ok/abc-TACT--000000000--20181024-4.tar.gz');
+        $this->addIncludedFile(
+            $data,
+            '99_CO-002-000000000-20181001-201810241655-CC-1-1_2.pdf',
+            'convention signée.pdf'
+        );
+
+        $this->getActesAnalysFichierAEnvoyerWorker($padesMock)->work($data['envelope_id']);
+
+        $transaction_info = $this->getActesTransactionsSQL()->getLastTransactionWorkflowInfo($data['transaction_id']);
+        $this->assertSame(
+            "Enveloppe invalide : 1 PDF sur 2 en erreur\n"
+            . "- convention signée.pdf : document modifié après sa signature (signature de LOPES_Celine du 09/08/2017)",
+            $transaction_info['message']
+        );
+    }
+
+    public function testKeepsTheWholeMessageWhenItIsLongerThan512Characters(): void
+    {
+        $technicalReason = trim(str_repeat('raison technique non reconnue ', 10));
+        $padesMock = $this->getMockBuilder(PadesValid::class)->disableOriginalConstructor()->getMock();
+        $padesMock->method('validate')->willThrowException(
+            new PadesFailureException([new PadesFailure(PadesFailureReason::Unknown, $technicalReason)])
+        );
+
+        $transaction_id = $this->validateAll(
+            __DIR__ . '/../../fixtures/ok/abc-TACT--000000000--20181024-4.tar.gz',
+            padesMock: $padesMock
+        );
+
+        $message = $this->getActesTransactionsSQL()->getLastTransactionWorkflowInfo($transaction_id)['message'];
+        $this->assertGreaterThan(512, mb_strlen($message));
+        $this->assertSame(
+            "Enveloppe invalide : 2 PDF sur 2 en erreur\n"
+            . "- 10_DE-002-000000000-20181001-201810241655-CC-1-1_1.pdf : $technicalReason\n"
+            . "- 99_CO-002-000000000-20181001-201810241655-CC-1-1_2.pdf : $technicalReason",
+            $message
+        );
+    }
+
+    public function testReportsACorruptedPdf(): void
+    {
+        $pdfValidator = $this->createMock(PdfValidator::class);
+        $pdfValidator->method('check')->willThrowException(new UnexpectedValueException('Fichier pdf corrompu'));
+        $data = $this->createOneTransaction(__DIR__ . '/../../fixtures/ok/abc-TACT--000000000--20181024-4.tar.gz');
+
+        $this->getActesAnalysFichierAEnvoyerWorker(pdfValidator: $pdfValidator)->work($data['envelope_id']);
+
+        $transaction_info = $this->getActesTransactionsSQL()->getLastTransactionWorkflowInfo($data['transaction_id']);
+        $this->assertSame(
+            "Enveloppe invalide : 2 PDF sur 2 en erreur\n"
+            . "- 10_DE-002-000000000-20181001-201810241655-CC-1-1_1.pdf : PDF illisible ou corrompu\n"
+            . "- 99_CO-002-000000000-20181001-201810241655-CC-1-1_2.pdf : PDF illisible ou corrompu",
+            $transaction_info['message']
+        );
+    }
+
+    private function addIncludedFile(array $transaction, string $filename, string $postedFilename): void
+    {
+        $sql = 'INSERT INTO actes_included_files (envelope_id, transaction_id, filename, posted_filename, filetype)'
+            . ' VALUES (?, ?, ?, ?, ?)';
+        $this->getSQLQuery()->query(
+            $sql,
+            $transaction['envelope_id'],
+            $transaction['transaction_id'],
+            $filename,
+            $postedFilename,
+            'application/pdf'
         );
     }
 

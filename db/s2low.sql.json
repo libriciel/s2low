@@ -620,8 +620,8 @@
                 "column_default": null
             },
             "message": {
-                "data_type": "character varying",
-                "character_maximum_length": 512,
+                "data_type": "text",
+                "character_maximum_length": null,
                 "is_nullable": "YES",
                 "column_default": null
             },

@@ -155,7 +155,7 @@ CREATE TABLE actes_transactions_workflow (
     transaction_id integer,
     status_id integer,
     date timestamp with time zone,
-    message character varying(512),
+    message text,
     flux_retour bytea,
     flux_retour_texte text
 );

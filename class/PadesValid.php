@@ -3,6 +3,10 @@
 namespace S2lowLegacy\Class;
 
 use Exception;
+use S2low\Enum\PadesFailureReason;
+use S2low\Exceptions\PadesFailureException;
+use S2low\Services\Actes\Pades\PadesFailure;
+use S2low\Services\Actes\Pades\PdfRewriteDetector;
 
 class PadesValid
 {
@@ -20,7 +24,8 @@ class PadesValid
     public function __construct(
         $pades_valid_url,
         CurlWrapperFactory $curlWrapperFactory,
-        VerifyPadesSignature $verifyPadesSignature
+        VerifyPadesSignature $verifyPadesSignature,
+        private readonly PdfRewriteDetector $pdfRewriteDetector
     ) {
         $this->pades_valid_url = $pades_valid_url;
         $this->curlWrapperFactory = $curlWrapperFactory;
@@ -37,6 +42,7 @@ class PadesValid
      * @param bool $certificateChecking
      * @return bool
      * @throws RecoverableException
+     * @throws PadesFailureException
      * @throws \Exception
      */
     public function validate(string $filepath): bool
@@ -45,10 +51,30 @@ class PadesValid
         if ($result === false) {
             return false;
         }
+        $failures = [];
         foreach ($result->signatures as $signature) {
-            $this->verifyPadesSignature->validateSignature($signature);
+            try {
+                $this->verifyPadesSignature->validateSignature($signature);
+            } catch (PadesFailureException $e) {
+                array_push($failures, ...$e->getFailures());
+            }
+        }
+        if ($failures !== []) {
+            throw new PadesFailureException($this->diagnoseFile($filepath, $failures));
         }
         return true;
+    }
+
+    private function diagnoseFile(string $filepath, array $failures): array
+    {
+        foreach ($failures as $failure) {
+            if ($failure->reason === PadesFailureReason::DamagedSignature) {
+                return $this->pdfRewriteDetector->isRewrittenAfterSigning($filepath)
+                    ? [new PadesFailure(PadesFailureReason::RewrittenAfterSigning, $failure->technicalReason)]
+                    : $failures;
+            }
+        }
+        return $failures;
     }
 
     /**
