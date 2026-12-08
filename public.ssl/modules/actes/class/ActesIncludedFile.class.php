@@ -124,9 +124,10 @@ class ActesIncludedFile extends DataObject
                 return false;
             }
 
+            // "--" stops option parsing: a member name starting with "-" must not be read as a tar option
             $cmd = 'tar xzf ' . escapeshellarg($envelope_path)
                 . " -C " . escapeshellarg($tmpDir)
-                . " " . escapeshellarg($this->filename);
+                . " -- " . escapeshellarg($this->filename);
 
             Trace::wrap_exec($cmd, $status, $ret);
 
@@ -145,7 +146,7 @@ class ActesIncludedFile extends DataObject
                 $path_parts = pathinfo($this->filename);
 
                 //FIXME SALE
-                if ($path_parts['extension'] == 'pdf' && $this->tampon) {
+                if (($path_parts['extension'] ?? '') == 'pdf' && $this->tampon) {
                     $pathpdforig = $tmpDir . '/' . $this->filename;
 
                     $acteTamponne = $objectInstancier->get(ActeTamponne::class);

@@ -10,6 +10,8 @@ use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\ObjectInstancierFactory;
+use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
 
 class DownloadFileTest extends S2lowIntegrationTestCase
 {
@@ -57,6 +59,46 @@ class DownloadFileTest extends S2lowIntegrationTestCase
 
         static::assertStringContainsString("Content-type: application/pdf", $content);
         static::assertStringContainsString("filename=\"PDFTest.pdf\"", $content);
+    }
+
+    public function testAttachmentNameStartingWithDashIsNotReadAsTarOption(): void
+    {
+        $workDir = sys_get_temp_dir() . '/audit073_' . bin2hex(random_bytes(6));
+        mkdir($workDir);
+        $marker = $workDir . '/marker';
+        $memberName = '--to-command=sh';
+        file_put_contents($workDir . '/' . $memberName, "%PDF-1.4\ntouch " . escapeshellarg($marker) . "\n");
+        $archivePath = $workDir . '/abc-TACT--000000000--20261207-1.tar.gz';
+        (new Process(['tar', 'czf', $archivePath, '-C', $workDir, '--', $memberName]))->mustRun();
+
+        try {
+            $transactionId = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, $archivePath);
+            $envelopeId = $this->getSQLQuery()->queryOne(
+                'SELECT envelope_id FROM actes_transactions WHERE id = ?',
+                $transactionId
+            );
+            $fileId = $this->getSQLQuery()->queryOne(
+                'INSERT INTO actes_included_files (envelope_id, transaction_id, filename, filetype, filesize, '
+                . 'posted_filename, sha1, code_pj) VALUES (?,?,?,?,?,?,?,?) RETURNING id',
+                $envelopeId,
+                $transactionId,
+                $memberName,
+                'application/pdf',
+                filesize($workDir . '/' . $memberName),
+                'annexe.pdf',
+                sha1_file($workDir . '/' . $memberName),
+                '99_AI'
+            );
+
+            $_GET['file'] = $fileId;
+            $this->client->request('GET', '/modules/actes/actes_download_file.php', ['file' => $fileId]);
+            $content = $this->client->getResponse()->getContent();
+
+            static::assertFileDoesNotExist($marker, 'The attachment name was read as a tar option');
+            static::assertStringContainsString('filename="annexe.pdf"', $content);
+        } finally {
+            (new Filesystem())->remove($workDir);
+        }
     }
 
     private function getFiles()
