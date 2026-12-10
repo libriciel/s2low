@@ -11,7 +11,6 @@ use S2low\Enum\UserRole;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Database;
-use S2lowLegacy\Lib\ObjectInstancierFactory;
 
 class ActesIntegrationTest extends S2lowIntegrationTestCase
 {

@@ -16,6 +16,7 @@ use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesTypePJSQL;
 use S2lowLegacy\Class\actes\ActeTamponne;
+use S2lowLegacy\Class\actes\BordereauPdfGenerator;
 use S2lowLegacy\Class\PastellWrapperFactory;
 use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\PastellPropertiesSQL;
@@ -88,7 +89,9 @@ class ActesArchiveControlerTest extends S2lowTestCase
             $actesTransactionsSQL,
             $actesEnvelopeSQL,
             $actesTypePJSQL,
-            $removeActeEnveloppeService
+            $removeActeEnveloppeService,
+            self::getContainer()->get(BordereauPdfGenerator::class),
+            self::getContainer()->get(ActeTamponne::class)
         );
     }
 

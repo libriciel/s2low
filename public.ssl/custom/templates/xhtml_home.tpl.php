@@ -48,7 +48,7 @@ echo "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" ?>
                     </p>
                     <?php
 
-                    $objectInstancier  = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier();
+                    $objectInstancier  = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier();
                     /** @var MessageAdminSQL $messageAdminSQL */
                     $messageAdminSQL = $objectInstancier->get(MessageAdminSQL::class);
                     $messageAdmin = $messageAdminSQL->getPublishedMessage();

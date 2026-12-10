@@ -16,7 +16,6 @@ use S2lowLegacy\Class\ModulePermission;
 use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Controller\ActesSAEController;
-use S2lowLegacy\Lib\ObjectInstancierFactory;
 use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\AuthoritySQL;
 use Twig\Environment;
@@ -102,7 +101,7 @@ $workflow = $trans->fetchWorkflow();
 $transactionTypes = $trans->get('transactionTypes') ;
 $transStatus = $trans->getCurrentStatus();
 
-$authoritySQL = ObjectInstancierFactory::getObjetInstancier()->get(AuthoritySQL::class);
+$authoritySQL = LegacyObjectsManager::getLegacyObjectInstancier()->get(AuthoritySQL::class);
 $authority_info = $authoritySQL->getInfo($trans->get('authority_id'));
 
 $doc = new HTMLLayout();

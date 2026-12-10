@@ -17,7 +17,7 @@
             <?php
 
             use S2lowLegacy\Class\mailsec\MailIncludedFilesCloudStorage;
-            use S2lowLegacy\Lib\ObjectInstancierFactory;
+            use S2lowLegacy\Class\LegacyObjectsManager;
             use S2lowLegacy\Mail\MailTransaction;
 
             $mailToSize = 0;
@@ -114,7 +114,7 @@
     if ($mailIncludeFileArray) {
         //C'est super dégeulasse...
         /** @var MailIncludedFilesCloudStorage $cloudStorage */
-        $objectInstancier = ObjectInstancierFactory::getObjetInstancier();
+        $objectInstancier = LegacyObjectsManager::getLegacyObjectInstancier();
         $localMailSecResolver  = $objectInstancier->get('app.localFileResolver.mailsec');
         $cloudStoreMailSec  = $objectInstancier->get('app.store.file.mailsec');
 

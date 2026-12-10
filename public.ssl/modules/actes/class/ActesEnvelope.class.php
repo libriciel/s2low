@@ -819,7 +819,7 @@ class ActesEnvelope extends DataObject
    */
     public function sendFile(string $enveloppeId)
     {
-        $objectInstancier = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier();
+        $objectInstancier = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier();
         $actesRetriever = $objectInstancier->get('app.localFileResolver.acte_enveloppe');
         $archive_path = $actesRetriever->getFullPath($enveloppeId);
         $objectInstancier->get('app.store.file.acte_enveloppe')->downloadFileFromCloud($enveloppeId);

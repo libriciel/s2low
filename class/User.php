@@ -117,7 +117,7 @@ class User extends DataObject
     public function authenticate()
     {
     /** @var \S2lowLegacy\Class\Authentification $authenfication */
-        $authenfication = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier()->get(Authentification::class);
+        $authenfication = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(Authentification::class);
         $this->id = $authenfication->authenticate();
 
         $this->is_loggued = true;

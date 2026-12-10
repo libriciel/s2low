@@ -50,6 +50,8 @@ class ActesArchiveControler
         ActesTypePJSQL $actesTypePJSQL,
         #[Autowire(service: 'app.removeFiles.acte_enveloppe')]
         private readonly RemoveStoredFilesOnDisk $removeActeEnveloppeOnDisk,
+        private readonly BordereauPdfGenerator $bordereauPdfGenerator,
+        private readonly ActeTamponne $acteTamponne,
     ) {
         $this->pastellWrapperFactory = $pastellWrapperFactory;
         $this->actesTransactionsSQL = $actesTransactionsSQL;
@@ -204,12 +206,9 @@ class ActesArchiveControler
         $date_postage = $this->actesTransactionsSQL->getStatusInfo($transactionsInfo['id'], 1);
         $actesFilesForSAE->date_postage = date("d/m/Y", strtotime($date_postage['date']));
 
-        $objectInstancier = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier();
-        $bordereauPdfGenerator = $objectInstancier->get(BordereauPdfGenerator::class);
-
         $actesFilesForSAE->bordereau_filepath = $tmp_folder . "/bordereau_acquit.pdf";
 
-        $bordereauPdfGenerator->generate($transaction_id, $actesFilesForSAE->bordereau_filepath, false, "F");
+        $this->bordereauPdfGenerator->generate($transaction_id, $actesFilesForSAE->bordereau_filepath, false, "F");
 
         array_shift($actesFile);
         array_shift($actesFile);
@@ -413,10 +412,7 @@ class ActesArchiveControler
     {
         $pdftkise = $tmpfolder . "/tampon_" . $fileorig;
 
-        $objectInstancier = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier();
-
-        $acteTamponne = $objectInstancier->get(ActeTamponne::class);
-        $tampon_content = $acteTamponne->tamponnerPDF($tmpfolder . "/" . $fileorig, $transactionId);
+        $tampon_content = $this->acteTamponne->tamponnerPDF($tmpfolder . "/" . $fileorig, $transactionId);
 
         file_put_contents($pdftkise, $tampon_content);
         return $pdftkise;

@@ -19,7 +19,6 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use S2lowLegacy\Lib\ObjectInstancier;
-use S2lowLegacy\Lib\ObjectInstancierFactory;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\DatabasePool;
 
@@ -166,7 +165,6 @@ class S2lowIntegrationTestCase extends WebTestCase
         $sharedContainer = self::getContainer();
         $objectInstancier = new ObjectInstancier($sharedContainer);
         LegacyObjectsManager::setObjectInstancier($objectInstancier);
-        ObjectInstancierFactory::setObjectInstancier($objectInstancier);
         DatabasePool::setObjectInstancier($objectInstancier);
 
         return $client;

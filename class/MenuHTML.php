@@ -50,7 +50,7 @@ class MenuHTML
 
         $nb_days_before_certificate_expires = $this->getNbDaysBeforeCertificatExpire($userInfo);
 
-        $objectInstancier  = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier();
+        $objectInstancier  = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier();
         /** @var UserAffiliation $userAffiliation */
         $userAffiliation = $objectInstancier->get(UserAffiliation::class);
         $groups = $userAffiliation->getGroups(

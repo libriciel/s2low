@@ -9,7 +9,7 @@ use S2low\Enum\UserRole;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Lib\ObjectInstancier;
-use S2lowLegacy\Lib\ObjectInstancierFactory;
+use S2lowLegacy\Class\LegacyObjectsManager;
 
 class DownloadFileTest extends S2lowIntegrationTestCase
 {
@@ -31,7 +31,7 @@ class DownloadFileTest extends S2lowIntegrationTestCase
 
     protected function getObjectInstancier(): ObjectInstancier
     {
-        return ObjectInstancierFactory::getObjetInstancier();
+        return LegacyObjectsManager::getLegacyObjectInstancier();
     }
 
     public function testShouldReturnFile(): void

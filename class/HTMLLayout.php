@@ -113,7 +113,7 @@ class HTMLLayout extends Layout
     public function buildMenu(?User $user = null, $displayInline = false)
     {
 
-        $sqlQuery = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier()->get(SQLQuery::class);
+        $sqlQuery = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(SQLQuery::class);
 
         $userSQL = new UserSQL($sqlQuery);
         $userInfo = $userSQL->getInfo($user->getId());

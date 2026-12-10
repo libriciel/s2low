@@ -80,7 +80,7 @@ class ActesIncludedFile extends DataObject
         }
 
         $this->tampon = false;
-        $this->logger = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier()->get(LoggerInterface::class);
+        $this->logger = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(LoggerInterface::class);
     }
 
     /**
@@ -117,7 +117,7 @@ class ActesIncludedFile extends DataObject
             }
 
             $enveloppeId = $this->envelope->get("id");
-            $objectInstancier = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier();
+            $objectInstancier = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier();
             $actesRetriever = $objectInstancier->get('app.localFileResolver.acte_enveloppe');
             $envelope_path = $actesRetriever->getFullPath($enveloppeId);
             $objectInstancier->get('app.store.file.acte_enveloppe')->downloadFileFromCloud($enveloppeId);

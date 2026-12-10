@@ -7,7 +7,7 @@ use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
-use S2lowLegacy\Lib\ObjectInstancierFactory;
+use S2lowLegacy\Class\LegacyObjectsManager;
 
 class DeleteTransaction extends S2lowIntegrationTestCase
 {
@@ -18,8 +18,7 @@ class DeleteTransaction extends S2lowIntegrationTestCase
     protected function setUp(): void
     {
         $this->setUpWithoutDeletingObjectInstancier();
-        $this->actesTransactionsSQL = ObjectInstancierFactory::getObjetInstancier()->get(ActesTransactionsSQL::class);
-        ObjectInstancierFactory::resetObjectInstancier();
+        $this->actesTransactionsSQL = LegacyObjectsManager::getLegacyObjectInstancier()->get(ActesTransactionsSQL::class);
     }
 
     protected function getActesTransactionsSQL(): ActesTransactionsSQL

@@ -171,7 +171,7 @@ class ActesClassificationCreation
         $this->lastMessage = "Création de l'enveloppe n°" . $env->getId() . " contenant une demande de classification. Résultat OK.";
         $this->logLastMessage(1);
 
-        $objectInstancier = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier();
+        $objectInstancier = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier();
 
         $workerScript = $objectInstancier->get(WorkerScript::class);
         $workerScript->putJobByClassName(ActesAntivirusWorker::class, $trans->getId());

@@ -79,7 +79,7 @@ if (! $permission->canView($me, $owner)) {
     exit();
 }
 
-$authoritySQL = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier()->get(AuthoritySQL::class);
+$authoritySQL = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(AuthoritySQL::class);
 $authority_info = $authoritySQL->getInfo($trans->get('authority_id'));
 
 

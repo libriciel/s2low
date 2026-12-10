@@ -7,7 +7,6 @@ namespace IntegrationTests;
 use S2low\Enum\UserRole;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Lib\Environnement;
-use S2lowLegacy\Lib\ObjectInstancierFactory;
 
 /**
  *

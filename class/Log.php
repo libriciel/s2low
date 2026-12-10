@@ -91,7 +91,7 @@ class Log extends DataObject
         }
 
 
-        $sqlQuery = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier()->get(SQLQuery::class);
+        $sqlQuery = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(SQLQuery::class);
 
         $authority_id = false;
         if ($userid) {

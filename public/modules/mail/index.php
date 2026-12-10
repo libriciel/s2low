@@ -3,7 +3,6 @@
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Mail\MailLayout;
-use S2lowLegacy\Lib\ObjectInstancierFactory;
 use S2lowLegacy\Mail\MailMessageEmis;
 use S2lowLegacy\Mail\MailPeer;
 use S2lowLegacy\Mail\MailTransaction;
@@ -53,7 +52,7 @@ $mailIncludeFileArray = MailPeer::GetIncludeFiles($mail_id);
 $doc = new MailLayout('xhtml_mail.tpl.php');
 $doc->setTitle(WEBSITE_TITLE);
 
-$objectInstancier = ObjectInstancierFactory::getObjetInstancier();
+$objectInstancier = LegacyObjectsManager::getLegacyObjectInstancier();
 $localMailSecResolver  = $objectInstancier->get('app.localFileResolver.mailsec');
 $cloudStoreMailSec  = $objectInstancier->get('app.store.file.mailsec');
 

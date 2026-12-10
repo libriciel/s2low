@@ -6,7 +6,7 @@ use S2lowLegacy\Lib\SQLQuery;
 list($module, $me, $myAuthority) = MailInit::getIdentificationParameters();
 
 /** @var SQLQuery $sqlQuery */
-$sqlQuery = \S2lowLegacy\Lib\ObjectInstancierFactory::getObjetInstancier()->get(SQLQuery::class);
+$sqlQuery = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(SQLQuery::class);
 
 if (! $me->isAuthorityAdmin()) {
         exit;
