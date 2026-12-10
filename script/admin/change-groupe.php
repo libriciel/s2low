@@ -29,15 +29,15 @@ foreach (AdministeredModule::cases() as $module) {
 }
 
 
-$groupSQL = new GroupSQL($sqlQuery);
+$groupSQL = \S2lowLegacy\Class\LegacyObjectsManager::getObject(GroupSQL::class);
 
 $old_group = $groupSQL->getInfo($old_groupe_id);
 
 
 $new_group = $groupSQL->getInfo($new_groupe_id);
 
-$authoritySQL = new AuthoritySQL($sqlQuery);
-$autorityGroupSirenSQL = new AuthorityGroupSirenSQL($sqlQuery);
+$authoritySQL = \S2lowLegacy\Class\LegacyObjectsManager::getObject(AuthoritySQL::class);
+$autorityGroupSirenSQL = \S2lowLegacy\Class\LegacyObjectsManager::getObject(AuthorityGroupSirenSQL::class);
 
 foreach ($modules as $module) {
     echo "Module {$module->label()} : déplacement des collectivités du groupe  --{$old_group['name']}-- vers le groupe --{$new_group['name']}--\n";

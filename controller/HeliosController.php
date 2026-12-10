@@ -35,7 +35,12 @@ class HeliosController extends Controller
         #[Autowire(service: 'app.store.file.pes_aller')]
         private readonly CloudFileStorageInterface $cloudPesAllerStorage,
         private readonly HeliosRetourSQL $heliosRetourSQL,
-        ObjectInstancier $objectInstancier
+        ObjectInstancier $objectInstancier,
+        private readonly HeliosTransactionsSQL $heliosTransactionsSQL,
+        private readonly UserSQL $userSQL,
+        private readonly AuthoritySQL $authoritySQL,
+        private readonly ModuleSQL $moduleSQL,
+        private readonly AuthoritySiretSQL $authoritySiretSQL,
     ) {
         parent::__construct($objectInstancier);
         $this->setHeliosMaxUploadSize(HELIOS_MAX_UPLOAD_SIZE);
@@ -110,7 +115,7 @@ class HeliosController extends Controller
             throw new Exception($message);
         }
 
-        $heliosTransactionSQL = new HeliosTransactionsSQL($this->getSQLQuery());
+        $heliosTransactionSQL = $this->heliosTransactionsSQL;
         try {
             $SHA1 = sha1_file($_FILES['enveloppe']['tmp_name']);
         } catch (Exception $e) {
@@ -136,15 +141,15 @@ class HeliosController extends Controller
 
     public function importFile($user_id, $filepath, $original_filename)
     {
-        $heliosTransactionSQL = new HeliosTransactionsSQL($this->getSQLQuery());
+        $heliosTransactionSQL = $this->heliosTransactionsSQL;
 
-        $userSQL = new UserSQL($this->getSQLQuery());
+        $userSQL = $this->userSQL;
         $user_info = $userSQL->getInfo($user_id);
 
-        $authoritySQL = new AuthoritySQL($this->getSQLQuery());
+        $authoritySQL = $this->authoritySQL;
         $authority_info = $authoritySQL->getInfo($user_info['authority_id']);
 
-        $moduleSQL = new ModuleSQL($this->getSQLQuery());
+        $moduleSQL = $this->moduleSQL;
         $module_info = $moduleSQL->getInfoByName(self::MODULE_NAME);
 
         $siren = $authority_info['siren'];
@@ -234,8 +239,8 @@ class HeliosController extends Controller
 
     public function updateSiretFromPESAller($min_id = 0)
     {
-        $authoritySiretSQL = new AuthoritySiretSQL($this->getSQLQuery());
-        $heliosTransactionSQL = new HeliosTransactionsSQL($this->getSQLQuery());
+        $authoritySiretSQL = $this->authoritySiretSQL;
+        $heliosTransactionSQL = $this->heliosTransactionsSQL;
         $id_list = $heliosTransactionSQL->getAllId($min_id);
         foreach ($id_list as $transaction_id) {
             $info = $heliosTransactionSQL->getInfo($transaction_id);

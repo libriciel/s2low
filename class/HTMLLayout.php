@@ -16,7 +16,6 @@
 
 namespace S2lowLegacy\Class;
 
-use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\ModuleSQL;
 use S2lowLegacy\Model\UserSQL;
 
@@ -113,11 +112,9 @@ class HTMLLayout extends Layout
     public function buildMenu(?User $user = null, $displayInline = false)
     {
 
-        $sqlQuery = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(SQLQuery::class);
-
-        $userSQL = new UserSQL($sqlQuery);
+        $userSQL = LegacyObjectsManager::getObject(UserSQL::class);
         $userInfo = $userSQL->getInfo($user->getId());
-        $moduleSQL = new ModuleSQL($sqlQuery);
+        $moduleSQL = LegacyObjectsManager::getObject(ModuleSQL::class);
 
         $modulesInfo = $moduleSQL->getModulesForUser($userInfo);
 

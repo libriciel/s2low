@@ -248,7 +248,7 @@ for ($i = 1; $i <= 5; $i++) {
     $classification[] = ${"classif" . $i};
 }
 
-$actesClassificationCodesSQL = new ActesClassificationCodesSQL($sqlQuery);
+$actesClassificationCodesSQL = LegacyObjectsManager::getObject(ActesClassificationCodesSQL::class);
 $classification_description = $actesClassificationCodesSQL->getDescription($myAuthority->getId(), $classification);
 $trans->set("classification_string", $classification_description);
 

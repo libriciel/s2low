@@ -172,7 +172,7 @@ class Controller
         }
 
         if ($authority_id) {
-            $authoritySQL = new AuthoritySQL($this->getSQLQuery());
+            $authoritySQL = $this->objectInstancier->get(AuthoritySQL::class);
             $info = $authoritySQL->getInfo($authority_id);
 
             if ($this->me->isGroupAdmin()) {

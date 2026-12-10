@@ -2,7 +2,6 @@
 
 namespace S2lowLegacy\Class;
 
-use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\UserSQL;
 
 class Log extends DataObject
@@ -91,11 +90,9 @@ class Log extends DataObject
         }
 
 
-        $sqlQuery = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(SQLQuery::class);
-
         $authority_id = false;
         if ($userid) {
-            $userSQL = new UserSQL($sqlQuery);
+            $userSQL = LegacyObjectsManager::getObject(UserSQL::class);
             $info = $userSQL->getInfo($userid);
             if ($info) {
                 $authority_id = $info['authority_id'];

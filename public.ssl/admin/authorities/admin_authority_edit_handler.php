@@ -87,7 +87,7 @@ $newmailnotif = 'true';
 
 $form_location =  \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->getLink("/admin/authorities/admin_authority_edit.php?id=$id");
 
-$authoritySQL = new AuthoritySQL($sqlQuery);
+$authoritySQL = LegacyObjectsManager::getObject(AuthoritySQL::class);
 
 if (! $authoritySQL->verifDepartmentAndDistrict($department, $district)) {
     \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->exitOrDisplayError(

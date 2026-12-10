@@ -6,7 +6,7 @@ use S2lowLegacy\Model\AuthoritySQL;
 
 require_once(__DIR__ . "/../../init/init.php");
 $sqlQuery = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(SQLQuery::class);
-$authoritySQL = new AuthoritySQL($sqlQuery);
+$authoritySQL = \S2lowLegacy\Class\LegacyObjectsManager::getObject(AuthoritySQL::class);
 
 function compte_actes($siren, $sqlQuery)
 {

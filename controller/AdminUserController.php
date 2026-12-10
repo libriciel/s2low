@@ -18,15 +18,9 @@ use S2lowLegacy\Model\UserSQL;
 
 class AdminUserController extends Controller
 {
-    /**
-     * @var UserSQL
-     */
-    private $userSQL;
-
-    public function __construct(ObjectInstancier $objectInstancier)
+    public function __construct(ObjectInstancier $objectInstancier, private readonly UserSQL $userSQL)
     {
         parent::__construct($objectInstancier);
-        $this->userSQL = new UserSQL($this->getSQLQuery());
     }
 
     private function getFromFile($name)
@@ -79,13 +73,13 @@ class AdminUserController extends Controller
 
         $user_info = false;
         if ($user_id) {
-            $userSQL = new UserSQL($this->getSQLQuery());
+            $userSQL = $this->userSQL;
             $user_info = $userSQL->getInfo($user_id);
             if (!$user_info) {
                 throw new Exception("Erreur lors de la modification de l'utilisateur");
             }
         } elseif ($user_id_a_cloner) {
-            $userSQL = new UserSQL($this->getSQLQuery());
+            $userSQL = $this->userSQL;
             $user_info = $userSQL->getInfo($user_id_a_cloner);
             if (!$user_info) {
                 throw new Exception("Erreur lors du clonage de l'utilisateur");
@@ -352,7 +346,7 @@ class AdminUserController extends Controller
         $msg = ($mod) ? "Modification" : "Création";
         $msg .= " de l'utilisateur " . $him->getPrettyName() . " (id=" . $him->getId() . "). Résultat ok.";
 
-        $userSQL = new UserSQL($this->getSQLQuery());
+        $userSQL = $this->userSQL;
 
         if (! Log::newEntry(LOG_ISSUER_NAME, $msg, 1, false, $me->get("role"), false, $me)) {
             $msg .= "\nErreur de journalisation.";

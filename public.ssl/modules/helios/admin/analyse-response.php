@@ -35,10 +35,10 @@ $recuperateur = new Recuperateur($_GET);
 $filename = $recuperateur->get('file');
 
 $heliosResponsesError = new HeliosResponsesError();
-$heliosTransactionSQL = new HeliosTransactionsSQL($sqlQuery);
-$authoritySQL = new AuthoritySQL($sqlQuery);
+$heliosTransactionSQL = LegacyObjectsManager::getObject(HeliosTransactionsSQL::class);
+$authoritySQL = LegacyObjectsManager::getObject(AuthoritySQL::class);
 $heliosRetourSQL = LegacyObjectsManager::getObject(HeliosRetourSQL::class);
-$authoritySiretSQL = new AuthoritySiretSQL($sqlQuery);
+$authoritySiretSQL = LegacyObjectsManager::getObject(AuthoritySiretSQL::class);
 
 $processingResultFactory->disableMailAndLoggingOnError();
 

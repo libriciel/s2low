@@ -6,6 +6,7 @@ use S2low\Enum\AdministeredModule;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\PagerHTML;
 use S2lowLegacy\Lib\FancyDate;
+use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\SigTermHandler;
 use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\GroupSQL;
@@ -36,11 +37,21 @@ class LogsController extends Controller
     public string $template_milieu;
     public array $authorities_list;
     public string $h1_title;
-    public UserSQL $userSQL;
     public bool $has_logs_request;
     public array $logs_list;
     public string $side_bar;
     public array $logs_request_list;
+
+    public function __construct(
+        ObjectInstancier $objectInstancier,
+        private readonly AuthoritySQL $authoritySQL,
+        private readonly ModuleSQL $moduleSQL,
+        private readonly LogsSQL $logsSQL,
+        private readonly GroupSQL $groupSQL,
+        public UserSQL $userSQL,
+    ) {
+        parent::__construct($objectInstancier);
+    }
 
     /** @return LogsHistoriqueSQL $logsHistoriqueSQL */
     private function getLogsHistoriqueSQL()
@@ -94,14 +105,14 @@ class LogsController extends Controller
         $this->verifUser();
         $this->setViewParameter('title', "Tedetis : Journal d'évènements");
 
-        $authoritySQL = new AuthoritySQL($this->getSQLQuery());
+        $authoritySQL = $this->authoritySQL;
 
         $h1_title = "Journal d'évènements";
 
-        $moduleSQL = new ModuleSQL($this->getSQLQuery());
+        $moduleSQL = $this->moduleSQL;
         $this->module_list = $moduleSQL->getActiveModuleList();
 
-        $logsSQL = new LogsSQL($this->getSQLQuery());
+        $logsSQL = $this->logsSQL;
         $this->loglevel_list = $logsSQL->getLogLevelList();
 
         if ($this->date_debut < $logs_history_date_max) {
@@ -126,7 +137,7 @@ class LogsController extends Controller
             $this->authorities_list = $authoritySQL->getAll();
             $authority_id = $this->fauthority;
         } elseif ($this->me->isGroupAdmin()) {
-            $groupSQL = new GroupSQL($this->getSQLQuery());
+            $groupSQL = $this->groupSQL;
             $groupe_info = $groupSQL->getInfo($this->me->get("authority_group_id"));
             $h1_title .= " du groupe «&nbsp;{$groupe_info['name']}&nbsp;»";
             $this->module_list = $this->removeModulesAdministeredByAnotherGroup(
@@ -149,12 +160,9 @@ class LogsController extends Controller
         $this->h1_title = $h1_title;
 
 
-        $this->userSQL = new UserSQL($this->getSQLQuery());
-
-
         $this->has_logs_request = $this->getLogsRequestSQL()->hasRequest($this->me->get('id'));
 
-        $logsSQL = new LogsSQL($this->getSQLQuery());
+        $logsSQL = $this->logsSQL;
         $offset = ($this->page_number - 1) * $this->taille_page;
         $this->logs_list = $logsSQL->getList($authority_group_id, $authority_id, $user_id, $this->fuser, $this->fmodule, $this->fseverity, $this->fmessage, $visibility, $offset, $this->taille_page, $this->date_debut, $this->date_fin);
 

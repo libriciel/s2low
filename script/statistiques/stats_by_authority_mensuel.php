@@ -12,7 +12,7 @@ list($s2LowLogger,$sqlQuery) = \S2lowLegacy\Class\LegacyObjectsManager::getLegac
     ->getArray(
         [LoggerInterface::class,SQLQuery::class]
     );
-$authoritySQL = new AuthoritySQL($sqlQuery);
+$authoritySQL = \S2lowLegacy\Class\LegacyObjectsManager::getObject(AuthoritySQL::class);
 
 $date = date("Y-m-d");
 $fileName = 'etatmensuel-' . $date . '.csv';

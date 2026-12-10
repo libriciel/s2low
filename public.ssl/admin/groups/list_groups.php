@@ -31,7 +31,7 @@ if (! $me->isSuper()) {
 }
 
 
-$groupSQL = new GroupSQL($sqlQuery);
+$groupSQL = LegacyObjectsManager::getObject(GroupSQL::class);
 $authorityCountPerGroup = $groupSQL->countAuthoritiesPerGroup();
 $authorityCountWithoutGroup = $groupSQL->countAuthoritiesWithoutGroup();
 

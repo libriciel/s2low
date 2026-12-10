@@ -7,6 +7,7 @@ use S2low\DTO\AuthoritySearch;
 use S2lowLegacy\Class\PagerHTML;
 use S2lowLegacy\Lib\FancyDate;
 use S2lowLegacy\Lib\JSONoutput;
+use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\RedirectException;
 use S2lowLegacy\Lib\SirenFactory;
 use S2lowLegacy\Lib\Siret;
@@ -43,6 +44,17 @@ class AdminController extends Controller
     protected FancyDate $fancyDate;
     protected MessageAdmin $messageAdmin;
 
+    public function __construct(
+        ObjectInstancier $objectInstancier,
+        private readonly AuthoritySQL $authoritySQL,
+        private readonly AuthoritySiretSQL $authoritySiretSQL,
+        private readonly AuthorityTypesSQL $authorityTypesSQL,
+        private readonly UserSQL $userSQL,
+        private readonly GroupSQL $groupSQL,
+    ) {
+        parent::__construct($objectInstancier);
+    }
+
     public function _actionBefore($controller, $action)
     {
         parent::_actionBefore($controller, $action);
@@ -65,7 +77,7 @@ class AdminController extends Controller
         $id = $recuperateur->getInt('id');
         $this->siret = $recuperateur->get('siret');
 
-        $authoritySQL = new AuthoritySQL($this->getSQLQuery());
+        $authoritySQL = $this->authoritySQL;
         $this->authority_info = $authoritySQL->getInfo($id);
         if (! $this->authority_info) {
             $this->displayErrorAndExit("Aucune collectivité trouvée", "/admin/authorities/admin_authorities.php");
@@ -74,7 +86,7 @@ class AdminController extends Controller
         $this->verifAdmin($id);
 
         $this->authority_id = $id;
-        $authoritySiret = new AuthoritySiretSQL($this->getSQLQuery());
+        $authoritySiret = $this->authoritySiretSQL;
         $this->siret_list = $authoritySiret->siretList($id);
         $this->siret_blocked_list = $authoritySiret->siretListBlocked($id);
         if ($this->isApiCall()) {
@@ -102,7 +114,7 @@ class AdminController extends Controller
         $authority_id = $recuperateur->getInt('authority_id');
         $siret = $this->getSiretFactory()->get($recuperateur->get('siret'));
 
-        $authoritySQL = new AuthoritySQL($this->getSQLQuery());
+        $authoritySQL = $this->authoritySQL;
         $this->authority_info = $authoritySQL->getInfo($authority_id);
         if (! $this->authority_info) {
             $this->displayErrorAndExit("Aucune collectivité trouvée", "/admin/authorities/admin_authorities.php");
@@ -113,7 +125,7 @@ class AdminController extends Controller
             $this->displayErrorAndExit("Le numéro SIRET n'est pas valide", "/admin/authorities/admin_authority_siret.php?id=$authority_id&siret={$siret->getValue()}");
         } // @codeCoverageIgnore
 
-        $authoritySiret = new AuthoritySiretSQL($this->getSQLQuery());
+        $authoritySiret = $this->authoritySiretSQL;
         $authoritySiret->add($authority_id, $siret->getValue());
         $this->displayAndExit("Numéro SIRET ajouté", "/admin/authorities/admin_authority_siret.php?id=$authority_id");
     }
@@ -124,7 +136,7 @@ class AdminController extends Controller
         $this->verifSuperAdmin();
         $recuperateur = $this->getRecuperateurPost();
         $authority_siret_id = $recuperateur->getInt('authority_siret_id');
-        $authoritySiret = new AuthoritySiretSQL($this->getSQLQuery());
+        $authoritySiret = $this->authoritySiretSQL;
         $info = $authoritySiret->getInfo($authority_siret_id);
         $authoritySiret->del($authority_siret_id);
         $this->displayAndExit("Numéro SIRET retiré", "/admin/authorities/admin_authority_siret.php?id={$info['authority_id']}&siret={$info['siret']}");
@@ -217,7 +229,7 @@ class AdminController extends Controller
             heliosGroupId: $this->fheliosGroup,
         );
 
-        $authoritySQL = new AuthoritySQL($this->getSQLQuery());
+        $authoritySQL = $this->authoritySQL;
         $this->authorities = $authoritySQL->search($search, ($this->page_number - 1) * $this->taille_page, $this->taille_page);
 
         if ($this->me->isGroupAdmin()) {
@@ -235,19 +247,19 @@ class AdminController extends Controller
             $this->controller_exit();
         }
 
-        $authorityTypes = new AuthorityTypesSQL($this->getSQLQuery());
+        $authorityTypes = $this->authorityTypesSQL;
         $this->authority_types = $authorityTypes->getChildList();
 
         $this->setViewParameter('side_bar', $pagerHTML->getHTML($this->page_number, $nb_authorities, $this->taille_page));
 
         if ($this->me->isGroupAdmin()) {
-            $userSQL = new UserSQL($this->getSQLQuery());
+            $userSQL = $this->userSQL;
             $group_name = $userSQL->getGroupeName($this->me->getId());
             $this->setViewParameter('titre', "Gestion des collectivités du groupe $group_name");
             $this->groupe_list = [];
         } else {
             $this->setViewParameter('titre', "Gestion des collectivités");
-            $groupeSQL = new GroupSQL($this->getSQLQuery());
+            $groupeSQL = $this->groupSQL;
             $this->groupe_list = $groupeSQL->getAll();
         }
     }

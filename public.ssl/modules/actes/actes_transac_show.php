@@ -501,9 +501,9 @@ if (!$trans->hasPendingCancelTrans()) {
         $actionHtml .= "</div>\n";
     }//fin if qui verifie type == 1 et status == 4
 
-    $actesTransactionsSQL = new ActesTransactionsSQL($sqlQuery);
+    $actesTransactionsSQL = LegacyObjectsManager::getObject(ActesTransactionsSQL::class);
     $transactionsInfo = $actesTransactionsSQL->getInfo($trans->getId());
-    $authoritySQL = new AuthoritySQL($sqlQuery);
+    $authoritySQL = LegacyObjectsManager::getObject(AuthoritySQL::class);
     $authorityInfo = $authoritySQL->getInfo($transactionsInfo['authority_id']);
 
     if ($trans->isType(TypeTransaction::TransmissionActe) && in_array($transStatus, [4,5,14,20]) && $trans->canValidate()) {

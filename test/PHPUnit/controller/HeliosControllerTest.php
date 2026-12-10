@@ -11,9 +11,12 @@ use S2lowLegacy\Controller\HeliosController;
 use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\OpenStackSwiftWrapper;
 use S2lowLegacy\Model\AuthoritySiretSQL;
+use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\HeliosRetourSQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
+use S2lowLegacy\Model\ModuleSQL;
 use S2lowLegacy\Model\UsersPermsSQL;
+use S2lowLegacy\Model\UserSQL;
 
 class HeliosControllerTest extends S2lowIntegrationTestCase
 {
@@ -291,7 +294,12 @@ class HeliosControllerTest extends S2lowIntegrationTestCase
             $this->getLocalFileResolver(),
             self::getContainer()->get('app.store.file.pes_aller'),
             self::getContainer()->get(HeliosRetourSQL::class),
-            self::getContainer()->get(ObjectInstancier::class)
+            self::getContainer()->get(ObjectInstancier::class),
+            self::getContainer()->get(HeliosTransactionsSQL::class),
+            self::getContainer()->get(UserSQL::class),
+            self::getContainer()->get(AuthoritySQL::class),
+            self::getContainer()->get(ModuleSQL::class),
+            self::getContainer()->get(AuthoritySiretSQL::class)
         );
     }
 }
