@@ -177,5 +177,6 @@ modules/mail/api/user-mail.php
 modules/mail/api/version.php
 modules/mail/export_contacts.php
 modules/mail/liste-mail.php
+modules/mail/template/download.php
 pre-requis.php
 test/connexion2.php

@@ -13,16 +13,9 @@ final class LegacyPagesInventoryTest extends TestCase
 {
     private const string PROJECT_DIR = __DIR__ . '/../..';
     private const string LEGACY_SSL_PATH = 'public.ssl';
+    private const string SERVED_PAGES = self::PROJECT_DIR . '/config/legacy/pages.yaml';
     private const string CHARACTERIZATION_TESTS_DIR = self::PROJECT_DIR . '/integration_tests/Characterization';
     private const string ALLOWLIST = __DIR__ . '/allowlists/pages-without-characterization-test.txt';
-    private const array DIRECTORIES_OF_ROUTED_FILES_THAT_ARE_NOT_PAGES = [
-        'custom/templates/',
-        'modules/actes/class/',
-        'modules/helios/class/',
-        'modules/mail/controller/',
-        'modules/mail/lib/',
-        'modules/mail/template/',
-    ];
 
     public function testEveryServedPageHasACharacterizationTestOrIsAllowlisted(): void
     {
@@ -59,29 +52,16 @@ final class LegacyPagesInventoryTest extends TestCase
 
     private function servedPages(): array
     {
-        $routes = (new LegacyRouteLoader(self::PROJECT_DIR, self::LEGACY_SSL_PATH, new LegacyClassLoader()))->load(null);
+        $routes = (new LegacyRouteLoader(self::PROJECT_DIR, self::LEGACY_SSL_PATH, self::SERVED_PAGES, new LegacyClassLoader()))->load(null);
 
         $pages = [];
         foreach ($routes as $route) {
             $routedFile = $route->getDefault('requestPath');
-            if ($this->isPage($routedFile)) {
-                $pages[$routedFile] = $routedFile;
-            }
+            $pages[$routedFile] = $routedFile;
         }
         sort($pages);
 
         return $pages;
-    }
-
-    private function isPage(string $routedFile): bool
-    {
-        foreach (self::DIRECTORIES_OF_ROUTED_FILES_THAT_ARE_NOT_PAGES as $directory) {
-            if (str_starts_with($routedFile, $directory)) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private function contentOfCharacterizationTests(): string

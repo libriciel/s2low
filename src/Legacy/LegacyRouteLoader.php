@@ -1,28 +1,30 @@
 <?php
 
+declare(strict_types=1);
+
 namespace S2low\Legacy;
 
-use SplFileInfo;
+use InvalidArgumentException;
 use Symfony\Component\Config\Loader\Loader;
-use Symfony\Component\Finder\Finder;
+use Symfony\Component\Config\Resource\FileResource;
 use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Yaml\Yaml;
 
 class LegacyRouteLoader extends Loader
 {
-    /**
-     * @var string
-     */
-    private string $legacy_ssl_path;
-    private LegacyClassLoader $classLoader;
+    private const string PAGE_EXTENSION = '.php';
+    private const string DIRECTORY_INDEX = 'index.php';
+
+    private readonly string $legacy_ssl_path;
 
     public function __construct(
         string $project_dir,
         string $relative_legacy_ssl_path,
-        LegacyClassLoader $classLoader,
+        private readonly string $served_pages_file,
+        private readonly LegacyClassLoader $classLoader,
         ?string $env = null,
     ) {
-        $this->legacy_ssl_path = $this->trimPathToAccomodateVFS("$project_dir/$relative_legacy_ssl_path");
-        $this->classLoader = $classLoader;
+        $this->legacy_ssl_path = rtrim($this->trimPathToAccomodateVFS("$project_dir/$relative_legacy_ssl_path"), '/');
         parent::__construct($env);
     }
 
@@ -31,80 +33,86 @@ class LegacyRouteLoader extends Loader
         return preg_replace('#(?<!vfs:)//#', '/', $path);
     }
 
-    private function findLegacyRoutes(string $baseDirPath): Finder
-    {
-        $excludedFiles = [
-            $this->trimPathToAccomodateVFS("$baseDirPath/index.php")
-        ];
-        return (new Finder())->files()
-            ->in($baseDirPath)
-            ->name('*.php')
-            ->filter(function (SplFileInfo $file) use ($excludedFiles) {
-                return !in_array($file->getPathname(), $excludedFiles);
-            });
-    }
-    /**
-     * @inheritDoc
-     */
     public function load(mixed $resource, ?string $type = null): RouteCollection
     {
-        $phpFilesForStandardRoutes = $this->findLegacyRoutes($this->legacy_ssl_path);
-
         $collection = new LegacyRouteCollection();
 
-        foreach ($phpFilesForStandardRoutes as $phpFile) {
-            $className = $this->classLoader->getClassName($phpFile->getPathname());
-            if ($className != '') {
-                $this->addRouteForLegacyCommand($className, $phpFile, $collection);
+        foreach ($this->servedPages() as $page) {
+            $className = $this->classLoader->getClassName($this->scriptOf($page));
+            if ($className !== '') {
+                $this->addRouteForLegacyCommand($className, $page, $collection);
             } else {
-                $this->addRouteForFile($phpFile, $collection);
+                $this->addRouteForFile($page, $collection);
             }
         }
 
+        $routes = $collection->getRouteollection();
+        $routes->addResource(new FileResource($this->served_pages_file));
 
-        return $collection->getRouteollection();
+        return $routes;
     }
 
-    /**
-     * @inheritDoc
-     */
     public function supports(mixed $resource, ?string $type = null): bool
     {
         return 'legacyroute' === $type;
     }
 
-    private function addRouteForFile(mixed $legacyScriptFile, LegacyRouteCollection $collection): void
+    private function servedPages(): array
     {
-        $relativePathname = $legacyScriptFile->getRelativePathname();
-        $shortFilename = basename($relativePathname, '.php');
-        $routeName = sprintf(
-            'app_legacy_%s',
-            ltrim(str_replace('/', '_', $legacyScriptFile->getRelativePath() . '/' . $shortFilename), '_')
-        );
+        $pages = Yaml::parseFile($this->served_pages_file);
+        if (!is_array($pages) || !array_is_list($pages)) {
+            throw new InvalidArgumentException("$this->served_pages_file doit contenir la liste des pages legacy servies");
+        }
+        foreach ($pages as $page) {
+            $this->assertIsAnExistingPage($page);
+        }
 
-        $collection->add($routeName, $relativePathname, $relativePathname, $this->trimPathToAccomodateVFS($legacyScriptFile->getPathname()));
-        $collection->add($routeName . 'doubleslash', '/{slash}/' . $relativePathname, $relativePathname, $this->trimPathToAccomodateVFS($legacyScriptFile->getPathname()), ['slash' => '\/?']);
+        return $pages;
+    }
 
-        if ($shortFilename === 'index') {
-            $collection->add(
-                $routeName . 'index',
-                preg_replace('#index\.php#', '', $relativePathname),
-                $relativePathname,
-                $this->trimPathToAccomodateVFS($legacyScriptFile->getPathname())
+    private function assertIsAnExistingPage(mixed $page): void
+    {
+        if (!is_string($page) || !str_ends_with($page, self::PAGE_EXTENSION)) {
+            throw new InvalidArgumentException(
+                "$this->served_pages_file : une page legacy est un chemin en " . self::PAGE_EXTENSION
+                . ' relatif à ' . $this->legacy_ssl_path . ', reçu ' . var_export($page, true)
+            );
+        }
+        if (!is_file($this->scriptOf($page))) {
+            throw new InvalidArgumentException(
+                "$this->served_pages_file : la page legacy $page n'existe pas dans $this->legacy_ssl_path"
             );
         }
     }
 
-    private function addRouteForLegacyCommand(string $className, mixed $legacyScriptFile, LegacyRouteCollection $collection): void
+    private function scriptOf(string $page): string
     {
-        $relativePathname = $legacyScriptFile->getRelativePathname();
-        $shortFilename = basename($relativePathname, '.php');
-        $routeName = sprintf(
-            'app_legacy_%s',
-            ltrim(str_replace('/', '_', $legacyScriptFile->getRelativePath() . '/' . $shortFilename), '_')
-        );
+        return $this->legacy_ssl_path . '/' . $page;
+    }
 
-        $collection->addRouteWithSymfonyContainer($routeName, $relativePathname, $relativePathname, $className);
-        $collection->addRouteWithSymfonyContainer($routeName . 'doubleslash', '/{slash}/' . $relativePathname, $relativePathname, $className);
+    private function routeNameOf(string $page): string
+    {
+        return 'app_legacy_' . str_replace('/', '_', substr($page, 0, -strlen(self::PAGE_EXTENSION)));
+    }
+
+    private function addRouteForFile(string $page, LegacyRouteCollection $collection): void
+    {
+        $routeName = $this->routeNameOf($page);
+        $script = $this->scriptOf($page);
+
+        $collection->add($routeName, $page, $page, $script);
+        $collection->add($routeName . 'doubleslash', '/{slash}/' . $page, $page, $script, ['slash' => '\/?']);
+
+        if (basename($page) === self::DIRECTORY_INDEX) {
+            $collection->add($routeName . 'index', substr($page, 0, -strlen(self::DIRECTORY_INDEX)), $page, $script);
+        }
+    }
+
+    private function addRouteForLegacyCommand(string $className, string $page, LegacyRouteCollection $collection): void
+    {
+        $routeName = $this->routeNameOf($page);
+
+        $collection->addRouteWithSymfonyContainer($routeName, $page, $page, $className);
+        $collection->addRouteWithSymfonyContainer($routeName . 'doubleslash', '/{slash}/' . $page, $page, $className);
     }
 }

@@ -244,6 +244,7 @@ services:
     arguments:
       $project_dir: '%kernel.project_dir%'
       $relative_legacy_ssl_path: '%app.relative_legacy_ssl_path%'
+      $served_pages_file: '%kernel.project_dir%/config/legacy/pages.yaml'
 
   S2low\Controller\LegacyController:
     public: true
