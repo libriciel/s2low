@@ -3,7 +3,8 @@
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesEnvelopeSerialSQL;
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\Module;
@@ -69,7 +70,7 @@ if (!$related_trans->init()) {
 }
 $related_owner = new User($related_trans->get('user_id'));
 $related_owner->init();
-$permission = new ModulePermission(new ServiceUser(DatabasePool::getInstance()), 'actes');
+$permission = new ModulePermission(new ServiceUser(LegacyObjectsManager::getObject(Database::class)), 'actes');
 if (!$permission->canView($me, $related_owner)) {
     sortir_atrc("Accès refusé", $api);
 }
@@ -263,7 +264,7 @@ $env->addTransaction($trans);
 
 $authority_id = $me->get("authority_id");
 
-$actesEnvelopeSerial = new ActesEnvelopeSerialSQL(DatabasePool::getInstance());
+$actesEnvelopeSerial = new ActesEnvelopeSerialSQL(LegacyObjectsManager::getObject(Database::class));
 $serialNumber = $actesEnvelopeSerial->getNext($authority_id);
 
 // Génération du fichier XML de l'enveloppe

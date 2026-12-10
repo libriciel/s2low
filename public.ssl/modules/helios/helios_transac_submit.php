@@ -1,7 +1,8 @@
 <?php
 
 use S2low\Services\Helios\HeliosAnalyseFichierAEnvoyerWorker;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\Module;
@@ -51,7 +52,7 @@ if (! $transactionInfo) {
 }
 $owner = new User($transactionInfo['user_id']);
 $owner->init();
-$permission = new ModulePermission(new ServiceUser(DatabasePool::getInstance()), "helios");
+$permission = new ModulePermission(new ServiceUser(LegacyObjectsManager::getObject(Database::class)), "helios");
 if (! $permission->canView($me, $owner)) {
     Helpers::returnAndExit(1, "Accès refusé", Helpers::getLink("/modules/helios/index.php"));
 }

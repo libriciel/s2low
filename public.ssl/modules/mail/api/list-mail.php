@@ -1,13 +1,14 @@
 <?php
 
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\MailInit;
 use S2lowLegacy\Mail\MailList;
 
 list($module, $me, $myAuthority) = MailInit::getIdentificationParameters();
 
-$db = DatabasePool::getInstance();
+$db = LegacyObjectsManager::getObject(Database::class);
 $mailList = new MailList($db, $me->getId());
 $offset = Helpers::getVarFromGet("offset");
 $limit = Helpers::getVarFromGet("limit");

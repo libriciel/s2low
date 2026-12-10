@@ -1,7 +1,8 @@
 <?php
 
 use S2lowLegacy\Class\actes\BordereauPdfGenerator;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\ModulePermission;
@@ -55,7 +56,7 @@ $envelope->init();
 $owner = new User($envelope->get("user_id"));
 $owner->init();
 
-$serviceUser = new ServiceUser(DatabasePool::getInstance());
+$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
 $permission = new ModulePermission($serviceUser, "actes");
 
 if (! $permission->canView($me, $owner)) {

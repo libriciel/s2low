@@ -2,7 +2,8 @@
 
 use S2lowLegacy\Class\actes\ActesTypePJSQL;
 use S2lowLegacy\Class\actes\TypeTransaction;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
 use S2lowLegacy\Class\Module;
@@ -50,7 +51,7 @@ if (!$trans->init()) {
 }
 $owner = new User($trans->get('user_id'));
 $owner->init();
-$permission = new ModulePermission(new ServiceUser(DatabasePool::getInstance()), 'actes');
+$permission = new ModulePermission(new ServiceUser(LegacyObjectsManager::getObject(Database::class)), 'actes');
 if (!$permission->canView($me, $owner)) {
     Helpers::returnAndExit(1, "Accès refusé", Helpers::getLink("/modules/actes/"));
 }

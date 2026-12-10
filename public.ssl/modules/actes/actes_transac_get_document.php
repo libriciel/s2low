@@ -1,7 +1,8 @@
 <?php
 
 use S2lowLegacy\Class\actes\TypeTransaction;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\ModulePermission;
@@ -49,7 +50,7 @@ if ($zeTrans->init()) {
     exit_wrapper();
 }
 
-$permission = new ModulePermission(new ServiceUser(DatabasePool::getInstance()), "actes");
+$permission = new ModulePermission(new ServiceUser(LegacyObjectsManager::getObject(Database::class)), "actes");
 if (!$permission->canView($me, $owner)) {
     echo "KO\nAccès refusé";
     exit_wrapper();

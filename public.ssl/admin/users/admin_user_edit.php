@@ -2,7 +2,7 @@
 
 use S2low\Security\Authorization\ModuleAdministration;
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Group;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
@@ -179,7 +179,7 @@ $certitificate_id_list = $him->getIdFromCertData($him->get("certificate_hash")) 
 $status_type_list = $me->get("statusTypes");
 $roles_type_list = User::ROLES_DESCR;
 
-$serviceUser = new ServiceUser(DatabasePool::getInstance());
+$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
 $services_list = $serviceUser->getServiceUser($him->get('authority_id'));
 $userService_list = [];
 if ($him->getId()) {

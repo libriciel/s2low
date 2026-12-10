@@ -1,7 +1,6 @@
 <?php
 
 use S2lowLegacy\Class\Database;
-use S2lowLegacy\Class\DatabasePool;
 
 class DatabaseTest extends S2lowTestCase
 {
@@ -16,7 +15,7 @@ class DatabaseTest extends S2lowTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->database = DatabasePool::getInstance();
+        $this->database = $this->getObjectInstancier()->get(Database::class);
     }
 
     /**

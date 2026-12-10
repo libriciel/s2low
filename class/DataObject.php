@@ -54,7 +54,7 @@ class DataObject
    */
     public function __construct($id = false)
     {
-        $this->db = DatabasePool::getInstance();
+        $this->db = LegacyObjectsManager::getObject(Database::class);
 
         if ($id) {
             $this->id = $id;
@@ -409,7 +409,7 @@ class DataObject
       // Comptage du nombre total d'enregistrements
         $sql = "SELECT count(*) AS total_count FROM " . $this->from . " " . $this->cond;
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql);
 
@@ -453,7 +453,7 @@ class DataObject
 
       //echo $sql;
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql);
 

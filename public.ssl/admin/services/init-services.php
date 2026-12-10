@@ -1,6 +1,7 @@
 <?php
 
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
@@ -20,4 +21,4 @@ if (!$me->isAnyAdmin()) {
 }
 
 
-$serviceUser = new ServiceUser(DatabasePool::getInstance());
+$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));

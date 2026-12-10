@@ -1,12 +1,13 @@
 <?php
 
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\MailInit;
 use S2lowLegacy\Mail\Annuaire;
 
 list($module, $me, $myAuthority) = MailInit::getIdentificationParameters();
 
-$db = DatabasePool::getInstance();
+$db = LegacyObjectsManager::getObject(Database::class);
 
 $annuaire = new Annuaire($db, $me->get('authority_id'));
 foreach ($annuaire->getAllMail() as $entry) {

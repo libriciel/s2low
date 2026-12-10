@@ -3,7 +3,8 @@
 // Instanciation du module courant
 use S2lowLegacy\Class\actes\ActesEnvelopeSerialSQL;
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
 
@@ -29,7 +30,7 @@ $myAuthority = new Authority($me->get("authority_id"));
 
 $authority_id = $me->get("authority_id");
 
-$actesEnvelopeSerial = new ActesEnvelopeSerialSQL(DatabasePool::getInstance());
+$actesEnvelopeSerial = new ActesEnvelopeSerialSQL(LegacyObjectsManager::getObject(Database::class));
 $serialNumber = $actesEnvelopeSerial->getNext($authority_id);
 
 if (! $serialNumber) {

@@ -20,7 +20,6 @@ class Kernel extends BaseKernel
 
         $objectInstancier = new ObjectInstancier($this->getContainer());
         \S2lowLegacy\Class\LegacyObjectsManager::setObjectInstancier($objectInstancier);
-        \S2lowLegacy\Class\DatabasePool::setObjectInstancier($objectInstancier);
     }
 
     protected function configureContainer(ContainerConfigurator $container): void

@@ -174,7 +174,7 @@ class Module extends DataObject
         " ORDER BY modules.name";
 
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql, [$authority]);
 
@@ -297,7 +297,7 @@ class Module extends DataObject
     {
         $sql = "SELECT modules.id, modules.name, modules.description, modules.menu_entry, modules.status FROM modules " . $cond;
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql);
 

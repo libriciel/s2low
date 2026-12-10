@@ -20,6 +20,11 @@ final class LegacyStaticAccessTest extends TestCase
         $this->assertNoFileContains('ObjectInstancierFactory');
     }
 
+    public function testNoFileUsesDatabasePool(): void
+    {
+        $this->assertNoFileContains('DatabasePool');
+    }
+
     private function assertNoFileContains(string $removedAccess): void
     {
         $offendingFiles = [];

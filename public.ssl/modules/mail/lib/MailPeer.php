@@ -2,7 +2,8 @@
 
 namespace S2lowLegacy\Mail;
 
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Log;
 
 /**
@@ -50,7 +51,7 @@ class MailPeer
     {
         assert(!!$trans_id);
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $MailEmisArray = array();
 
@@ -77,7 +78,7 @@ class MailPeer
         if (!empty($trans_id)) {
             $sql = "SELECT id FROM mail_included_file where";
             $sql .= " mail_transaction_id = ?";
-            $db = DatabasePool::getInstance();
+            $db = LegacyObjectsManager::getObject(Database::class);
             $result = $db->select($sql, [$trans_id]);
             if (!$result->isError()) {
                 while ($row = $result->get_next_row()) {
@@ -110,7 +111,7 @@ class MailPeer
 
         $sql .= " ORDER BY COALESCE(description,mail_address) ;";
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
         $result = $db->select($sql, $params);
         return $result->get_all_rows();
     }
@@ -129,7 +130,7 @@ class MailPeer
         if (!empty($trans_id)) {
             $sql = "SELECT mail_message_emis.email, mail_errors.message_retour FROM mail_errors, mail_message_emis where";
             $sql .= " mail_errors.id = mail_message_emis.mail_transaction_id and mail_message_emis.mail_transaction_id= ?";
-            $db = DatabasePool::getInstance();
+            $db = LegacyObjectsManager::getObject(Database::class);
             $result = $db->select($sql, [$trans_id]);
             return $result->get_all_rows();
         }
@@ -146,7 +147,7 @@ class MailPeer
     public static function VerifierMailAnnuaire($mail, $authority_id)
     {
         if (!empty($mail)) {
-            $db = DatabasePool::getInstance();
+            $db = LegacyObjectsManager::getObject(Database::class);
 
             $sql = "SELECT id FROM mail_annuaire WHERE ";
             $sql .= " mail_address=" . $db->getConnection()->quote($mail) . " and authority_id=" . $authority_id;
@@ -177,7 +178,7 @@ class MailPeer
         $objet = $mailTransaction->getObjet();
 
         $message = array();
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $sql = "DELETE FROM mail_errors WHERE id IN ";
         $sql .= "(SELECT mail_message_emis.mail_transaction_id FROM mail_message_emis WHERE mail_transaction_id=?)";

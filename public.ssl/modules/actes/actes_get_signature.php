@@ -2,7 +2,8 @@
 
 // Instanciation du module courant
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\ModulePermission;
@@ -48,7 +49,7 @@ $owner = new User($ownerId);
 $owner->init();
 
 
-$serviceUser = new ServiceUser(DatabasePool::getInstance());
+$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
 $permission = new ModulePermission($serviceUser, "actes");
 
 if (! $permission->canView($me, $owner)) {

@@ -10,7 +10,6 @@ use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
 use S2lowLegacy\Class\actes\TypeTransaction;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Database;
-use S2lowLegacy\Class\DatabasePool;
 use S2lowLegacy\Class\FileUploader;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -440,7 +439,7 @@ $env->addTransaction($trans);
 
 $authority_id = $me->get("authority_id");
 
-$actesEnvelopeSerial = new ActesEnvelopeSerialSQL(DatabasePool::getInstance());
+$actesEnvelopeSerial = new ActesEnvelopeSerialSQL(LegacyObjectsManager::getObject(Database::class));
 $serialNumber = $actesEnvelopeSerial->getNext($authority_id);
 
 // Génération du fichier XML de l'enveloppe

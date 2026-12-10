@@ -6,7 +6,7 @@ use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesTypePJSQL;
 use S2lowLegacy\Class\actes\TypeTransaction;
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
 use S2lowLegacy\Class\Initialisation;
@@ -82,7 +82,7 @@ $owner = new User($envelope->get('user_id'));
 $owner->init();
 
 
-$serviceUser = new ServiceUser(DatabasePool::getInstance());
+$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
 $permission = new ModulePermission($serviceUser, 'actes');
 
 if (! $permission->canView($me, $owner)) {

@@ -2,7 +2,8 @@
 
 use Psr\Log\LoggerInterface;
 use S2lowLegacy\Class\actes\ActeTamponne;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DataObject;
 use S2lowLegacy\Class\Helpers;
 
@@ -52,7 +53,7 @@ class ActesIncludedFile extends DataObject
             $sql = "SELECT id, filename AS name, posted_filename, filetype AS mimetype, filesize AS size, signature AS sign, code_pj FROM actes_included_files WHERE transaction_id=" . $id . " ORDER BY id";
 
 
-            $db = DatabasePool::getInstance();
+            $db = LegacyObjectsManager::getObject(Database::class);
 
             $result = $db->select($sql);
 

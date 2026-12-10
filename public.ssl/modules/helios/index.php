@@ -1,6 +1,6 @@
 <?php
 
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DatePicker;
 use S2lowLegacy\Class\Droit;
 use S2lowLegacy\Class\helios\HeliosTransactionsListe;
@@ -67,7 +67,7 @@ if ($droit->isSuperAdmin($initData->userInfo)) {
 } elseif ($droit->isAnyAdmin($initData->userInfo)) {
     $heliosTransactionsListe->setAuthority($initData->userInfo['authority_id']);
 } else {
-    $serviceUser = new ServiceUser(DatabasePool::getInstance());
+    $serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
     $collegues = $serviceUser->getMesCollegues($initData->connexion->getId());
     $collegue[] = $initData->connexion->getId();
     foreach ($collegues as $info) {

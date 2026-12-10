@@ -6,7 +6,7 @@ use ActesTransaction;
 use Exception;
 use S2lowLegacy\Class\actes\ActesNotification;
 use S2lowLegacy\Class\actes\TypeTransaction;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\ModulePermission;
@@ -18,7 +18,7 @@ class ActesNotificationController extends \Symfony\Bundle\FrameworkBundle\Contro
 {
     private ActesNotification $actesNotification;
 
-    public function __construct(ActesNotification $actesNotification)
+    public function __construct(ActesNotification $actesNotification, private readonly Database $database)
     {
         $this->actesNotification = $actesNotification;
     }
@@ -84,7 +84,7 @@ class ActesNotificationController extends \Symfony\Bundle\FrameworkBundle\Contro
             }
 
             // Vérification des permissions
-            $permission = new ModulePermission(new ServiceUser(DatabasePool::getInstance()), $module->get('name'));
+            $permission = new ModulePermission(new ServiceUser($this->database), $module->get('name'));
             if (!$permission->canWrite($me, $owner)) {
                 Helpers :: returnAndExit(1, "Accès refusé.", Helpers::getLink("/modules/actes/index.php"));
             }

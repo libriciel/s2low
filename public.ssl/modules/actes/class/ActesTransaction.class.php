@@ -3,7 +3,7 @@
 use S2lowLegacy\Class\actes\ActesClassificationCodesSQL;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\TypeTransaction;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DataObject;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -237,7 +237,7 @@ class ActesTransaction extends DataObject
     {
         $sql = "SELECT id, descr FROM actes_natures ORDER BY descr ASC";
 
-        $db = DatabasePool :: getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql);
 
@@ -260,7 +260,7 @@ class ActesTransaction extends DataObject
     {
         $sql = "SELECT id, name FROM actes_status";
 
-        $db = DatabasePool :: getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql);
 
@@ -492,7 +492,7 @@ class ActesTransaction extends DataObject
         if (!empty($id)) {
             $sql = "SELECT short_descr, descr FROM actes_natures WHERE id=" . $id;
 
-            $db =  DatabasePool :: getInstance();
+            $db =  LegacyObjectsManager::getObject(Database::class);
 
             $result = $db->select($sql);
 
@@ -1246,7 +1246,7 @@ class ActesTransaction extends DataObject
    */
     public static function getTransactionFromUniqueId($unique_id)
     {
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
         $sql = "SELECT id FROM actes_transactions WHERE unique_id=" .
             $db->getConnection()->quote($unique_id) . " AND type='1'";
 

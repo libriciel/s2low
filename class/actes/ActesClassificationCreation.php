@@ -6,7 +6,8 @@ use ActesClassification;
 use ActesEnvelope;
 use ActesTransaction;
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
@@ -30,7 +31,7 @@ class ActesClassificationCreation
     public function __construct($db = null)
     {
         if (!$db) {
-            $db = DatabasePool::getInstance();
+            $db = LegacyObjectsManager::getObject(Database::class);
         }
         $this->db = $db;
     }
@@ -122,7 +123,7 @@ class ActesClassificationCreation
         $env->addTransaction($trans);
 
 
-        $actesEnvelopeSerial = new ActesEnvelopeSerialSQL(DatabasePool::getInstance());
+        $actesEnvelopeSerial = new ActesEnvelopeSerialSQL(LegacyObjectsManager::getObject(Database::class));
         $serialNumber = $actesEnvelopeSerial->getNext($authority->getId());
 
         // Génération du fichier XML de l'enveloppe

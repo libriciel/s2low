@@ -736,7 +736,7 @@ class User extends DataObject
     public function getUserSiren()
     {
         $sql = "SELECT siren FROM users, authorities WHERE users.authority_id=authorities.id AND users.id=" . $this->id;
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
 
         $result = $this->db->select($sql);

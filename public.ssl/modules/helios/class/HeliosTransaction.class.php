@@ -1,6 +1,7 @@
 <?php
 
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DataObject;
 use S2lowLegacy\Class\Helpers;
 
@@ -192,7 +193,7 @@ class HeliosTransaction extends DataObject
     {
         $sql = "SELECT filename FROM helios_transactions" . " WHERE id=" . $id;
 
-        $db = DatabasePool :: getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
         $result = $db->select($sql);
 
         if (!$result->isError()) {
@@ -206,7 +207,7 @@ class HeliosTransaction extends DataObject
     {
         $sql = "SELECT sha1 FROM helios_transactions" . " WHERE id=" . $id;
 
-        $db = DatabasePool :: getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
         $result = $db->select($sql);
 
         if (!$result->isError()) {
@@ -221,7 +222,7 @@ class HeliosTransaction extends DataObject
     {
         $sql = "SELECT acquit_filename FROM helios_transactions" . " WHERE id=?";
 
-        $db = DatabasePool :: getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
         $result = $db->select($sql, [$id]);
 
         if (!$result->isError()) {
@@ -281,7 +282,7 @@ class HeliosTransaction extends DataObject
     {
         $sql = "SELECT user_id FROM helios_transactions" . " WHERE id=" . $id;
 
-        $db = DatabasePool :: getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
         $result = $db->select($sql);
 
         if (!$result->isError()) {
@@ -321,7 +322,7 @@ class HeliosTransaction extends DataObject
     {
         $sql = "SELECT id, name FROM helios_status";
 
-        $db = DatabasePool :: getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql);
         $types = array ();
@@ -354,7 +355,7 @@ class HeliosTransaction extends DataObject
 
         $sql .= " ORDER BY atw.date DESC";
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql);
 

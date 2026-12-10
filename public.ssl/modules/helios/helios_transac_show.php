@@ -1,7 +1,8 @@
 <?php
 
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Class\helios\PesAllerRetriever;
 use S2lowLegacy\Class\Helpers;
@@ -70,7 +71,7 @@ if (isset($id) && ! empty($id)) {
     exit();
 }
 
-$serviceUser = new ServiceUser(DatabasePool::getInstance());
+$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
 $permission = new ModulePermission($serviceUser, "helios");
 
 if (! $permission->canView($me, $owner)) {

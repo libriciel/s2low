@@ -163,7 +163,7 @@ class Group extends DataObject
     {
         $sql = "SELECT authorities.id FROM authorities WHERE actes_group_id=? OR helios_group_id=?";
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql, [$id, $id]);
 
@@ -189,7 +189,7 @@ class Group extends DataObject
     {
         $sql = "SELECT authority_groups.id, authority_groups.name FROM authority_groups ORDER BY authority_groups.name ASC";
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql);
 

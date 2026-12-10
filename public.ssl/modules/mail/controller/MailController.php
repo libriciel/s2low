@@ -1,7 +1,8 @@
 <?php
 
 use Psr\Log\LoggerInterface;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Mail\Annuaire;
@@ -75,7 +76,7 @@ class MailController
 
         //---delete l'enregistment choisi.
         //FIXME : ca n'a rien à foutre là: faire un script intermédiaire
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
         $mailList = new MailList($db, $this->me->getId());
 
         if ($deleteId != null) {
@@ -249,7 +250,7 @@ class MailController
         $mailAnnuaireArray = MailPeer::GetAnnuaire($this->me->get('authority_id'), $groupe_id);
         $groupe = new GroupeMail();
         $groupeArray = $groupe->getGroupeByAuthorityId($this->me->get('authority_id'));
-        $bd = DatabasePool::getInstance();
+        $bd = LegacyObjectsManager::getObject(Database::class);
         $annuaire = new Annuaire($bd, $this->me->get('authority_id'));
 
         if (!is_null($groupe_id) && !in_array($groupe_id, array_keys($groupeArray))) {

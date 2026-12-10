@@ -2,7 +2,7 @@
 
 use S2lowLegacy\Class\actes\ListeActesHTML;
 use S2lowLegacy\Class\actes\TransactionSQL;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Droit;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
@@ -63,7 +63,7 @@ if ($droit->isSuperAdmin($initData->userInfo)) {
 } elseif ($droit->isAnyAdmin($initData->userInfo)) {
     $transactionSQL->setAuthority($initData->userInfo['authority_id']);
 } else {
-    $serviceUser = new ServiceUser(DatabasePool::getInstance());
+    $serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
     $collegues = $serviceUser->getMesCollegues($initData->connexion->getId());
     $collegue[] = $initData->connexion->getId();
     foreach ($collegues as $info) {

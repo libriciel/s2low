@@ -1,6 +1,7 @@
 <?php
 
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\MailInit;
 use S2lowLegacy\Mail\Annuaire;
 
@@ -11,7 +12,7 @@ if (empty($_GET['term'])) {
 list($module, $me, $myAuthority) = MailInit::getIdentificationParameters();
 $debut = urldecode($_GET['term']);
 
-$bd = DatabasePool::getInstance();
+$bd = LegacyObjectsManager::getObject(Database::class);
 
 $annuaire = new Annuaire($bd, $me->get('authority_id'));
 

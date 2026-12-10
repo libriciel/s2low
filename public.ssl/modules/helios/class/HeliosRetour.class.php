@@ -1,6 +1,7 @@
 <?php
 
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DataObject;
 use S2lowLegacy\Class\Helpers;
 
@@ -81,7 +82,7 @@ class HeliosRetour extends DataObject
 
         $sql .= " ORDER BY hr.date DESC";
 
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
 
         $result = $db->select($sql);
 
@@ -99,7 +100,7 @@ class HeliosRetour extends DataObject
         $sql = "SELECT filename, date, id";
         $sql .= " FROM helios_retour  " . $cond;
         $sql .= " ORDER BY date DESC";
-        $db = DatabasePool::getInstance();
+        $db = LegacyObjectsManager::getObject(Database::class);
         $result = $db->select($sql);
         $trans = array();
         if (! $result->isError()) {

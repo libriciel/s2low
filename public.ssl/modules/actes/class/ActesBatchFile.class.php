@@ -1,6 +1,7 @@
 <?php
 
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\LegacyObjectsManager;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DataObject;
 use S2lowLegacy\Class\Helpers;
 
@@ -229,7 +230,7 @@ class ActesBatchFile extends DataObject
         if (is_numeric($id)) {
             $sql = "SELECT id FROM actes_batch_files WHERE batch_id=? ORDER BY id";
 
-            $db = DatabasePool::getInstance();
+            $db = LegacyObjectsManager::getObject(Database::class);
 
             $result = $db->select($sql, [$id]);
 

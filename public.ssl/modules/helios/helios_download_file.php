@@ -6,7 +6,7 @@ declare(strict_types=1);
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\DatabasePool;
+use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\helios\PesAllerRetriever;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -63,7 +63,7 @@ if (isset($transaction_id) && ! empty($transaction_id)) {
     exit();
 }
 
-$serviceUser = new ServiceUser(DatabasePool::getInstance());
+$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
 $permission = new ModulePermission($serviceUser, 'helios');
 
 if (! $permission->canView($me, $owner)) {
