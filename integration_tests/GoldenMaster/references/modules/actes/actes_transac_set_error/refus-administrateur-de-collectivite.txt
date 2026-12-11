@@ -1,0 +1,16 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées:
+  Cannot modify header information - headers already sent by (output started at {SORTIE_PHPUNIT})
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table actes_transactions:
+  {"id":100,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Vote du budget","number":"2020-001","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200309-2020-001-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":3,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":101,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Travaux de voirie","number":"2020-002","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200312-2020-002-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":12,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+table actes_transactions_workflow:
+  {"id":900,"transaction_id":100,"status_id":3,"date":"2020-03-10 10:05:00+01","message":"Transmis","flux_retour":null,"flux_retour_texte":null}
+  {"id":901,"transaction_id":101,"status_id":12,"date":"2020-03-12 10:05:00+01","message":"Envoyé","flux_retour":null,"flux_retour_texte":null}

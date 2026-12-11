@@ -19,7 +19,6 @@ modules/actes/actes_transac_archiver.php
 modules/actes/actes_transac_cancel.php
 modules/actes/actes_transac_close.php
 modules/actes/actes_transac_create.php
-modules/actes/actes_transac_delete.php
 modules/actes/actes_transac_force_send_sae.php
 modules/actes/actes_transac_get_ARActe.php
 modules/actes/actes_transac_get_env_serial.php
@@ -31,7 +30,6 @@ modules/actes/actes_transac_post_confirm_api_multi.php
 modules/actes/actes_transac_repondre.php
 modules/actes/actes_transac_reponse_create.php
 modules/actes/actes_transac_rolback_attente.php
-modules/actes/actes_transac_set_error.php
 modules/actes/actes_transac_submit.php
 modules/actes/actes_transac_validate.php
 modules/actes/actes_transac_verif_sae.php

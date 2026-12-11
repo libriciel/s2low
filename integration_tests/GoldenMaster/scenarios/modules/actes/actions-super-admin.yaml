@@ -1,0 +1,73 @@
+# Enveloppe 100 et transactions 100 (statut 3, transmis) et 101 (statut 12, envoyé au SAE) de la collectivité 1.
+modules/actes/actes_transac_set_error.php:
+  - id: passage-en-erreur-sans-message
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '100'}
+    given: &donnees-transactions
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 3, 13, 1),
+        (101, 100, '1', '1', 'Délibérations', 'Travaux de voirie', '2020-002', '001-123456789-20200312-2020-002-DE', 12, 13, 1)
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message) VALUES
+        (900, 100, 3, '2020-03-10 10:05:00+01', 'Transmis'),
+        (901, 101, 12, '2020-03-12 10:05:00+01', 'Envoyé')
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: passage-en-erreur-avec-message
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '101', message: 'Retour du ministère illisible'}
+    given: *donnees-transactions
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: transaction-inconnue
+    type: refus
+    role: SADM
+    method: POST
+    form: {id: '999'}
+    given: *donnees-transactions
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '100'}
+    given: *donnees-transactions
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {id: '100'}
+modules/actes/actes_transac_delete.php:
+  - id: suppression-d-une-transaction
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '100'}
+    given: *donnees-transactions
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: transaction-inconnue
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '999'}
+    given: *donnees-transactions
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '100'}
+    given: *donnees-transactions
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {id: '100'}

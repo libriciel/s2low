@@ -1,0 +1,16 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées:
+  An exception occurred while executing a query: SQLSTATE[23503]: Foreign key violation: 7 ERREUR:  une instruction insert ou update sur la table « actes_transactions_workflow » viole la contrainte de clé
+  étrangère « actes_transactions_workflow_transaction_id_fk »
+  DETAIL:  La clé (transaction_id)=(999) n&#039;est pas présente dans la table « actes_transactions ». - INSERT INTO actes_transactions_workflow (transaction_id, status_id, date, message )  VALUES( ? , ? , ? , ? ) RETURNING ID
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table actes_transactions:
+  (état non observable : une requête de la page a échoué et annulé la transaction du test)
+table actes_transactions_workflow:
+  (état non observable : une requête de la page a échoué et annulé la transaction du test)
