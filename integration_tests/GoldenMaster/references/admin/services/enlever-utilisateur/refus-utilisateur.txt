@@ -1,0 +1,13 @@
+statut: 302
+en-têtes:
+  Location: {WEBSITE_SSL}/
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Accès refusé"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+table service_user_content:
+  {"id_service":100,"id_user":8}

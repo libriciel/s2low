@@ -1,0 +1,15 @@
+statut: 302
+en-têtes:
+  Location: {WEBSITE_SSL}/admin/services/admin_services.php?authority_id=1
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Ce service existe déjà !"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+table service_user:
+  {"id":100,"authority_id":1,"name":"Finances","parent_id":null}
+  {"id":101,"authority_id":1,"name":"Urbanisme","parent_id":null}
+  {"id":102,"authority_id":2,"name":"Voirie","parent_id":null}

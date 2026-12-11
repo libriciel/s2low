@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "[admin_services.php] authorities[999] n'existe pas"
+exceptions interceptées:
+  Message : [admin_services.php] authorities[999] n&#039;existe pas
+diagnostics PHP: (aucun)
+corps:
+  (vide)

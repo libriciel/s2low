@@ -1,0 +1,15 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées:
+  An exception occurred while executing a query: SQLSTATE[23503]: Foreign key violation: 7 ERREUR:  UPDATE ou DELETE sur la table « service_user » viole la contrainte de clé étrangère « service_user_content_id_service_fkey » de la table « service_user_content »
+  DETAIL:  La clé (id)=(100) est toujours référencée à partir de la table « service_user_content ». - DELETE FROM service_user WHERE id=?
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table service_user:
+  (état non observable : une requête de la page a échoué et annulé la transaction du test)
+table service_user_content:
+  (état non observable : une requête de la page a échoué et annulé la transaction du test)

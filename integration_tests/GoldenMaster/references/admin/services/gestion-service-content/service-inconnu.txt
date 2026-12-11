@@ -1,0 +1,10 @@
+statut: 302
+en-têtes:
+  Location: /admin/services/admin_services.php
+  Content-Type: text/html; charset=UTF-8
+session:
+  error: "Impossible de trouver le service"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)

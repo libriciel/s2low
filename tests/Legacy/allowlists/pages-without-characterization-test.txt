@@ -9,14 +9,6 @@ admin/message/message_edit.php
 admin/message/message_publier.php
 admin/message/message_retirer.php
 admin/pas-de-sae.php
-admin/services/add-parent.php
-admin/services/add-service-user.php
-admin/services/admin_services.php
-admin/services/enlever-utilisateur.php
-admin/services/gestion-service-content.php
-admin/services/init-services.php
-admin/services/list-service.php
-admin/services/supprimer-service.php
 admin/stats-sae-actes.php
 admin/stats-sae-helios.php
 admin/stats-sae.php

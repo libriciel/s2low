@@ -1,0 +1,182 @@
+# Services 100 et 101 dans la collectivité 1, service 102 dans la collectivité 2 ; l'utilisateur 8 est dans le service 100.
+admin/services/admin_services.php:
+  - id: liste-admin-collectivite
+    type: nominal
+    role: ADM
+    given: &services
+      - "INSERT INTO service_user(name, authority_id) VALUES ('Finances', 1), ('Urbanisme', 1), ('Voirie', 2)"
+      - "INSERT INTO service_user_content(id_service, id_user) VALUES (100, 8)"
+  - id: liste-super-admin-par-collectivite
+    type: nominal
+    role: SADM
+    query: {authority_id: '1'}
+    given: *services
+  - id: collectivite-hors-liste-super-admin
+    type: nominal
+    role: SADM
+    query: {authority_id: '999'}
+    given: *services
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    given: *services
+admin/services/init-services.php:
+  - id: admin-collectivite
+    type: nominal
+    role: ADM
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+admin/services/list-service.php:
+  - id: liste-admin-collectivite
+    type: nominal
+    role: ADM
+    query: {authority_id: '1'}
+    given: *services
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {authority_id: '1'}
+    given: *services
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    query: {authority_id: '2'}
+    given: *services
+admin/services/gestion-service-content.php:
+  - id: detail-admin-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '100'}
+    given: *services
+  - id: service-inconnu
+    type: nominal
+    role: ADM
+    query: {id: '999'}
+    given: *services
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {id: '100'}
+    given: *services
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    query: {id: '102'}
+    given: *services
+admin/services/add-service-user.php:
+  - id: creation-admin-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {name: 'Culture'}
+    given: *services
+    tables: [service_user]
+  - id: creation-super-admin-pour-une-collectivite
+    type: nominal
+    role: SADM
+    method: POST
+    form: {name: 'Culture', authority_id: '2'}
+    given: *services
+    tables: [service_user]
+  - id: nom-deja-pris
+    type: nominal
+    role: ADM
+    method: POST
+    form: {name: 'Finances'}
+    given: *services
+    tables: [service_user]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {name: 'Culture'}
+    given: *services
+    tables: [service_user]
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    method: POST
+    form: {name: 'Culture', authority_id: '2'}
+    given: *services
+    tables: [service_user]
+admin/services/add-parent.php:
+  - id: rattachement-admin-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id: '101', service_id: '100'}
+    given: *services
+    tables: [service_user]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '101', service_id: '100'}
+    given: *services
+    tables: [service_user]
+  - id: refus-parent-hors-perimetre
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '101', service_id: '102'}
+    given: *services
+    tables: [service_user]
+admin/services/enlever-utilisateur.php:
+  - id: retrait-admin-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id_service: '100', id_user: ['8']}
+    given: *services
+    tables: [service_user_content]
+  - id: utilisateur-en-valeur-simple
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id_service: '100', id_user: '8'}
+    given: *services
+    tables: [service_user_content]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {id_service: '100', id_user: ['8']}
+    given: *services
+    tables: [service_user_content]
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    method: POST
+    form: {id_service: '102', id_user: ['8']}
+    given: *services
+    tables: [service_user_content]
+admin/services/supprimer-service.php:
+  - id: suppression-admin-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id: '101'}
+    given: *services
+    tables: [service_user, service_user_content]
+  - id: service-avec-utilisateur
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id: '100'}
+    given: *services
+    tables: [service_user, service_user_content]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '101'}
+    given: *services
+    tables: [service_user]
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '102'}
+    given: *services
+    tables: [service_user]
