@@ -15,8 +15,10 @@ class TGZExtractor
     {
         $archivePathEscaped = escapeshellarg($archivePath);
         $nameEscaped = escapeshellarg($name);
+        $tmpFolderEscaped = escapeshellarg($this->tmpFolder);
 
-        $command = "tar xvzf $archivePathEscaped --directory {$this->tmpFolder} $nameEscaped";
+        // "--" stops option parsing: a member name starting with "-" must not be read as a tar option
+        $command = "tar xvzf $archivePathEscaped --directory $tmpFolderEscaped -- $nameEscaped";
         $status = exec($command);
         if (! $status) {
             return false;
