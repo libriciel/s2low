@@ -1,0 +1,13 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées:
+  An exception occurred while executing a query: SQLSTATE[23503]: Foreign key violation: 7 ERREUR:  UPDATE ou DELETE sur la table « authority_groups » viole la contrainte de clé étrangère « users_authority_group_id_fk » de la table « users »
+  DETAIL:  La clé (id)=(2) est toujours référencée à partir de la table « users ». - DELETE FROM authority_groups WHERE id= ?
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table authority_groups:
+  (état non observable : une requête de la page a échoué et annulé la transaction du test)

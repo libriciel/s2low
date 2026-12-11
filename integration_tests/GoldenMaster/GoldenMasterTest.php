@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace IntegrationTests\GoldenMaster;
 
 use Dom\HTMLDocument;
+use Exception;
 use IntegrationTests\S2lowIntegrationTestCase;
 use S2lowLegacy\Lib\FrontController;
 use S2lowLegacy\Lib\ObjectInstancier;
@@ -17,6 +18,9 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private const array SIGNIFICANT_HEADERS = ['Location', 'Content-Type', 'Content-Disposition'];
     private const int FIRST_GENERATED_ID = 100;
     private const int RANDOM_SEED = 1642;
+    private const string PAGE_SAVEPOINT = 'golden_master_page';
+    private const string ABORTED_TRANSACTION_STATE = '25P02';
+    private const string UNOBSERVABLE_TABLE = '(état non observable : une requête de la page a échoué et annulé la transaction du test)';
     private const string RESET_SEQUENCES = <<<'SQL'
         DO $$
         DECLARE
@@ -103,6 +107,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         $_GET = $scenario->query;
         $_POST = $scenario->form;
         $_FILES = array_map($this->uploadedFile(...), $scenario->files);
+        $this->sqlQuery->query('SAVEPOINT ' . self::PAGE_SAVEPOINT);
 
         $this->client->request($scenario->method, $scenario->requestUri(), $scenario->form);
     }
@@ -202,6 +207,11 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
      */
     private function tables(Scenario $scenario): array
     {
+        if ($this->theTransactionIsAborted()) {
+            $this->sqlQuery->query('ROLLBACK TO SAVEPOINT ' . self::PAGE_SAVEPOINT);
+
+            return array_fill_keys($scenario->tables, [self::UNOBSERVABLE_TABLE]);
+        }
         $tables = [];
         foreach ($scenario->tables as $table) {
             $rows = array_map(
@@ -213,6 +223,21 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         }
 
         return $tables;
+    }
+
+    // Hors test, chaque requête est validée seule ; ici, une requête en échec annule la transaction qui isole le test.
+    private function theTransactionIsAborted(): bool
+    {
+        try {
+            $this->sqlQuery->query('SELECT 1');
+        } catch (Exception $exception) {
+            if (str_contains($exception->getMessage(), self::ABORTED_TRANSACTION_STATE)) {
+                return true;
+            }
+            throw $exception;
+        }
+
+        return false;
     }
 
     private function writeReference(string $path, string $record): void

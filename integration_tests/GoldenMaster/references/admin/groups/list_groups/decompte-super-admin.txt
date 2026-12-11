@@ -1,0 +1,99 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Configuration de la connexion SAE - S²low
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Super Administrateur
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Administration
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/modules/admin_modules.php">
+                    Gestion des modules
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/groups/admin_groups.php">
+                    Gestion des groupes
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php">
+                    Gestion des collectivités
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php">
+                    Gestion des utilisateurs
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/services/admin_services.php">
+                    Gestion des services
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/utilities/index.php">
+                    Utilitaires système
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  Aucun module accessible
+                <li class="menu-list-title">
+                  Suivi du site
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+          <div class="col-md-9" id="content" role="main">
+            <h1 id="groupes_col_desc">
+              Groupes de collectivités
+            <p id="back-transaction-btn">
+              <a class="btn btn-default" href="{WEBSITE_SSL}/admin/groups/admin_groups.php">
+                Retour liste groupes
+            <table aria-describedby="groupes_col_desc" class="data-table table table-striped ">
+              <tbody>
+                <tr>
+                  <th scope="col">
+                    Groupe
+                  <th scope="col">
+                    Nombre de collectivités
+                <tr>
+                  <td>
+                    <a href="/admin/groups/admin_group_edit.php?id=1">
+                      Groupe de test
+                  <td>
+                    3
+                <tr>
+                  <td>
+                    <a href="/admin/groups/admin_group_edit.php?id=2">
+                      second groupe
+                  <td>
+                    0
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="https://www.adullact.org">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

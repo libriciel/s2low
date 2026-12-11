@@ -24,3 +24,72 @@ admin/groups/admin_group_edit_handler.php:
     method: POST
     form: {id: '1', name: 'Renommé', status: '1'}
     tables: [authority_groups]
+admin/groups/admin_groups.php:
+  - id: liste-super-admin
+    type: nominal
+    role: SADM
+  - id: liste-filtree-par-nom
+    type: nominal
+    role: SADM
+    query: {name: 'second'}
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+admin/groups/list_groups.php:
+  - id: decompte-super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+admin/groups/admin_group_delete.php:
+  - id: suppression-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '100'}
+    given: ["INSERT INTO authority_groups(name, status) VALUES ('Groupe vide', 1)", "INSERT INTO authority_group_siren(authority_group_id, siren) VALUES (100, '552100554')"]
+    tables: [authority_groups, authority_group_siren, logs]
+  - id: suppression-groupe-reference-par-un-utilisateur
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '2'}
+    tables: [authority_groups]
+    note: l'utilisateur 10 appartient au groupe 2
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+    method: POST
+    tables: [authority_groups]
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {id: '2'}
+    tables: [authority_groups]
+admin/groups/add-siren-controler.php:
+  - id: ajout-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '1', siren: '552100554'}
+    tables: [authority_group_siren]
+  - id: siren-invalide
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '1', siren: '552100555'}
+    tables: [authority_group_siren]
+  - id: groupe-inconnu
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '999', siren: '552100554'}
+    tables: [authority_group_siren]
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {id: '1', siren: '552100554'}
+    tables: [authority_group_siren]

@@ -88,6 +88,9 @@ Environnement :
   pas : une valeur qui en vient demanderait un marqueur.
 - Les dates des colonnes `timestamptz` sont rendues dans le fuseau du serveur PostgreSQL (`Europe/Paris` dans
   l'image `postgres:14.5` de Libriciel, la même en CI et dans la stack).
+- Hors test, chaque requête SQL est validée seule ; ici, une requête de la page en échec annule la transaction qui
+  isole le test. Le harnais pose un point de sauvegarde avant la requête et y revient : les tables relevées sont alors
+  notées « état non observable » (suppression d'un groupe encore référencé, `admin_group_delete.php`).
 - Les séquences repartent à 100 avant chaque scénario, comme après `db:test-init` : les identifiants créés sont
   donc stables sans marqueur.
 

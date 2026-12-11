@@ -1,10 +1,6 @@
 admin/ancien_systeme_notif.php
 admin/authorities/admin_authority_delete.php
 admin/authorities/admin_authority_sae_test_connexion.php
-admin/groups/add-siren-controler.php
-admin/groups/admin_group_delete.php
-admin/groups/admin_groups.php
-admin/groups/list_groups.php
 admin/index.php
 admin/message/detail.php
 admin/message/do_message_edit.php

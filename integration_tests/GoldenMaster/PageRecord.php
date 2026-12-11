@@ -58,7 +58,7 @@ final readonly class PageRecord
         }
 
         return "$title:\n" . implode("\n", array_map(
-            static fn(string $line): string => rtrim(self::INDENTATION . $line),
+            static fn(string $line): string => rtrim(self::INDENTATION . str_replace("\n", "\n" . self::INDENTATION, $line)),
             $lines
         ));
     }
