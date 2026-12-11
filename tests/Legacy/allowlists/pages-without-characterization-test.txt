@@ -28,8 +28,6 @@ modules/actes/actes_transac_verif_sae.php
 modules/actes/admin/actes_admin_window_delete.php
 modules/actes/admin/actes_admin_window_edit_handler.php
 modules/actes/admin/actes_force_classifiction.php
-modules/helios/admin/analyse-response.php
-modules/helios/admin/delete-response.php
 modules/helios/api/helios_importer_fichier.php
 modules/helios/helios_script_reception.php
 modules/helios/helios_transac_send_sae.php

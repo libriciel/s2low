@@ -221,3 +221,63 @@ modules/helios/admin/download-response.php:
     role: ADM
     query: {file: PES_ACQUIT_illisible.xml}
     stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+modules/helios/admin/delete-response.php:
+  - id: suppression
+    type: nominal
+    role: SADM
+    query: {file: PES_ACQUIT_illisible.xml}
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+    processus: séparé
+  - id: fichier-absent
+    type: nominal
+    role: SADM
+    query: {file: PES_ACQUIT_absent.xml}
+    stockage: {}
+    processus: séparé
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {file: PES_ACQUIT_illisible.xml}
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+    processus: séparé
+modules/helios/admin/analyse-response.php:
+  - id: pes-retour-attribue
+    type: nominal
+    role: SADM
+    query: {file: PES_RETOUR_valide.xml}
+    given: ["INSERT INTO authority_siret (id, authority_id, siret, date, is_blocked) VALUES (90, 1, '12345678900035', '2026-01-01 00:00:00+00', false)"]
+    tables: [helios_retour]
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_RETOUR_valide.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-retour-valide.xml}
+    processus: séparé
+    note: la collectivité 1 porte le SIRET du PES_Retour ; le fichier quitte le répertoire d'erreurs pour celui des réponses
+  - id: pes-retour-sans-collectivite-abonnee
+    type: nominal
+    role: SADM
+    query: {file: PES_RETOUR_valide.xml}
+    tables: [helios_retour]
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_RETOUR_valide.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-retour-valide.xml}
+    processus: séparé
+  - id: fichier-ocre
+    type: nominal
+    role: SADM
+    query: {file: reponse.ocre}
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/reponse.ocre': integration_tests/GoldenMaster/fixtures/stockage/reponse.ocre}
+    processus: séparé
+  - id: fichier-non-reconnu
+    type: nominal
+    role: SADM
+    query: {file: PES_ACQUIT_illisible.xml}
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+    processus: séparé
+  - id: fichier-absent
+    type: nominal
+    role: SADM
+    query: {file: PES_ACQUIT_absent.xml}
+    stockage: {}
+    processus: séparé
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {file: PES_RETOUR_valide.xml}
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_RETOUR_valide.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-retour-valide.xml}
+    processus: séparé

@@ -1,0 +1,14 @@
+statut: 302
+en-têtes:
+  Location: responses-helios-error.php
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "<br/>"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+stockage:
+  supprimé {WORKSPACE_DIRECTORY}/helios/response_error/reponse.ocre
+  écrit {WORKSPACE_DIRECTORY}/helios/ocre/reponse.ocre 16 octets sha256 107c0cd390f579c340e36429ee872a2f4f1f6dca1753e5e7982783c8bb907483
