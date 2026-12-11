@@ -1,0 +1,56 @@
+admin/modules/admin_modules.php:
+  - id: liste-super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+admin/modules/admin_module_edit.php:
+  - id: modification-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+    query: {id: '1'}
+admin/modules/admin_module_edit_handler.php:
+  - id: desactivation-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '3', status: '0'}
+    tables: [modules, logs]
+  - id: module-inconnu
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '999', status: '0'}
+    tables: [modules]
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {id: '3', status: '0'}
+    tables: [modules]
+admin/modules/admin_module_delete.php:
+  - id: suppression-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '3'}
+    tables: [modules, logs]
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+    method: POST
+    tables: [modules]
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {id: '3'}
+    tables: [modules]

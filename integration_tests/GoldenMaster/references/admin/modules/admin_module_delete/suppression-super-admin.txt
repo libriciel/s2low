@@ -1,0 +1,16 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Suppression du module . Résultat ok."
+exceptions interceptées:
+  Cannot modify header information - headers already sent by (output started at {SORTIE_PHPUNIT})
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table modules:
+  {"id":1,"name":"actes","description":"Module Actes","menu_entry":"Transactions Actes","status":1}
+  {"id":2,"name":"helios","description":"Module Helios","menu_entry":"Transactions Helios","status":1}
+table logs:
+  {"id":100,"date":"{HORODATAGE_DU_JOUR}","severity":1,"module":null,"issuer":"Interface Web","user_id":13,"visibility":"SADM","message":"Suppression du module . Résultat ok.","authority_id":1,"authority_group_id":null}

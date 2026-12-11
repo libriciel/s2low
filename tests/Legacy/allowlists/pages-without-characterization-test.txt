@@ -8,10 +8,6 @@ admin/message/index.php
 admin/message/message_edit.php
 admin/message/message_publier.php
 admin/message/message_retirer.php
-admin/modules/admin_module_delete.php
-admin/modules/admin_module_edit.php
-admin/modules/admin_module_edit_handler.php
-admin/modules/admin_modules.php
 admin/pas-de-sae.php
 admin/services/add-parent.php
 admin/services/add-service-user.php
