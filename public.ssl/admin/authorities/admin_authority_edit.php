@@ -1,5 +1,8 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2low\Enum\AdministeredModule;
 use S2low\Security\Authorization\ActesConventionAccess;
 use S2low\Security\Authorization\ModuleAdministration;
@@ -34,7 +37,7 @@ if (! $me->authenticate()) {
     exit();
 }
 
-if (! $me->isAnyAdmin()) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::AnyAdmin)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();

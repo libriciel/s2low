@@ -1,5 +1,8 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Group;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\User;
@@ -13,7 +16,7 @@ if (! $me->authenticate()) {
     $jsonOutput->displayErrorAndExit("Échec de l'authentification");
 }
 
-if (! $me->isGroupAdminOrSuper()) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::GroupOrSuperAdmin)) {
     $jsonOutput->displayErrorAndExit("Accès refusé");
 }
 

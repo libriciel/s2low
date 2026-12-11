@@ -1,5 +1,7 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use S2low\DTO\ModuleActivationRequest;
 use S2low\Enum\AdministeredModule;
 use S2low\Exceptions\GroupDesignationRefusedException;
@@ -51,7 +53,7 @@ if (! $me->authenticate()) {
     \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->exitOrDisplayError($api, "Échec de l'authentification", \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->getLink("connexion-status"));
 }
 
-if (! $me->isAnyAdmin()) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::AnyAdmin)) {
     \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->exitOrDisplayError($api, "Accès refusé", WEBSITE_SSL);
 }
 

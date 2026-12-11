@@ -1,5 +1,8 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
@@ -26,7 +29,7 @@ $html = "<div id=\"attribute_list\">\n";
 
 switch ($type) {
     case 'authority_type':
-        if (! $me->isAnyAdmin()) {
+        if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::AnyAdmin)) {
             $_SESSION["error"] = "Accès refusé";
             header("Location: " . WEBSITE_SSL);
             exit();
@@ -56,7 +59,7 @@ switch ($type) {
         break;
 
     case 'department':
-        if (! $me->isAnyAdmin()) {
+        if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::AnyAdmin)) {
             $_SESSION["error"] = "Accès refusé";
             header("Location: " . WEBSITE_SSL);
             exit();
