@@ -1,0 +1,52 @@
+# Lots 100 (utilisateur 13, collectivité 1, fichier 100 à traiter), 101 (utilisateur 5, même collectivité, fichier 102), 102 (utilisateur 51, collectivité 2, fichier 103).
+# Typologies de pièces jointes pour les natures 1 et 3.
+modules/actes/actes_transac_add.php:
+  - id: formulaire-de-creation
+    type: nominal
+    role: USER
+    given: &donnees-formulaire
+      - >-
+        INSERT INTO actes_batches(id, user_id, submission_date, storage_dir, description, num_prefix, next_suffix) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', 'lot_100', 'Délibérations de mars', 'DE', 3),
+        (101, 5, '2020-03-11 10:00:00+01', 'lot_101', 'Arrêtés d''un collègue', 'AR', 1),
+        (102, 51, '2020-04-11 10:00:00+02', 'lot_102', 'Lot de l''autre collectivité', 'XX', 1)
+      - >-
+        INSERT INTO actes_batch_files(id, batch_id, transaction_id, filename, filesize, status) VALUES
+        (100, 100, NULL, 'deliberation_1.pdf', 2048, 'NEW'),
+        (102, 101, NULL, 'arrete_1.pdf', 1024, 'NEW'),
+        (103, 102, NULL, 'autre.pdf', 512, 'NEW')
+      - >-
+        INSERT INTO actes_type_pj(nature_id, code, libelle) VALUES
+        (1, '99_DE', 'Délibération'),
+        (3, '99_AI', 'Arrêté individuel')
+  - id: depuis-un-fichier-de-lot
+    type: nominal
+    role: USER
+    query: {batchfile: '100'}
+    given: *donnees-formulaire
+  - id: fichier-de-lot-d-un-collegue-pour-l-administrateur
+    type: nominal
+    role: ADM
+    query: {batchfile: '102'}
+    given: *donnees-formulaire
+  - id: fichier-de-lot-d-un-collegue-pour-un-utilisateur
+    type: refus
+    role: USER
+    query: {batchfile: '102'}
+    given: *donnees-formulaire
+  - id: fichier-de-lot-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    query: {batchfile: '103'}
+    given: *donnees-formulaire
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    given: *donnees-formulaire
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    given: *donnees-formulaire
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
