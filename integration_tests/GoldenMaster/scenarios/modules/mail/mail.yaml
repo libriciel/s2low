@@ -1,0 +1,140 @@
+# Utilisateur 13 : module mail en lecture-écriture. Transactions 100 et 101 à lui, 102 à l'utilisateur 5.
+modules/mail/api/nb-mail.php:
+  - id: utilisateur-avec-transactions
+    type: nominal
+    role: USER
+    given: &transactions
+      - &activer-module "INSERT INTO modules_authorities(id, module_id, authority_id) VALUES (100, 3, 1)"
+      - >-
+        INSERT INTO mail_transaction(id, user_id, objet, message, fn_download, status, date_envoi, password) VALUES
+        (100, 13, 'Convocation', 'Bonjour, voici la convocation.', 'convocation-100', 'sent', '2026-03-10 10:00:00+01', 'secret100'),
+        (101, 13, 'Compte rendu', 'Voir la pièce jointe.', 'cr-101', 'sent', '2026-03-12 15:30:00+01', 'secret101'),
+        (102, 5, 'Autre utilisateur', 'Message d''un autre.', 'autre-102', 'sent', '2026-03-11 09:00:00+01', 'secret102')
+      - >-
+        INSERT INTO mail_message_emis(id, mail_transaction_id, email, type_envoi, ack, ack_date) VALUES
+        ('emis-100-1', 100, 'destinataire1@exemple.invalid', 'to', true, '2026-03-10 11:00:00+01'),
+        ('emis-100-2', 100, 'destinataire2@exemple.invalid', 'cc', false, NULL),
+        ('emis-101-1', 101, 'destinataire1@exemple.invalid', 'to', false, NULL)
+      - >-
+        INSERT INTO mail_included_file(id, mail_transaction_id, filename, filetype, filesize) VALUES
+        (100, 100, 'convocation.pdf', 'application/pdf', 1234)
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    given: *transactions
+  - id: aucune-transaction
+    type: nominal
+    role: USER
+    given: [*activer-module]
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    given: [*activer-module]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    given: [*activer-module]
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    given: [*activer-module, "UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 3"]
+  - id: refus-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: [*activer-module, "DELETE FROM users_perms WHERE user_id = 13 AND module_id = 3"]
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: [*activer-module, "UPDATE modules SET status = 0 WHERE name = 'mail'"]
+  - id: refus-module-non-active-pour-la-collectivite
+    type: refus
+    role: USER
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    given: [*activer-module]
+modules/mail/api/list-mail.php:
+  - id: liste-complete
+    type: nominal
+    role: USER
+    given: *transactions
+  - id: pagination
+    type: nominal
+    role: USER
+    query: {offset: '1', limit: '1'}
+    given: *transactions
+  - id: liste-vide
+    type: nominal
+    role: USER
+    given: [*activer-module]
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    given: *transactions
+modules/mail/api/user-mail.php:
+  - id: annuaire-de-la-collectivite
+    type: nominal
+    role: USER
+    given: &annuaire
+      - *activer-module
+      - >-
+        INSERT INTO mail_annuaire(id, authority_id, mail_address, description) VALUES
+        (100, 1, 'service-rh@exemple.invalid', 'Ressources humaines'),
+        (101, 2, 'autre-collectivite@exemple.invalid', 'Autre collectivité')
+      - "INSERT INTO mail_groupe(id, authority_id, name) VALUES (100, 1, 'Direction'), (101, 1, 'Elus')"
+      - "INSERT INTO mail_user_groupe(id_user, id_groupe) VALUES (100, 100), (100, 101)"
+  - id: annuaire-par-defaut
+    type: nominal
+    role: ADM
+    given: [*activer-module]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    given: *annuaire
+modules/mail/api/delete-mail.php:
+  - id: suppression-d-une-transaction
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *transactions
+    tables: [mail_transaction, mail_message_emis, mail_included_file]
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    query: {id: '100'}
+    given: *transactions
+    tables: [mail_transaction, mail_message_emis, mail_included_file]
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    query: {id: '100'}
+    given:
+      - *activer-module
+      - "UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 3"
+      - "INSERT INTO mail_transaction(id, user_id, objet, message, fn_download, status, date_envoi, password) VALUES (100, 13, 'Convocation', 'Bonjour.', 'convocation-100', 'sent', '2026-03-10 10:00:00+01', 'secret100')"
+    tables: [mail_transaction]
+modules/mail/liste-mail.php:
+  - id: recherche-dans-l-annuaire
+    type: nominal
+    role: USER
+    query: {term: service}
+    given: *annuaire
+  - id: recherche-par-groupe
+    type: nominal
+    role: USER
+    query: {term: Dir}
+    given: *annuaire
+  - id: recherche-sans-resultat
+    type: nominal
+    role: USER
+    query: {term: zzz}
+    given: *annuaire
+  - id: terme-absent
+    type: nominal
+    role: USER
+    given: *annuaire
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    query: {term: service}
+    given: *annuaire

@@ -1,0 +1,19 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <html>
+    <head>
+    <body>
+      OK: Transaction 100 supprimé
+table mail_transaction:
+  {"id":101,"user_id":13,"objet":"Compte rendu","message":"Voir la pièce jointe.","fn_download":"cr-101","status":"sent","date_envoi":"2026-03-12 15:30:00+01","password":"secret101","is_in_cloud":false,"not_available":false}
+  {"id":102,"user_id":5,"objet":"Autre utilisateur","message":"Message d'un autre.","fn_download":"autre-102","status":"sent","date_envoi":"2026-03-11 09:00:00+01","password":"secret102","is_in_cloud":false,"not_available":false}
+table mail_message_emis:
+  {"id":"emis-101-1                                                                                                                      ","mail_transaction_id":101,"email":"destinataire1@exemple.invalid","type_envoi":"to","ack":false,"ack_date":null}
+table mail_included_file: (aucun)
