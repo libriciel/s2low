@@ -23,6 +23,7 @@ parameters:
   app.beanstalkd_port: '%env(default:app.beanstalkd_port.default:BEANSTAKLD_PORT)%'
   app.beanstalkd_server: '%env(default:app.beanstalkd_server.default:BEANSTAKLD_SERVER)%'
   app.convert_api_logins_from_iso: '%env(bool:default:app.convert_api_logins_from_iso.default:CONVERT_API_LOGINS_FROM_ISO)%'
+  app.email_admin_technique: '%env(default:app.email_admin_technique.default:EMAIL_ADMIN_TECHNIQUE)%'
   app.helios_use_passtrans_as_default: '%env(bool:default:app.helios_use_passtrans_as_default.default:HELIOS_USE_PASSTRANS_AS_DEFAULT)%'
   app.image_for_stamp: '%env(default:app.image_for_stamp.default:IMAGE_FOR_STAMP)%'
   app.log.file: '%env(string:default:app.log.file.default:LOG_FILE)%'
@@ -36,6 +37,7 @@ parameters:
   app.pdf_stamp_url: 'http://pdf-stamp:8080/'
   app.redis_port: '%env(default:app.redis_port.default:REDIS_PORT)%'
   app.redis_server: '%env(default:app.redis_server.default:REDIS_SERVER)%'
+  app.tdt_from_email: '%env(default:app.tdt_from_email.default:TDT_FROM_EMAIL)%'
   app.use_legacy_bordereau_model: '%env(bool:default:app.use_legacy_bordereau_model.default:USE_LEGACY_BORDEREAU_MODEL)%'
   app.use_prod_notifications: '%env(bool:default:app.use_prod_notifications.default:USE_PROD_NOTIFICATIONS)%'
   app.website_default_title: '%env(default:app.website_default_title.default:WEBSITE_TITLE)%'
@@ -67,6 +69,7 @@ parameters:
   app.beanstalkd_port.default: 11300
   app.beanstalkd_server.default: 'beanstalkd'
   app.convert_api_logins_from_iso.default: false
+  app.email_admin_technique.default: 'noreply@locahost'
   app.helios_use_passtrans_as_default.default: false
   app.image_for_stamp.default: '%kernel.project_dir%/public.ssl/custom/images/s2low-stamp.png'
   app.log.file.default: '%app.log_path%s2low.log'
@@ -79,6 +82,7 @@ parameters:
   app.openstack_enable.default: false
   app.redis_port.default: 6379
   app.redis_server.default: 'redis'
+  app.tdt_from_email.default: 'Tiers de télétransmission <s2low@s2low.docker.libriciel.fr>'
   app.use_legacy_bordereau_model.default: true
   app.use_prod_notifications.default: false
   app.website_default_title.default: 'Tiers de télétransmission'

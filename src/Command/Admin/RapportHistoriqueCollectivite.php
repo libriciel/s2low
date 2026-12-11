@@ -24,7 +24,7 @@ class RapportHistoriqueCollectivite extends Command
     public function __construct(
         SQLQuery $SQLQuery,
         MailerSymfonyFactory $mailerSymfonyFactory,
-        #[Autowire('%app.mail.email_admin_technique%')]
+        #[Autowire('%app.email_admin_technique%')]
         private readonly string $emailAdminTechnique,
     ) {
         $this->sqlQuery = $SQLQuery;

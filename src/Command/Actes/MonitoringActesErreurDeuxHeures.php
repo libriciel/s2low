@@ -21,7 +21,7 @@ class MonitoringActesErreurDeuxHeures extends Command
     public function __construct(
         private readonly SQLQuery $sqlQuery,
         private readonly MailerSymfonyFactory $mailerSymfonyFactory,
-        #[Autowire('%app.mail.email_admin_technique%')]
+        #[Autowire('%app.email_admin_technique%')]
         private readonly string $emailAdminTechnique,
     ) {
         parent::__construct();

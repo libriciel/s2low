@@ -12,7 +12,7 @@ class TestActesMailerCommand extends Command
 {
     public function __construct(
         private readonly MailerInterface $mailer,
-        #[Autowire('%app.mail.tdt_from_email%')]
+        #[Autowire('%app.tdt_from_email%')]
         private readonly string $tdtFromEmail,
     ) {
         parent::__construct();
