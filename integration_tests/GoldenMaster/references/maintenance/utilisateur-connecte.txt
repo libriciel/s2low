@@ -1,0 +1,27 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tiers de téléransmission multiprotocoles
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div id="content">
+        <h2>
+          Maintenance en cours
+        Merci de tenter de vous reconnecter ultérieurement.

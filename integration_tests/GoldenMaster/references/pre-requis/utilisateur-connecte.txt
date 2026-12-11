@@ -1,0 +1,62 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tiers de téléransmission multiprotocoles
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE}/">
+          <img alt="bandeau s2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="menu-area">
+            <div id="menu">
+              <div id="menu-header">
+                <a href="{WEBSITE_SSL}/">
+                  Accéder au site
+                <br>
+                (Certificat nécessaire)
+          <div class="col-md-9">
+            <h1>
+              Pré-requis S²LOW
+            <h2 class="home">
+              Navigateurs compatibles
+            <p class="home">
+              S²LOW est développé principalement pour
+              <strong>
+                Google Chrome
+              et
+              <strong>
+                Mozilla Firefox
+            <p class="home">
+              S²LOW assure la compatibilité avec :
+            <ul>
+              <li>
+                la dernière version stable de Google Chrome.
+              <li>
+                la dernière version de Mozilla Firefox
+              <li>
+                les versions ESR de Mozilla Firefox
+            <p>
+            <p class="home">
+              Bien que développé pour les standards du web, le fonctionnement et l'affichage de S²LOW ne sont pas garantis :
+            <ul>
+              <li>
+                sur d'autres versions de Google Chrome ou Mozilla Firefox
+              <li>
+                sur d'autres navigateurs (Microsoft Internet Explorer, Microsoft Edge, Apple Safari, Opera, ...)
+            <p>

@@ -1,0 +1,43 @@
+# Hors test, ces pages sont publiques ; dans le harnais un anonyme est renvoyé vers connexion-status par le pare-feu Symfony
+# avant d'atteindre le script, d'où des scénarios joués avec un utilisateur connecté.
+login.php:
+  - id: formulaire
+    type: nominal
+    role: USER
+  - id: certificat-partage-par-plusieurs-comptes
+    type: nominal
+    role: USER
+    query: {error: multiple_accounts}
+  - id: identifiants-incorrects
+    type: nominal
+    role: USER
+    query: {error: bad_credentials}
+  - id: identifiant-manquant
+    type: nominal
+    role: USER
+    query: {error: empty_login}
+  - id: mot-de-passe-manquant
+    type: nominal
+    role: USER
+    query: {error: empty_password}
+  - id: erreur-inconnue
+    type: nominal
+    role: USER
+    query: {error: autre}
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+maintenance.php:
+  - id: utilisateur-connecte
+    type: nominal
+    role: USER
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+pre-requis.php:
+  - id: utilisateur-connecte
+    type: nominal
+    role: USER
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
