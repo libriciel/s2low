@@ -15,15 +15,5 @@ define('DEFAULT_HTML_TEMPLATE', 'generic.tpl.php');
 // Nom de l'application lors de la génération d'entrée de journal
 define('LOG_ISSUER_NAME', 'Interface Web');
 
-//////////////////////////////////
-///// Paramètre module Mail  /////
-//////////////////////////////////
-
-define('MAIL_SITEROOT', SITEROOT . '/public.ssl/modules/mail');
-//define('MAIL_DEBUG','mail_debug');
-//define('MAIL_PULIC',SITEROOT.'public/modules/mail');
-define('MAIL_HTML', MAIL_SITEROOT . '/html');
-
-
 //Emplacement du schéma des PES V2
 define('HELIOS_XSD_PATH', __DIR__ . '/../xsd/schemas_pes_v5.30/');

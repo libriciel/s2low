@@ -3,7 +3,6 @@
 define("TESTING_ENVIRONNEMENT", "true");
 define("TRACE_FILE_PATH", "/tmp/s2low-phpunit.log");
 define('HELIOS_FILES_UPLOAD_ROOT', "vfs://test/helios/");
-define("ANTIVIRUS_COMMAND", "ls");
 
 require_once(__DIR__ . "/../../init/init.php");
 
