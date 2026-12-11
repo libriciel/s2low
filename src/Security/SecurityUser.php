@@ -136,6 +136,11 @@ class SecurityUser implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->authorityGroupId;
     }
 
+    public function getAdministeredGroupId(): ?int
+    {
+        return $this->getRoleEnum() === \S2low\Enum\UserRole::AdministrateurGroupe ? $this->authorityGroupId : null;
+    }
+
     public function getStatus(): int
     {
         return $this->status;
