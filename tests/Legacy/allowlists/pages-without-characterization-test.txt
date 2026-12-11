@@ -25,7 +25,6 @@ modules/actes/actes_transac_import.php
 modules/actes/actes_transac_post_confirm.php
 modules/actes/actes_transac_post_confirm_api.php
 modules/actes/actes_transac_post_confirm_api_multi.php
-modules/actes/actes_transac_repondre.php
 modules/actes/actes_transac_reponse_create.php
 modules/actes/actes_transac_rolback_attente.php
 modules/actes/actes_transac_submit.php

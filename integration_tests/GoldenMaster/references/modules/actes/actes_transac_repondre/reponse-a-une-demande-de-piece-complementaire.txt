@@ -1,0 +1,149 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Creation of dynamic property ActesTransaction::$authority_id is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property ActesTransaction::$sae_transfer_identifier is deprecated in /app/class/DataObject.php
+  Deprecated: explode(): Passing null to parameter #2 ($string) of type string is deprecated in /app/public.ssl/modules/actes/class/ActesTransaction.class.php
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tedetis : Actes - Réponse à un document
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/javascript/validateform.js" type="text/javascript">
+      <script type="text/javascript">
+        //<![CDATA[ var field_nb = 1; var progress_bar = new Image(); progress_bar.src = "/custom/images/progress_bar.gif"; function add_attachment_field() { field = document.getElementById("attachments_fields"); newfield=document.createElement("div"); newfield.className="actes_files_form row"; html = "<div class=\"form-group \">"; html += " <label class=\"col-md-3 control-label\">Type de la pièce jointe n°" + field_nb+ " </label>"; html += " <div class=\"col-md-3\"><select class=\"select_type_pj\" name=\"type_pj[]\">"; html += "<option value='99_DE'>Délibération (99_DE)</option>"; html +="</select></div>"; html += " </div><br/>"; html += ' <div class="form-group">'; html += ' <label for="acte_attachments_' + field_nb + '" class="col-md-3 control-label">Pièce jointe n°' + field_nb + ' (.pdf, .png ou .jpg)\x3C/label>'; html += ' <div class="col-md-3"><input type="file" id="acte_attachments_' + field_nb + '" name="acte_attachments[]" size="40" maxlength="255" />\x3C/div>'; html += ' \x3C/div>'; html += ' \x3C/div>'; html += ' \x3C/div>'; html += ' \x3C/div>'; newfield.innerHTML = html; field.appendChild(newfield); field_nb++; } function switch_sign_fields(checkbox) { acte = document.getElementById("acte_pdf_file_sign"); acte.disabled = checkbox.checked; for (i = 1; i < field_nb; i++) { attachment = document.getElementById("acte_attachments_sign_" + i); attachment.disabled = checkbox.checked; } } function open_sign_window() { var zeForm = document.getElementById("sign_form"); var signSubmitButton = document.getElementById("sign_submit_button"); var acteFile = document.getElementById("acte_pdf_file"); // Purge des éléments hidden qui existeraient déjà (évite les doublons en cas de clics multiples) zeForm.innerHTML = '<input class="submit_button" id="sign_submit_button" type="submit" value="Générer les signatures" />'; // Le fichier de l'acte est obligatoire if (acteFile) { if (acteFile.value.length <= 0) { alert("Choisissez au moins un fichier pour l'acte."); return false; } else { zeInput = document.createElement('input'); zeInput.setAttribute("type", "hidden"); zeInput.setAttribute("id", "form_sign_file_1"); zeInput.setAttribute("name", "files[]"); zeInput.setAttribute("value", acteFile.value); zeForm.appendChild(zeInput); } } // Traitement des pièces jointes for (i = 1; i < field_nb; i++) { elt = document.getElementById("acte_attachments_" + i); if (elt && elt.value.length > 0) { zeInput = document.createElement('input'); zeInput.setAttribute("type", "hidden"); zeInput.setAttribute("id", "form_sign_file_" + i); zeInput.setAttribute("name", "files[]"); zeInput.setAttribute("value", elt.value); zeForm.appendChild(zeInput) } } window.open('about:blank', 'sign_files', 'location=0,scrollbars=1,menubar=0,status=0,toolbar=0,directories=0,width=800,height=600'); zeForm.target = 'sign_files'; return true; } // affichage/masquage d'un bloc function hide_bloc(bloc_id){ document.getElementById(bloc_id).style.visibility=document.getElementById(bloc_id).style.visibility=="hidden"?"visible":"hidden";; } //]]>
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Utilisateur
+                <div class="menu-affiliation">
+                  <span class="menu-affiliation-text">
+                    <span class="menu-affiliation-caption">
+                      Groupe Actes / Helios
+                    <span class="menu-affiliation-name">
+                      Groupe de test
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li class="menu-list-title">
+                  Suivi
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+            <div class="bs-callout bs-callout-info">
+              <h3>
+                Note :
+              <p>
+                Pour générer les signatures numériques des fichiers joints, sélectionnez d'abord les fichiers dans le formulaire ci-contre puis utilisez le bouton ci-dessous. Une nouvelle fenêtre s'ouvrira permettant de signer les fichiers.
+              <form action="{WEBSITE_SSL}/modules/actes/applet/index.php" id="sign_form" method="post" onsubmit="javascript:return open_sign_window();">
+                <p>
+                  <input class="submit_button btn btn-default" id="sign_submit_button" type="submit" value="Générer les signatures">
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              ACTES - Dématérialisation du contrôle de légalité
+            <p id="back-transaction-btn">
+              <a class="btn btn-default" href="{WEBSITE_SSL}/modules/actes/">
+                Retour liste transactions
+            <h2>
+              Réponse à un courrier
+            <div class="data_table">
+              <table class="data table table-bordered">
+                <tbody>
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Type de transaction :
+                    <td class="td-input">
+                      Demande de pièces complémentaires
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Acte :
+                    <td class="td-input">
+                      <a href="{WEBSITE_SSL}/modules/actes/actes_transac_show.php?id=100">
+                        2020-001
+            <br>
+            <form action="{WEBSITE_SSL}/modules/actes/actes_transac_reponse_create.php" class="form" enctype="multipart/form-data" id="reply-transac-content" method="post" onsubmit="javascript:if (validateForm('nature_code', 'Nature de l\\'acte', 'RisString','number', 'Numéro de l\\'acte', 'RisStringmaxLength15!RegExp^([A-Z0-9][A-Z0-9_]{0,13})?[A-Z0-9]$#','decision_date', 'Date de la décision', 'RisDate','subject', 'Objet de l\\'acte', 'RisStringmaxLength499!', 'classif1', 'Classification', 'RisInt', 'acte_pdf_file', 'Fichier PDF contenant la réponse', 'RisString', 'acte_attachments[]', 'Pièces jointes', 'isString')) { toggle_upload('form_progress', progress_bar); return true; } else { return false; }" role="form">
+              <input name="id" type="hidden" value="100">
+              <div class="form-group">
+                <label class="control-label" for="type_envoie">
+                  Nature de l'envoi:
+                <select class="form-control" name="type_envoie">
+                  <option value="">
+                    Choisissez
+                  <option value="4">
+                    Transmission de pièces complémentaires
+                  <option value="3">
+                    Refus explicite d'envoi de pièces complémentaires
+              <div class="form-group">
+                <fieldset>
+                  <div class="row-legend">
+                    <legend>
+                      Fichier PDF contenant la réponse :
+                  <div class="actes_files_form">
+                    <div class="form-group ">
+                      <label class="col-md-3  control-label">
+                        Type de pièce jointe
+                      <div class="col-md-3">
+                        <select class="select_type_pj" id="actes_attachments_type" name="type_acte">
+                          <option value="99_DE">
+                            Délibération (99_DE)
+                    <br>
+                    <div class="form-group">
+                      <label class=" col-md-3  control-label" for="acte_pdf_file">
+                        Fichier PDF, JPG ou PNG :
+                      <div class="col-md-3">
+                        <input class="control-form" id="acte_pdf_file" name="acte_pdf_file" type="file">
+              <div class="form-group">
+                <fieldset>
+                  <div class="row-legend">
+                    <legend>
+                      Pièces jointes supplémentaires :
+                      <a href="#tedetis" onclick="javascript:add_attachment_field();" title="Ajouter un champ de sélection de fichier supplémentaire">
+                        Ajouter un champ
+                  <div id="attachments_fields">
+              <div class="form-group" id="form_progress">
+                <button class="col-md-offset-5 btn btn-primary" type="submit">
+                  Créer la réponse
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="{WEBMASTER}">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

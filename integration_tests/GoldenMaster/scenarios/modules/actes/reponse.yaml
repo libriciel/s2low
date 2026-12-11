@@ -1,0 +1,52 @@
+# Enveloppes 100 (utilisateur 13, collectivité 1) et 101 (utilisateur 51, collectivité 2).
+# Transactions 100 (demande de pièce complémentaire), 101 (lettre d'observations) et 102 (transmission d'acte) de la collectivité 1,
+# 103 (demande de pièce complémentaire) de la collectivité 2.
+modules/actes/actes_transac_repondre.php:
+  - id: reponse-a-une-demande-de-piece-complementaire
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: &donnees-reponse
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '3', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 4, 13, 1),
+        (101, 100, '4', '1', 'Délibérations', 'Travaux de voirie', '2020-002', '001-123456789-20200312-2020-002-DE', 4, 13, 1),
+        (102, 100, '1', '1', 'Délibérations', 'Marché', '2020-003', '001-123456789-20200315-2020-003-DE', 4, 13, 1),
+        (103, 101, '3', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '034-999999999-20200410-2020-004-AI', 4, 51, 2)
+      - >-
+        INSERT INTO actes_type_pj(nature_id, code, libelle) VALUES
+        (1, '99_DE', 'Délibération'),
+        (3, '99_AI', 'Arrêté individuel')
+  - id: reponse-a-une-lettre-d-observations
+    type: nominal
+    role: USER
+    query: {id: '101'}
+    given: *donnees-reponse
+  - id: reponse-a-une-transaction-de-transmission
+    type: nominal
+    role: USER
+    query: {id: '102'}
+    given: *donnees-reponse
+  - id: refus-transaction-inconnue
+    type: refus
+    role: USER
+    query: {id: '999'}
+    given: *donnees-reponse
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {id: '103'}
+    given: *donnees-reponse
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {id: '100'}
+    given: *donnees-reponse
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
