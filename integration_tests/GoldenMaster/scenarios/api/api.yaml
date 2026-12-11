@@ -18,3 +18,13 @@ api/test-rgs.php:
   - id: refus-anonyme
     type: refus
     role: anonyme
+api/test-disconnect.php:
+  - id: utilisateur-connecte
+    type: nominal
+    role: USER
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    processus: séparé
+    note: la page n'authentifie personne, mais l'accès anonyme est refusé en amont
