@@ -1,0 +1,399 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+  Deprecated: strtotime(): Passing null to parameter #1 ($datetime) of type string is deprecated in /app/public.ssl/admin/users/admin_users.php
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tedetis : gestion des utilisateurs
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Administrateur de Groupe
+                <div class="menu-affiliation">
+                  <span class="menu-affiliation-text">
+                    <span class="menu-affiliation-caption">
+                      Groupe
+                    <span class="menu-affiliation-name">
+                      Groupe de test
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Administration
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php">
+                    Gestion des collectivités
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php">
+                    Gestion des utilisateurs
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/services/admin_services.php">
+                    Gestion des services
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li class="menu-list-title">
+                  Export des informations
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_export.php">
+                    Exports module actes
+                <li class="menu-list-title">
+                  Suivi du site
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+            <div id="display-items">
+              <h2>
+                Afficher par page
+              <ul class="pagination pagination-sm">
+                <li class="disabled">
+                  <a href="#">
+                    10
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php?count=20" title="Afficher 20 éléments par page">
+                    20
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php?count=50" title="Afficher 50 éléments par page">
+                    50
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php?count=100" title="Afficher 100 éléments par page">
+                    100
+            <div id="pages">
+              <h2>
+                Page :
+              <ul class="pagination pagination-sm">
+                <li class="disabled">
+                  <a href="#">
+                    «
+                <li class="active">
+                  <a href="#">
+                    1
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php?page=2" title="Afficher la page 2">
+                    2
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php?page=2" title="Afficher la page suivante">
+                    »
+          <div class="col-md-9" id="content" role="main">
+            <script src="{WEBSITE_SSL}/jsmodules/jquery.js" type="text/javascript">
+            <script src="{WEBSITE_SSL}/jsmodules/select2.js" type="text/javascript">
+            <script src="/javascript/zselect_s2low.js" type="text/javascript">
+            <h1>
+              Gestion des utilisateurs du groupe « Groupe de test »
+            <div id="actions-area">
+              <h2>
+                Actions
+              <a class="btn btn-primary" href="admin_user_edit.php">
+                Ajouter un utilisateur
+            <div id="filtering-area">
+              <h2>
+                Filtrage
+              <form action="admin_users.php" class="form-horizontal" method="get">
+                <div class="form-group">
+                  <label class="col-md-3 control-label" for="role">
+                    Le rôle est
+                  <div class="col-md-3">
+                    <select class="form-control" name="role">
+                      <option value="">
+                        Choisissez
+                      <option value="SADM">
+                        Super administrateur
+                      <option value="GADM">
+                        Administrateur de groupe
+                      <option value="ADM">
+                        Administrateur collectivité
+                      <option value="USER">
+                        Utilisateur
+                      <option value="ARCH">
+                        Archiviste
+                  <label class="col-md-3 control-label" for="name">
+                    Le nom contient
+                  <div class="col-md-3">
+                    <input class="form-control" id="name" maxlength="25" name="name" size="20" type="text" value="">
+                <div class="form-group">
+                  <label class="col-md-3 control-label" for="authority">
+                    Collectivité
+                  <div class="col-md-3">
+                    <select class="form-control zselect_authorities" id="authority" name="authority">
+                      <option value="">
+                        Toutes
+                      <option value="1">
+                        Bourg-en-Bresse
+                      <option value="2">
+                        Saint-Andre de Corcy
+                      <option value="3">
+                        une nouvelle authority
+                  <label class="col-md-3 control-label" for="role">
+                    L'utilisateur est
+                  <div class="col-md-3">
+                    <select class="form-control" name="status">
+                      <option value="">
+                        Choisissez
+                      <option value="0">
+                        Désactivé
+                      <option selected="selected" value="1">
+                        Activé
+                <div class="form-group">
+                  <button class="btn btn-default col-md-offset-3 col-md-3" type="submit">
+                    Filtrer
+            <h2 id="liste_utilisateurs_desc">
+              Liste des utilisateurs
+            <div id="user-list">
+              <table aria-describedby="liste_utilisateurs_desc" class="data-table table table-striped">
+                <thead>
+                  <tr>
+                    <th id="name">
+                      Nom
+                    <th id="email">
+                      Adresse électronique
+                    <th id="role">
+                      Rôle
+                    <th id="status">
+                      Etat
+                    <th id="authority">
+                      Collectivité
+                    <th id="actions">
+                      Actions
+                <tbody>
+                  <tr>
+                    <td headers="name">
+                      Dupont Alice
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+9@sigmalis.com">
+                        eric+9@sigmalis.com
+                    <td headers="role">
+                      Administrateur collectivité
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
+                        Bourg-en-Bresse
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=9">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      Dupont Charlie (login)
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+4@sigmalis.com">
+                        eric+4@sigmalis.com
+                    <td headers="role">
+                      Administrateur collectivité
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
+                        Bourg-en-Bresse
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=4">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      Durand Daniel
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+5@sigmalis.com">
+                        eric+5@sigmalis.com
+                    <td headers="role">
+                      Utilisateur
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
+                        Bourg-en-Bresse
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=5">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      Durand Bob
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+3@sigmalis.com">
+                        eric+3@sigmalis.com
+                    <td headers="role">
+                      Administrateur collectivité
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=2">
+                        Saint-Andre de Corcy
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=3">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      Eon Eric
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+6@sigmalis.com">
+                        eric+6@sigmalis.com
+                    <td headers="role">
+                      Administrateur collectivité
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=2">
+                        Saint-Andre de Corcy
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=6">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      François Frédéric
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+10@sigmalis.com">
+                        eric+10@sigmalis.com
+                    <td headers="role">
+                      Administrateur de groupe
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=2">
+                        Saint-Andre de Corcy
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=10">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      François Frédéric
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+7@sigmalis.com">
+                        eric+7@sigmalis.com
+                    <td headers="role">
+                      Administrateur de groupe
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=2">
+                        Saint-Andre de Corcy
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=7">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      Georges Gérard
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+8@sigmalis.com">
+                        eric+8@sigmalis.com
+                    <td headers="role">
+                      Utilisateur
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
+                        Bourg-en-Bresse
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=8">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      Le Meur Yohann
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+12b@sigmalis.com">
+                        eric+12b@sigmalis.com
+                    <td headers="role">
+                      Archiviste
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
+                        Bourg-en-Bresse
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=14">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      Le Meur Yohann
+                      <div class="alert alert-danger message-admin">
+                        <strong>
+                          Certificat expiré
+                    <td headers="email">
+                      <a href="mailto:eric+12@sigmalis.com">
+                        eric+12@sigmalis.com
+                    <td headers="role">
+                      Archiviste
+                    <td headers="status">
+                      Activé
+                    <td headers="authority">
+                      <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
+                        Bourg-en-Bresse
+                    <td headers="actions">
+                      <a class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=12">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="https://www.adullact.org">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

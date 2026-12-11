@@ -66,7 +66,9 @@ Mode test (`TESTING_ENVIRONNEMENT`) ramené à ce que verrait un navigateur :
 - Un `Location` sans statut de redirection donne 302, comme PHP hors test ; le corps d'une redirection n'est pas
   comparé, le navigateur ne l'affiche pas (redirection de Symfony vers `/connexion-status/`).
 - `LegacyController` affiche par `var_dump` le message de l'exception qui interrompt la page : il passe dans
-  `exceptions interceptées` ; `exit() called` (forme de `exit_wrapper()`) est retiré.
+  `exceptions interceptées` ; `exit() called` (`exit_wrapper()`) et `Exit !` (`JSONoutput`), formes de `exit` en
+  test, sont retirés. Ce `var_dump` suit le corps sans saut de ligne quand celui-ci n'en a pas (JSON de
+  `admin_users_role.php`).
 - `(output started at …)` du message « headers already sent » devient `{SORTIE_PHPUNIT}` : il dépend de l'outil
   qui a écrit avant la page.
 

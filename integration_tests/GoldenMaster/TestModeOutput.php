@@ -10,11 +10,11 @@ use RuntimeException;
 final readonly class TestModeOutput
 {
     private const string EMITTED_HEADER = "/^header\('(.*)','1?','-?\d+'\) called\n/m";
-    private const string XDEBUG_VAR_DUMP_LOCATION = '#^/\S+\.php:\d+:\n(?=string\(\d+\) ")#m';
-    private const string DUMPED_STRING = '/^string\((\d+)\) "/m';
+    private const string XDEBUG_VAR_DUMP_LOCATION = '#/[\w./-]+\.php:\d+:\n(?=string\(\d+\) ")#';
+    private const string DUMPED_STRING = '/string\((\d+)\) "/';
     private const string PHP_DIAGNOSTIC = '/\n(Deprecated|Notice|Warning|Fatal error|Recoverable fatal error): (.*) in (\S+) on line \d+\n'
         . '(?:\nCall Stack:\n(?:[ \t]+\d.*\n)*\n)?/';
-    private const string EXIT_MESSAGE = 'exit() called';
+    private const array EXIT_MESSAGES = ['exit() called', 'Exit !'];
     private const string HEADERS_ALREADY_SENT = '/\(output started at \S+\)/';
 
     /**
@@ -92,7 +92,7 @@ final readonly class TestModeOutput
             }
             $remainder .= substr($output, $offset, $start - $offset);
             $message = substr($output, $contentStart, $length);
-            if ($message !== self::EXIT_MESSAGE) {
+            if (!in_array($message, self::EXIT_MESSAGES, true)) {
                 $messages[] = self::replace(self::HEADERS_ALREADY_SENT, '(output started at {SORTIE_PHPUNIT})', $message);
             }
             $offset = $contentStart + $length + 2;

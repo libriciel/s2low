@@ -1,0 +1,149 @@
+admin/users/admin_users.php:
+  - id: liste-super-admin
+    type: nominal
+    role: SADM
+  - id: liste-admin-groupe
+    type: nominal
+    role: GADM
+  - id: liste-admin-collectivite
+    type: nominal
+    role: ADM
+  - id: liste-filtree-par-nom
+    type: nominal
+    role: SADM
+    query: {name: 'Dupont'}
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+admin/users/admin_user_edit.php:
+  - id: modification-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '8'}
+  - id: modification-admin-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '8'}
+  - id: creation-admin-collectivite
+    type: nominal
+    role: ADM
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {id: '8'}
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    query: {id: '3'}
+    note: l'utilisateur 3 appartient à la collectivité 2
+admin/users/admin_user_detail.php:
+  - id: detail-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '8'}
+  - id: detail-admin-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '8'}
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {id: '8'}
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    query: {id: '3'}
+    note: l'utilisateur 3 appartient à la collectivité 2
+admin/users/admin_user_list.php:
+  - id: certificat-partage-super-admin
+    type: nominal
+    role: SADM
+    query: {user_id: '50'}
+  - id: certificat-partage-admin-collectivite
+    type: nominal
+    role: ADM
+    query: {user_id: '50'}
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {user_id: '50'}
+admin/users/admin_users_role.php:
+  - id: roles-admin-collectivite
+    type: nominal
+    role: ADM
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+admin/users/admin_user_edit_handler.php:
+  - id: modification-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '13', name: 'Pommateau2', givenname: 'Erica', email: 'erica@example.invalid', status: '1', role: 'SADM', authority_id: '1', auth_method: '1'}
+    files: {certificate: 'integration_tests/fixtures/charles S2low - charles.dutheil@libriciel.coop.pem'}
+    tables: [users, logs]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '13', name: 'Pommateau2', givenname: 'Erica', email: 'erica@example.invalid', status: '1', role: 'USER', authority_id: '1', auth_method: '1'}
+    files: {certificate: 'integration_tests/fixtures/charles S2low - charles.dutheil@libriciel.coop.pem'}
+    tables: [users]
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '3', name: 'Durand', givenname: 'Paul', email: 'paul@example.invalid', status: '1', role: 'ADM', authority_id: '2', auth_method: '1'}
+    tables: [users]
+    note: l'utilisateur 3 appartient à la collectivité 2
+admin/users/do_modif_bulk_certif.php:
+  - id: remplacement-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {user_id: '50', confirm: 'OUI'}
+    files: {certificat: test/PHPUnit/controller/fixtures/user1.pem}
+    given: ["UPDATE users SET cert_not_after = '2000-01-01' WHERE certificate_hash = (SELECT certificate_hash FROM users WHERE id = 50)"]
+    tables: [users]
+  - id: remplacement-admin-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {user_id: '50', confirm: 'OUI'}
+    files: {certificat: test/PHPUnit/controller/fixtures/user1.pem}
+    given: ["UPDATE users SET cert_not_after = '2000-01-01' WHERE certificate_hash = (SELECT certificate_hash FROM users WHERE id = 50)"]
+    tables: [users]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {user_id: '50', confirm: 'OUI'}
+    files: {certificat: test/PHPUnit/controller/fixtures/user1.pem}
+    given: ["UPDATE users SET cert_not_after = '2000-01-01' WHERE certificate_hash = (SELECT certificate_hash FROM users WHERE id = 50)"]
+    tables: [users]
+admin/users/add-user-to-service.php:
+  - id: ajout-admin-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id_service: '100', id_user: '8'}
+    given: ["INSERT INTO service_user(name, authority_id) VALUES ('Finances', 1)"]
+    tables: [service_user_content]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {id_service: '100', id_user: '8'}
+    given: ["INSERT INTO service_user(name, authority_id) VALUES ('Finances', 1)"]
+    tables: [service_user_content]
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    method: POST
+    form: {id_service: '100', id_user: '8'}
+    given: ["INSERT INTO service_user(name, authority_id) VALUES ('Finances', 2)"]
+    tables: [service_user_content]
+    note: le service appartient à la collectivité 2

@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/plain
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/lib/JSONoutput.php
+corps:
+  texte
+  {"name":"Georges","givenname":"G\u00e9rard","login":"","email":"eric+8@sigmalis.com","telephone":"","status":1,"authority_id":1,"authority_group_id":"","role":"USER","certificate":"","module":{"1":"","2":"RW","3":""},"other_id":[8]}

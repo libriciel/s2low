@@ -1,0 +1,224 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Utilisateurs partageant le même certificat
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Administrateur de Collectivité
+                <div class="menu-affiliation">
+                  <span class="menu-affiliation-text">
+                    <span class="menu-affiliation-caption">
+                      Groupe Actes / Helios
+                    <span class="menu-affiliation-name">
+                      Groupe de test
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Administration
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/mail/index.php?command=annuaire">
+                    Carnet d'adresses de la collectivité
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
+                    Paramètres collectivité
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php">
+                    Gestion des utilisateurs
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/services/admin_services.php">
+                    Gestion des services
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li class="menu-list-title">
+                  Export des informations
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_export.php">
+                    Exports module actes
+                <li class="menu-list-title">
+                  Suivi du site
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              Utilisateurs partageant le même certificat
+            <p id="back-transaction-btn">
+              <a class="btn btn-default" href="/admin/users/admin_user_edit.php?id=50">
+                Retour
+              <br>
+            <h2>
+              Certificat partagé
+            <div class="alert alert-info" style="word-wrap: break-word;">
+              test_subject_150
+              <br>
+              Expire le 21/02/2025 08:15:10
+              <br>
+              <br>
+              <a class="btn btn-primary" href="admin_user_edit.php?new_id=50">
+                Créer un nouvel utilisateur avec le même certificat
+            <h2 id="liste_utilisateurs_desc">
+              Liste des utilisateurs
+            <div class="data_table">
+              <table aria-describedby="liste_utilisateurs_desc" class="data-table table table-striped">
+                <tbody>
+                  <tr>
+                    <th class="data" scope="col">
+                      Login
+                    <th class="data" scope="col">
+                      Nom
+                    <th class="data" scope="col">
+                      Adresse électronique
+                    <th class="data" scope="col">
+                      Rôle
+                    <th class="data" scope="col">
+                      État
+                    <th class="data" scope="col">
+                      Collectivité
+                    <th class="data" scope="col">
+                      Actions
+                  <tr>
+                    <td>
+                      login
+                    <td>
+                      Eric50 Pommateau50
+                    <td>
+                      <a href="mailto: eric+user+commun-certif-150@with-certif.com">
+                        eric+user+commun-certif-150@with-certif.com
+                    <td>
+                      Utilisateur
+                    <td>
+                      Activé
+                    <td>
+                      <a href="\n                            {WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
+                        Bourg-en-Bresse
+                    <td>
+                      <a )="" class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=50">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td>
+                      login1
+                    <td>
+                      Eric51 Pommateau51
+                    <td>
+                      <a href="mailto: eric+user+commmun-certif-151@with-certif.com">
+                        eric+user+commmun-certif-151@with-certif.com
+                    <td>
+                      Utilisateur
+                    <td>
+                      Activé
+                    <td>
+                      <a href="\n                            {WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=2">
+                        Saint-Andre de Corcy
+                    <td>
+                      <a )="" class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=51">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td>
+                      login2
+                    <td>
+                      Eric52 Pommateau52
+                    <td>
+                      <a href="mailto: eric+user+commmmun-certif@with-certif-152.com">
+                        eric+user+commmmun-certif@with-certif-152.com
+                    <td>
+                      Utilisateur
+                    <td>
+                      Activé
+                    <td>
+                      <a href="\n                            {WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=3">
+                        une nouvelle authority
+                    <td>
+                      <a )="" class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=52">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td>
+                      login3
+                    <td>
+                      Eric53 Pommateau53
+                    <td>
+                      <a href="mailto: eric+user+commmmun-certif-bad-login@with-certif.com">
+                        eric+user+commmmun-certif-bad-login@with-certif.com
+                    <td>
+                      Utilisateur
+                    <td>
+                      Activé
+                    <td>
+                      <a href="\n                            {WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
+                        Bourg-en-Bresse
+                    <td>
+                      <a )="" class="icon" href="{WEBSITE_SSL}/admin/users/admin_user_edit.php?id=53">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+            <h2 id="modif_desc">
+              Modifier le certificat
+            <div class="alert alert-danger">
+              <strong>
+                Attention
+              Ce formulaire permet de modifier le certificat pour tous les utilisateurs listés sur cette page.
+            <form action="/admin/users/do_modif_bulk_certif.php" enctype="multipart/form-data" method="POST">
+              <input name="user_id" type="hidden" value="50">
+              <table aria-describedby="modif_desc" class="data-table table table-striped">
+                <tbody>
+                  <tr>
+                    <th scope="row">
+                      <label for="certificat">
+                        Nouveau certificat (partie publique au format PEM)
+                    <td>
+                      <input class="form-control" id="certificat" name="certificat" type="file">
+                  <tr>
+                    <th scope="row">
+                      <label for="confirm">
+                        Êtes-vous sûr de vouloir effectuer cette opération ? (saisir OUI)
+                    <td>
+                      <input class="form-control" id="confirm" name="confirm">
+                  <tr>
+                    <th scope="row">
+                    <td>
+                      <input class="btn btn-danger" type="submit" value="Modifier">
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="https://www.adullact.org">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%
