@@ -986,6 +986,10 @@ services:
     public: true
     autowire: true
 
+  Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface:
+    alias: 'security.authorization_checker'
+    public: true
+
   S2lowLegacy\Class\Authentification:
     public: true
     autowire: true

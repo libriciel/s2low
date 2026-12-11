@@ -3,8 +3,11 @@
 namespace S2lowLegacy\Class;
 
 use S2low\Enum\UserRole;
+use S2low\Security\Voter\ManagedUser;
+use S2low\Security\Voter\UserAttribute;
 use S2lowLegacy\Lib\X509Certificate;
 use S2lowLegacy\Model\UserSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class User extends DataObject
 {
@@ -314,29 +317,14 @@ class User extends DataObject
 
         if (! $result->isError() && $result->num_row() == 1) {
             $row = $result->get_next_row();
-
-            if (! $this->canEditUserWithRole($row["role"])) {
-                return false;
-            }
-
             $authority = new Authority($row["authority_id"]);
+            $editedUser = new ManagedUser((string)$row["role"], (int)$row["authority_id"], $authority->getAdministeringGroups());
 
-            $inGroup = $this->isGroupAdmin() && $authority->isInGroup($this->authority_group_id);
-
-            return ($this->isSuper() || $inGroup || ($row["authority_id"] == $this->authority_id && $this->isAuthorityAdmin()));
+            return LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(UserAttribute::Edit, $editedUser);
         } else {
             $this->errorMsg = "User::canEditUser - erreur de résultat requête base de données";
             return false;
         }
-    }
-
-    private function canEditUserWithRole(string $role): bool
-    {
-        return match ($role) {
-            self::SADM => $this->isSuper(),
-            self::GADM => $this->isGroupAdminOrSuper(),
-            default => true,
-        };
     }
 
   /**

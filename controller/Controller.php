@@ -5,6 +5,10 @@ namespace S2lowLegacy\Controller;
 use Exception;
 use S2low\DTO\AdministeringGroups;
 use S2low\Enum\AdministeredModule;
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
+use S2low\Security\Voter\GroupAttribute;
 use S2lowLegacy\Class\HTMLLayout;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\User;
@@ -15,6 +19,7 @@ use S2lowLegacy\Lib\RedirectException;
 use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\MessageAdminSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class Controller
 {
@@ -164,28 +169,13 @@ class Controller
     {
         $this->verifUser();
 
-        if (!$this->me->isAnyAdmin()) {
+        if (! $this->isGranted(AdministrationAttribute::AnyAdmin)) {
             $this->displayErrorAndExit("Accès refusé", "");
         } // @codeCoverageIgnore
-        if ($this->me->isSuper()) {
+        if (! $authority_id || $this->isGranted(AdministrationAttribute::SuperAdmin)) {
             return;
         }
-
-        if ($authority_id) {
-            $authoritySQL = $this->objectInstancier->get(AuthoritySQL::class);
-            $info = $authoritySQL->getInfo($authority_id);
-
-            if ($this->me->isGroupAdmin()) {
-                $administeringGroups = AdministeringGroups::fromAuthorityInfo($info ?: []);
-                if ($administeringGroups->isAdministeredBy((int)$this->me->get("authority_group_id"))) {
-                    return;
-                }
-                $this->displayErrorAndExit("Accès refusé", "");
-            } // @codeCoverageIgnore
-
-            if ($info['id'] == $this->me->get('authority_id')) {
-                return;
-            }
+        if (! $this->isGranted(AuthorityAttribute::Administer, $this->getAuthorityScope($authority_id))) {
             $this->displayErrorAndExit("Accès refusé", "");
         } // @codeCoverageIgnore
     }
@@ -197,18 +187,10 @@ class Controller
     public function verifGroupAdmin(int $authorityGroupId): void
     {
         $this->verifAdmin();
-        if ($this->me->isSuper()) {
-            return;
-        }
-
-        if ($this->me->isGroupAdmin() && $authorityGroupId === (int)$this->me->get("authority_group_id")) {
-            return;
-        }
-
-        $this->redirect(WEBSITE_SSL, "Accès refusé");
+        if (! $this->isGranted(GroupAttribute::Administer, $authorityGroupId)) {
+            $this->redirect(WEBSITE_SSL, "Accès refusé");
+        } // @codeCoverageIgnore
     }
-    // @codeCoverageIgnore
-
 
     /**
      * @throws \S2lowLegacy\Lib\RedirectException
@@ -216,7 +198,7 @@ class Controller
     public function verifSuperAdmin()
     {
         $this->verifAdmin();
-        if (!$this->me->isSuper()) {
+        if (! $this->isGranted(AdministrationAttribute::SuperAdmin)) {
             $this->redirect(WEBSITE_SSL, 'Accès refusé');
         } // @codeCoverageIgnore
     }
@@ -227,9 +209,24 @@ class Controller
     public function verifGroupOrSuperAdmin(): void
     {
         $this->verifAdmin();
-        if (! $this->me->isGroupAdminOrSuper()) {
+        if (! $this->isGranted(AdministrationAttribute::GroupOrSuperAdmin)) {
             $this->displayErrorAndExit("Accès refusé", "");
         } // @codeCoverageIgnore
+    }
+
+    protected function isGranted(mixed $attribute, mixed $subject = null): bool
+    {
+        return $this->objectInstancier->get(AuthorizationCheckerInterface::class)->isGranted($attribute, $subject);
+    }
+
+    private function getAuthorityScope(int|string $authorityId): AuthorityScope
+    {
+        $info = $this->objectInstancier->get(AuthoritySQL::class)->getInfo($authorityId);
+        if (! $info) {
+            return AuthorityScope::unknown();
+        }
+
+        return AuthorityScope::existing((int)$info['id'], AdministeringGroups::fromAuthorityInfo($info));
     }
 
     /**

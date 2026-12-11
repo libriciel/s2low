@@ -1,6 +1,9 @@
 <?php
 
+use S2low\Security\SecurityUser;
 use S2lowLegacy\Class\User;
+use S2lowLegacy\Model\UserSQL;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 class UserTest extends S2lowTestCase
 {
@@ -35,6 +38,7 @@ class UserTest extends S2lowTestCase
     {
         $editor = new User($editorId);
         $editor->init();
+        $this->connectAs($editorId);
 
         self::assertSame($canEdit, $editor->canEditUser($editedUserId));
     }
@@ -230,5 +234,11 @@ class UserTest extends S2lowTestCase
             [User::USER, false, false, false, false, false],
             [User::ARCH, false, false, false, false, false],
         ];
+    }
+
+    private function connectAs(int $userId): void
+    {
+        $user = new SecurityUser(self::getContainer()->get(UserSQL::class)->getUserById($userId));
+        self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
     }
 }

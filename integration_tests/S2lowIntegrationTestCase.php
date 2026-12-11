@@ -8,6 +8,7 @@ use S2low\Enum\ModulePermission;
 use S2low\Enum\UserRole;
 use S2low\Kernel;
 use S2low\Security\LegacyAuthenticationBridge;
+use S2low\Security\SecurityUser;
 use S2low\Security\SecurityUserProvider;
 use S2lowLegacy\Class\Authentification;
 use S2lowLegacy\Lib\Environnement;
@@ -178,11 +179,13 @@ class S2lowIntegrationTestCase extends WebTestCase
     protected function setUserAuthority(int $authorityId, int $userId = 13): void
     {
         self::getContainer()->get(SQLQuery::class)->query('UPDATE users SET authority_id = ? WHERE users.id = ?', [$authorityId, $userId]);
+        $this->reloadAuthenticatedUser($userId);
     }
 
     protected function setUserWithRole(UserRole $userRole, int $userId = 13): void
     {
         self::getContainer()->get(SQLQuery::class)->query('UPDATE users SET role = ? WHERE id = ?', [$userRole->value, $userId]);
+        $this->reloadAuthenticatedUser($userId);
     }
 
     protected function setUserWithPermission(ModulePermission $modulePermission): void
@@ -250,6 +253,16 @@ class S2lowIntegrationTestCase extends WebTestCase
     protected function setAuthorityGroupUserAs(int $authorityGroupId, int $userId = 13): void
     {
         self::getContainer()->get(SQLQuery::class)->query('UPDATE users SET authority_group_id = ? WHERE id = ?', [$authorityGroupId, $userId]);
+        $this->reloadAuthenticatedUser($userId);
+    }
+
+    // Le pare-feu recharge l'utilisateur à chaque requête : un test qui le modifie en base sans requête doit faire de même.
+    private function reloadAuthenticatedUser(int $userId): void
+    {
+        $authenticatedUser = self::getContainer()->get('security.token_storage')->getToken()?->getUser();
+        if ($authenticatedUser instanceof SecurityUser && $authenticatedUser->getId() === $userId) {
+            $this->authenticateUserInSecurityContext($userId);
+        }
     }
 
     protected function getAuthentication(
