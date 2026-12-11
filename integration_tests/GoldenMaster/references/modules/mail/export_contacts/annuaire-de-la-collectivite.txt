@@ -1,0 +1,13 @@
+statut: 200
+en-têtes:
+  Content-Type: text/csv;charset=UTF-8
+  Content-Disposition: attachment; filename=contacts.csv
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  texte
+  test@groupemail.fr;
+  service-rh@exemple.invalid;Ressources humaines;"Direction";"Elus"
+

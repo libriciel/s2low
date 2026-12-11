@@ -144,3 +144,112 @@ modules/mail/liste-mail.php:
     role: SADM
     query: {term: service}
     given: *annuaire
+modules/mail/api/detail-mail.php:
+  - id: detail-de-sa-transaction
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *transactions
+    processus: séparé
+  - id: transaction-sans-destinataire-ni-fichier
+    type: nominal
+    role: USER
+    query: {id: '103'}
+    given:
+      - *activer-module
+      - "INSERT INTO mail_transaction(id, user_id, objet, message, fn_download, status, date_envoi, password) VALUES (103, 13, 'Sans pièce', 'Message seul.', 'seul-103', 'sent', '2026-03-13 09:00:00+01', 'secret103')"
+    processus: séparé
+  - id: transaction-d-un-autre-utilisateur
+    type: nominal
+    role: USER
+    query: {id: '102'}
+    given: *transactions
+    processus: séparé
+    note: la transaction est filtrée par utilisateur, la réponse est « cette transaction n'existe pas »
+  - id: sans-identifiant
+    type: nominal
+    role: USER
+    given: *transactions
+    processus: séparé
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    query: {id: '100'}
+    given: *transactions
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *transactions
+    processus: séparé
+modules/mail/export_contacts.php:
+  - id: annuaire-de-la-collectivite
+    type: nominal
+    role: ADM
+    given: *annuaire
+    processus: séparé
+    note: les groupes sont cherchés avec l'identifiant du contact dans mail_user_groupe.id_user
+  - id: annuaire-par-defaut
+    type: nominal
+    role: ADM
+    given: [*activer-module]
+    processus: séparé
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    given: *annuaire
+    processus: séparé
+    note: la page s'arrête sans rien envoyer
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    given: *annuaire
+    processus: séparé
+modules/mail/template/download.php:
+  - id: archive-complete
+    type: nominal
+    role: USER
+    query: {root: convocation-100, filename: mail.zip}
+    given: *transactions
+    stockage: &courrier-securise {'{WORKSPACE_DIRECTORY}/mail/convocation-100/mail.zip': integration_tests/GoldenMaster/fixtures/stockage/courrier-securise.zip}
+    processus: séparé
+    note: la page elle-même n'authentifie personne, mais l'accès anonyme est refusé en amont
+  - id: fichier-de-l-archive
+    type: nominal
+    role: USER
+    query: {root: convocation-100, filename: convocation.txt}
+    given: *transactions
+    stockage: *courrier-securise
+    processus: séparé
+  - id: archive-absente-du-stockage
+    type: nominal
+    role: USER
+    query: {root: convocation-100, filename: mail.zip}
+    given: *transactions
+    stockage: {}
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {root: convocation-100, filename: mail.zip}
+    given: *transactions
+    stockage: *courrier-securise
+    processus: séparé
+  - id: refus-transaction-inconnue
+    type: refus
+    role: USER
+    query: {root: inconnue-999, filename: mail.zip}
+    given: *transactions
+    stockage: *courrier-securise
+    processus: séparé
+modules/mail/api/version.php:
+  - id: version-de-l-api
+    type: nominal
+    role: USER
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    processus: séparé
+    note: la page n'authentifie personne, mais l'accès anonyme est refusé en amont

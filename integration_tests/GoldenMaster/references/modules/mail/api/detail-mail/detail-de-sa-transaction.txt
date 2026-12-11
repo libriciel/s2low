@@ -1,0 +1,23 @@
+statut: 200
+en-têtes:
+  Content-Type: text/plain; charset=utf-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  texte
+  id:100
+  date_envoi:2026-03-10 10:00:00+01
+  password:secret100
+  fn_download:convocation-100
+  status:sent
+  objet:Convocation
+  file:1234:application/pdf:convocation.pdf
+  emis:destinataire1@exemple.invalid:to:t:2026-03-10 11:00:00+01
+  emis:destinataire2@exemple.invalid:cc:f:
+
+
+  ==message==
+
+  Bonjour, voici la convocation.

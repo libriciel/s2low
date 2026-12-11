@@ -1,0 +1,11 @@
+statut: 302
+en-têtes:
+  Location: {WEBSITE}//modules/mail/?command=show&mail_emis_id=
+  Content-Type: text/html; charset=UTF-8
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+stockage:
+  (aucun changement)
