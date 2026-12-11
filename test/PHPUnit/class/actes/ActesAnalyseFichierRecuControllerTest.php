@@ -18,6 +18,8 @@ use S2lowLegacy\Model\LogsSQL;
 class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
 {
     private const TEST_ARCHIVE_MISILCL_PATH = __DIR__ . "/../fixtures/test-archive-MISILCL";
+    private const TEST_COURRIER_SIMPLE_PATH = __DIR__ . '/../fixtures/test-courrier-simple';
+    private const COURRIER_SIMPLE_ACTE_UNIQUE_ID = '034-000000000-20170701-20170725A-AI';
 
     /** @var  TmpFolder */
     private $tmpFolder;
@@ -430,6 +432,41 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
 
         unlink($this->actes_files_upload_root . "/000000000/20170725A");
         rmdir($this->actes_files_upload_root . "/000000000/");
+    }
+
+    public function testCourrierSimpleReceivedBeforeAcknowledgementCarriesActeUniqueId(): void
+    {
+        $acteId = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $actesTransactionsSQL = $this->mockGetBySirenAndNumeroInterne($acteId);
+        mkdir($this->actes_files_upload_root . '/000000000/20170725A/', 0777, true);
+        $this->copyDirectoryToAnalysePath(self::TEST_COURRIER_SIMPLE_PATH);
+
+        $this->createActesAnalyseFichierRecuController()->analyseAll();
+
+        $documentId = $actesTransactionsSQL->getRelatedTransaction($acteId)[0]['id'];
+        self::assertSame(
+            self::COURRIER_SIMPLE_ACTE_UNIQUE_ID,
+            $actesTransactionsSQL->getInfo($documentId)['unique_id']
+        );
+        $this->cleanAnalysePath();
+    }
+
+    public function testCourrierSimpleReceivedAfterAcknowledgementCarriesActeUniqueId(): void
+    {
+        $acteId = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $actesTransactionsSQL = $this->mockGetBySirenAndNumeroInterne($acteId);
+        $actesTransactionsSQL->setUniqueID($acteId, self::COURRIER_SIMPLE_ACTE_UNIQUE_ID);
+        mkdir($this->actes_files_upload_root . '/000000000/20170725A/', 0777, true);
+        $this->copyDirectoryToAnalysePath(self::TEST_COURRIER_SIMPLE_PATH);
+
+        $this->createActesAnalyseFichierRecuController()->analyseAll();
+
+        $documentId = $actesTransactionsSQL->getRelatedTransaction($acteId)[0]['id'];
+        self::assertSame(
+            self::COURRIER_SIMPLE_ACTE_UNIQUE_ID,
+            $actesTransactionsSQL->getInfo($documentId)['unique_id']
+        );
+        $this->cleanAnalysePath();
     }
 
     /**

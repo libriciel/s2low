@@ -4,6 +4,13 @@ Ce changelog documente les correctifs de sécurité identifiés lors de la publi
 l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les
 dépendances transitives.
 
+## 5.1.23
+
+### Corrections
+
+- Un document de préfecture reçu avant l'accusé de réception de l'acte, comme la demande de pièce complémentaire du
+  multi-canal, porte l'identifiant unique de l'acte au lieu de rester sans identifiant. #1643
+
 ## [5.1.22] - 2026-11-30
 
 ### Corrections
