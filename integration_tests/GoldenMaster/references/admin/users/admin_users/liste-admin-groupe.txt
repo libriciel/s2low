@@ -392,7 +392,7 @@ corps:
                         <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
       <footer class="bs-footer">
         <div class="container">
-          <a class="link-white" href="https://www.adullact.org">
+          <a class="link-white" href="{WEBMASTER}">
             Webmaster
           - Offre S²LOW -
           <a href="{WEBSITE_SSL}/common/release_notes.php">

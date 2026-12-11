@@ -205,7 +205,7 @@ corps:
                       <input class="btn btn-warning" type="submit" value="Relancer">
       <footer class="bs-footer">
         <div class="container">
-          <a class="link-white" href="https://www.adullact.org">
+          <a class="link-white" href="{WEBMASTER}">
             Webmaster
           - Offre S²LOW -
           <a href="{WEBSITE_SSL}/common/release_notes.php">

@@ -9,7 +9,7 @@ use RuntimeException;
 // Remplace par des marqueurs nommés les valeurs qui dépendent de l'installation qui joue le test.
 final class EnvironmentMarkers
 {
-    private const array CONSTANTS = ['WEBSITE_SSL', 'WEBSITE_MAIL', 'WEBSITE', 'EMAIL_ADMIN_TECHNIQUE'];
+    private const array CONSTANTS = ['WEBSITE_SSL', 'WEBSITE_MAIL', 'WEBSITE', 'EMAIL_ADMIN_TECHNIQUE', 'WEBMASTER'];
     private const string TIMESTAMP = '/\b%s \d{2}:\d{2}:\d{2}(\.\d+)?([+-]\d{2}(:?\d{2})?)?/';
     private const string TIMESTAMP_MARKER = '{HORODATAGE_DU_JOUR}';
     private const string ACTES_INDEX_SUBMISSION_DATE = '/\b\d{4}-\d{2}-\d{2}[A-Z]{3,5}\d{2}:\d{2}:\d{2}\b/';

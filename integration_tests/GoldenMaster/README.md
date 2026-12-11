@@ -84,6 +84,8 @@ Environnement :
   l'installation (`localhost:30443` dans la stack de Claude).
 - `EMAIL_ADMIN_TECHNIQUE` devient `{EMAIL_ADMIN_TECHNIQUE}` : `noreply@libriciel.invalid` dans la stack, la valeur
   par défaut de `docker/app/generate-config.sh` en CI (message de `send-critical-message.php`).
+- `WEBMASTER` devient `{WEBMASTER}` : lien du pied de page, `https://www.adullact.org` dans la stack, la valeur par
+  défaut de `docker/app/generate-config.sh` en CI.
 - Un horodatage du jour (`2026-12-11 11:18:52+01`) devient `{HORODATAGE_DU_JOUR}` (colonne `logs.date`).
 - La date du jour seule devient `{DATE_DU_JOUR}` (« Transmise avant le … » de `admin/index.php`).
 - Le lien « Actes transmis depuis plus de 4 heures » de `admin/index.php` porte `maintenant - 4 heures` au format
@@ -119,6 +121,12 @@ Corps, selon `Content-Type` :
 - Un `exit` brut atteint sans `header()` brut avant lui arrête PHPUnit : page à laisser en exception.
 - Une page qui déclare une fonction ne se charge qu'une fois par processus (« Cannot redeclare ») : page à laisser
   en exception.
+- L'horloge n'est pas fixée. Le menu affiche « Votre certificat expire dans N jours » quand le certificat de
+  l'utilisateur connecté (utilisateur 13 des données de test, expiration le 2028-03-24) expire dans moins de 90 jours :
+  à partir de fin décembre 2027, toutes les pages HTML diffèrent. Renouveler alors le certificat des données de test,
+  puis régénérer.
+- Le contenu de `/data/certificates/_validca` dépend de la machine (téléchargé) : les pages qui le listent ou le lisent
+  restent en exception.
 
 ## À ne pas faire
 

@@ -37,4 +37,4 @@ admin/utilities/do-test-certificate.php:
     type: refus
     role: USER
     method: POST
-    note: aucune vérification de rôle dans l'action, le résultat est celui d'un super administrateur
+    note: accès non refusé, constaté

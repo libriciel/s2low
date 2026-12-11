@@ -265,7 +265,7 @@ corps:
             Si vous voulez créer un autre utilisateur a partir du même certificat, vous devez saisir le champ login
       <footer class="bs-footer">
         <div class="container">
-          <a class="link-white" href="https://www.adullact.org">
+          <a class="link-white" href="{WEBMASTER}">
             Webmaster
           - Offre S²LOW -
           <a href="{WEBSITE_SSL}/common/release_notes.php">
