@@ -1,0 +1,132 @@
+# Enveloppes 100 (utilisateur 13, collectivité 1), 101 (utilisateur 51, collectivité 2), 102 (utilisateur 5, collectivité 1), de 2020.
+# Actes de l'utilisateur 13 : 100 acquitté, 104 en erreur, 105 en erreur d'envoi au SAE, 106 envoyé au SAE, 107 en attente de transmission,
+# 108 posté, 109 archivé par le SAE ; 101 de la collectivité 2 ; 102 de l'utilisateur 5. 103 courrier de la préfecture lié à 100, 110 annulation de 109.
+modules/actes/actes_transac_show.php:
+  - id: acte-acquitte
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: &donnees-actes
+      - &d-enveloppes >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district, file_path, file_size) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1', 'EACT--123456789--20200310-1.tar.gz', 2048),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2', 'EACT--999999999--20200411-1.tar.gz', 4096),
+        (102, 5, '2020-05-12 09:00:00+01', '123456789', '001', '1', 'EACT--123456789--20200512-1.tar.gz', 1024)
+      - &d-transactions >-
+        INSERT INTO actes_transactions(id, envelope_id, type, related_transaction_id, nature_code, nature_descr, title, subject, number, classification, decision_date, unique_id, last_status_id, user_id, authority_id, archive_url, sae_transfer_identifier, broadcasted, broadcast_emails) VALUES
+        (100, 100, '1', NULL, '1', 'Délibérations', 'Budget', 'Vote du budget', '2020-001', '1.1.1', '2020-03-09 00:00:00+01', '001-123456789-20200309-2020-001-DE', 4, 13, 1, NULL, NULL, true, 'maire@collectivite.invalid'),
+        (101, 101, '1', NULL, '3', 'Arrêtés individuels', 'Nomination', 'Nomination d''un agent', '2020-002', '1.1.1', '2020-04-10 00:00:00+02', '034-999999999-20200410-2020-002-AI', 3, 51, 2, NULL, NULL, false, NULL),
+        (102, 102, '1', NULL, '1', 'Délibérations', 'Voirie', 'Travaux de voirie', '2020-003', '1.2.1', '2020-05-11 00:00:00+02', '001-123456789-20200511-2020-003-DE', 3, 5, 1, NULL, NULL, false, NULL),
+        (104, 100, '1', NULL, '1', 'Délibérations', 'Marché', 'Marché public', '2020-004', '1.1.1', '2020-03-15 00:00:00+01', '001-123456789-20200315-2020-004-DE', -1, 13, 1, NULL, NULL, false, NULL),
+        (105, 100, '1', NULL, '1', 'Délibérations', 'Régie', 'Création d''une régie', '2020-005', '1.1.1', '2020-03-16 00:00:00+01', '001-123456789-20200316-2020-005-DE', 20, 13, 1, NULL, NULL, false, NULL),
+        (106, 100, '1', NULL, '1', 'Délibérations', 'Tarifs', 'Tarifs municipaux', '2020-006', '1.1.1', '2020-03-17 00:00:00+01', '001-123456789-20200317-2020-006-DE', 12, 13, 1, NULL, 'SAE-106', false, NULL),
+        (107, 100, '1', NULL, '1', 'Délibérations', 'École', 'Rythmes scolaires', '2020-007', '1.1.1', '2020-03-18 00:00:00+01', '001-123456789-20200318-2020-007-DE', 2, 13, 1, NULL, NULL, false, NULL),
+        (108, 100, '1', NULL, '1', 'Délibérations', 'Eau', 'Service de l''eau', '2020-008', '1.1.1', '2020-03-19 00:00:00+01', '001-123456789-20200319-2020-008-DE', 1, 13, 1, NULL, NULL, false, NULL),
+        (109, 100, '1', NULL, '1', 'Délibérations', 'Cantine', 'Tarifs de la cantine', '2020-009', '1.1.1', '2020-03-20 00:00:00+01', '001-123456789-20200320-2020-009-DE', 13, 13, 1, 'https://archives.collectivite.invalid/109', 'SAE-109', false, NULL)
+      - &d-courriers >-
+        INSERT INTO actes_transactions(id, envelope_id, type, related_transaction_id, number, unique_id, last_status_id, user_id, authority_id, type_reponse) VALUES
+        (103, 100, '2', 100, '2020-001', '001-123456789-20200309-2020-001-DE', 7, 13, 1, NULL),
+        (110, 100, '6', 109, '2020-009', '001-123456789-20200320-2020-009-DE', 3, 13, 1, NULL)
+      - &d-workflow >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message, flux_retour) VALUES
+        (900, 100, 1, '2020-03-10 10:00:00+01', 'Posté', NULL), (901, 100, 3, '2020-03-10 10:05:00+01', 'Transmis', NULL),
+        (902, 100, 4, '2020-03-11 09:00:00+01', 'Acquittement reçu', 'AR-DE-LA-PREFECTURE'),
+        (903, 101, 1, '2020-04-11 11:00:00+02', 'Posté', NULL), (904, 101, 3, '2020-04-11 11:05:00+02', 'Transmis', NULL),
+        (905, 102, 1, '2020-05-12 09:00:00+02', 'Posté', NULL), (906, 102, 3, '2020-05-12 09:05:00+02', 'Transmis', NULL),
+        (907, 103, 7, '2020-03-20 09:00:00+01', 'Document reçu', NULL),
+        (908, 104, 1, '2020-03-15 09:00:00+01', 'Posté', NULL), (909, 104, -1, '2020-03-15 09:05:00+01', 'Archive invalide', NULL),
+        (910, 105, 4, '2020-03-16 09:00:00+01', 'Acquittement reçu', 'AR'), (911, 105, 20, '2020-03-17 09:00:00+01', 'Erreur lors de l''envoi au SAE', NULL),
+        (912, 106, 4, '2020-03-17 09:00:00+01', 'Acquittement reçu', 'AR'), (913, 106, 12, '2020-03-18 09:00:00+01', 'Envoyé au SAE', NULL),
+        (914, 107, 2, '2020-03-18 09:00:00+01', 'En attente de transmission', NULL),
+        (915, 108, 1, '2020-03-19 09:00:00+01', 'Posté', NULL),
+        (916, 109, 4, '2020-03-20 09:00:00+01', 'Acquittement reçu', 'AR'), (917, 109, 13, '2020-03-21 09:00:00+01', 'Archivé par le SAE', NULL),
+        (918, 110, 3, '2020-03-22 09:00:00+01', 'Transmis', NULL)
+      - &d-fichiers >-
+        INSERT INTO actes_included_files(id, envelope_id, transaction_id, filename, posted_filename, filetype, filesize, code_pj) VALUES
+        (100, 100, 100, '001-123456789-20200309-2020-001-DE-1-1_0.xml', 'message.xml', 'text/xml', 1024, NULL),
+        (101, 100, 100, '001-123456789-20200309-2020-001-DE-1-1_1.pdf', 'deliberation.pdf', 'application/pdf', 2048, '99_DE'),
+        (102, 100, 108, '001-123456789-20200319-2020-008-DE-1-1_1.pdf', 'eau.pdf', 'application/pdf', 512, NULL)
+  - id: acte-transmis-vu-par-un-administrateur
+    type: nominal
+    role: ADM
+    query: {id: '102'}
+    given: *donnees-actes
+  - id: acte-en-erreur
+    type: nominal
+    role: USER
+    query: {id: '104'}
+    given: *donnees-actes
+  - id: courrier-de-la-prefecture
+    type: nominal
+    role: USER
+    query: {id: '103'}
+    given: *donnees-actes
+  - id: acte-poste
+    type: nominal
+    role: USER
+    query: {id: '108'}
+    given: *donnees-actes
+  - id: acte-en-attente-de-transmission
+    type: nominal
+    role: USER
+    query: {id: '107'}
+    given: *donnees-actes
+  - id: annulation
+    type: nominal
+    role: USER
+    query: {id: '110'}
+    given: *donnees-actes
+  - id: acte-acquitte-vu-par-le-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '100'}
+    given: *donnees-actes
+  - id: super-admin-erreur-d-envoi-au-sae
+    type: nominal
+    role: SADM
+    query: {id: '105'}
+    given: *donnees-actes
+  - id: super-admin-envoye-au-sae
+    type: nominal
+    role: SADM
+    query: {id: '106'}
+    given: *donnees-actes
+  - id: super-admin-archive-par-le-sae
+    type: nominal
+    role: SADM
+    query: {id: '109'}
+    given: *donnees-actes
+  - id: super-admin-acte-d-une-autre-collectivite
+    type: nominal
+    role: SADM
+    query: {id: '101'}
+    given: *donnees-actes
+  - id: administrateur-de-groupe
+    type: nominal
+    role: GADM
+    query: {id: '100'}
+    given: *donnees-actes
+  - id: identifiant-inconnu
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *donnees-actes
+  - id: sans-identifiant
+    type: nominal
+    role: USER
+    given: *donnees-actes
+  - id: refus-acte-d-un-autre-utilisateur
+    type: refus
+    role: USER
+    query: {id: '102'}
+    given: *donnees-actes
+  - id: refus-acte-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    query: {id: '101'}
+    given: *donnees-actes
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *donnees-actes

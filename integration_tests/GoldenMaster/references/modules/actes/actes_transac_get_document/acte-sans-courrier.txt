@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/plain
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Creation of dynamic property ActesTransaction::$authority_id is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property ActesTransaction::$sae_transfer_identifier is deprecated in /app/class/DataObject.php
+corps:
+  (vide)

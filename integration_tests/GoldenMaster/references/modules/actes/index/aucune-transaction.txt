@@ -1,0 +1,272 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Liste des transactions - ACTES - S²low
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/jsmodules/jquery.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/jsmodules/jqueryui.js" type="text/javascript">
+      <script src="/javascript/tedetis.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Utilisateur
+                <div class="menu-affiliation">
+                  <span class="menu-affiliation-text">
+                    <span class="menu-affiliation-caption">
+                      Groupe Actes / Helios
+                    <span class="menu-affiliation-name">
+                      Groupe de test
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li class="menu-list-title">
+                  Suivi
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+            <div id="display-items">
+              <h2>
+                Afficher par page
+              <ul class="pagination pagination-sm">
+                <li class="disabled">
+                  <a href="#">
+                    10
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php?count=20&page=1" title="Afficher 20  éléments par page">
+                    20
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php?count=50&page=1" title="Afficher 50  éléments par page">
+                    50
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php?count=100&page=1" title="Afficher 100  éléments par page">
+                    100
+            <div id="pages">
+              <h2>
+                Page
+              <ul class="pagination pagination-sm">
+                <li class="disabled">
+                  <a href="#">
+                    «
+                <li class="disabled">
+                  <a href="#">
+                    »
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              ACTES - Dématérialisation du contrôle de légalité
+            <div id="actions_area">
+              <h2>
+                Actions
+              <a class="btn btn-primary" href="{WEBSITE_SSL}/modules/actes/actes_transac_add.php">
+                Créer une transaction
+              <a class="btn btn-primary" href="{WEBSITE_SSL}/modules/actes/actes_transac_import.php">
+                Importer une enveloppe
+              <a class="btn btn-primary" href="{WEBSITE_SSL}/modules/actes/actes_batch_handle.php">
+                Traitement par lots
+            <h2>
+              <span>
+                Filtrage
+              <button class="toggle-action" id="expand-all" onclick="javascript:expand_area('filtering-area');">
+                Tout déplier
+                <span class="hidden-info">
+                  le formulaire de filtrage
+              <button class="toggle-action" id="collapse-all" onclick="javascript:collapse_area('filtering-area');">
+                Tout replier
+                <span class="hidden-info">
+                  le formulaire de filtrage
+            <div id="filtering-area">
+              <form action="{WEBSITE_SSL}/modules/actes/index.php" class="form-horizontal" method="get" role="form">
+                <div class="form-group">
+                  <label class="col-md-3 control-label" for="type">
+                    Type de transaction
+                  <div class="col-md-3">
+                    <select class="form-control " id="type" name="type">
+                      <option value="">
+                        Choisissez
+                      <option value="1">
+                        Transmission d'actes
+                      <option value="2">
+                        Courrier simple
+                      <option value="3">
+                        Demande de pièces complémentaires
+                      <option value="4">
+                        Lettre d'observation
+                      <option value="5">
+                        Déféré au Tribunal Administratif
+                      <option value="6">
+                        Annulation
+                      <option value="7">
+                        Demande de classification
+                      <option value="all">
+                        Tous les types
+                  <label class="col-md-3 control-label" for="nature">
+                    Nature d'actes
+                  <div class="col-md-3">
+                    <select class="form-control " id="nature" name="nature">
+                      <option value="">
+                        Choisissez
+                      <option value="3">
+                        Actes individuels
+                      <option value="2">
+                        Actes réglementaires
+                      <option value="6">
+                        Autres
+                      <option value="4">
+                        Contrats, conventions et avenants
+                      <option value="1">
+                        Délibérations
+                      <option value="5">
+                        Documents budgétaires et financiers
+                <div class="form-group">
+                  <label class="col-md-3 control-label" for="status">
+                    État
+                  <div class="col-md-3">
+                    <select class="form-control " id="status" name="status">
+                      <option value="">
+                        Choisissez
+                      <option value="-1">
+                        Erreur
+                      <option value="0">
+                        Annulé
+                      <option value="1">
+                        Posté
+                      <option value="2">
+                        En attente de transmission
+                      <option value="3">
+                        Transmis
+                      <option value="4">
+                        Acquittement reçu
+                      <option value="5">
+                        Validé
+                      <option value="6">
+                        Refusé
+                      <option value="7">
+                        Document reçu
+                      <option value="8">
+                        Acquittement envoyé
+                      <option value="9">
+                        Document envoyé
+                      <option value="10">
+                        Refus d'envoi
+                      <option value="11">
+                        Acquittement de document reçu
+                      <option value="12">
+                        Envoyé au SAE
+                      <option value="13">
+                        Archivé par le SAE
+                      <option value="14">
+                        Erreur lors de l'archivage
+                      <option value="15">
+                        Reçu par le SAE
+                      <option value="16">
+                        Détruite
+                      <option value="17">
+                        En attente d'être postée
+                      <option value="18">
+                        En attente d'être signée
+                      <option value="19">
+                        En attente de transmission au SAE
+                      <option value="20">
+                        Erreur lors de l'envoi au SAE
+                      <option value="21">
+                        Document reçu (pas d'AR)
+                      <option value="999">
+                        En cours
+                      <option selected="selected" value="all">
+                        Tous les états
+                  <label class="col-md-3 control-label" for="number">
+                    Le numéro contient
+                  <div class="col-md-3">
+                    <input class="form-control" id="number" maxlength="25" name="num" size="20" type="text" value="">
+                <div class="form-group">
+                  <label class="col-md-offset-6 col-md-3 control-label" for="object">
+                    L'objet contient
+                  <div class="col-md-3">
+                    <input class="form-control" id="object" maxlength="25" name="objet" size="20" type="text" value="">
+                <div class="form-group">
+                  <label class="col-md-3" for="min_submission_date">
+                    Date de postage minimale
+                  <div class="col-md-3">
+                    <script>
+                      $(function() {$("#datepicker_min_submission_date").datepicker({"altFormat":"yy-mm-dd","dateFormat":"dd MM yy","altField":"#min_submission_date","defaultDate":"new Date(2020-01-01)","gotoCurrent":true});});
+                    <input class="form-control" id="datepicker_min_submission_date" name="datepicker_min_submission_date" type="text" value="01 janvier 2020">
+                    <input id="min_submission_date" name="min_submission_date" type="hidden" value="2020-01-01">
+                  <label class="col-md-3" for="min_ack_date">
+                    Date d'acquittement minimale
+                  <div class="col-md-3">
+                    <script>
+                      $(function() {$("#datepicker_min_ack_date").datepicker({"altFormat":"yy-mm-dd","dateFormat":"dd MM yy","altField":"#min_ack_date"});});
+                    <input class="form-control" id="datepicker_min_ack_date" name="datepicker_min_ack_date" type="text" value="Choisir une date">
+                    <input id="min_ack_date" name="min_ack_date" type="hidden">
+                <div class="form-group">
+                  <label class="col-md-3" for="max_submission_date">
+                    Date de postage maximale
+                  <div class="col-md-3">
+                    <script>
+                      $(function() {$("#datepicker_max_submission_date").datepicker({"altFormat":"yy-mm-dd","dateFormat":"dd MM yy","altField":"#max_submission_date","defaultDate":"new Date(2020-12-31)","gotoCurrent":true});});
+                    <input class="form-control" id="datepicker_max_submission_date" name="datepicker_max_submission_date" type="text" value="31 décembre 2020">
+                    <input id="max_submission_date" name="max_submission_date" type="hidden" value="2020-12-31">
+                  <label class="col-md-3" for="max_ack_date">
+                    Date d'acquittement maximale
+                  <div class="col-md-3">
+                    <script>
+                      $(function() {$("#datepicker_max_ack_date").datepicker({"altFormat":"yy-mm-dd","dateFormat":"dd MM yy","altField":"#max_ack_date"});});
+                    <input class="form-control" id="datepicker_max_ack_date" name="datepicker_max_ack_date" type="text" value="Choisir une date">
+                    <input id="max_ack_date" name="max_ack_date" type="hidden">
+                <div class="form-group">
+                  <button class="col-md-offset-3 col-md-3 btn btn-default" type="submit">
+                    Filtrer
+                  <a class="col-md-offset-3 col-md-3 btn btn-default" href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Remise à zéro
+            <script src="{WEBSITE_SSL}/jsmodules/jquery.js" type="text/javascript">
+            <script src="{WEBSITE_SSL}/jsmodules/select2.js" type="text/javascript">
+            <script src="/javascript/zselect_s2low.js" type="text/javascript">
+            <h2>
+              Liste des enveloppes de transactions
+            Pas de transaction trouvée correspondant aux critères de filtrage
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="{WEBMASTER}">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

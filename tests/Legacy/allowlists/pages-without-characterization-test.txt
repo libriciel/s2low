@@ -18,7 +18,6 @@ modules/actes/actes_classification_request.php
 modules/actes/actes_create_pdf.php
 modules/actes/actes_download_file.php
 modules/actes/actes_get_signature.php
-modules/actes/actes_stats.php
 modules/actes/actes_transac_add.php
 modules/actes/actes_transac_archiver.php
 modules/actes/actes_transac_cancel.php
@@ -27,10 +26,7 @@ modules/actes/actes_transac_create.php
 modules/actes/actes_transac_delete.php
 modules/actes/actes_transac_force_send_sae.php
 modules/actes/actes_transac_get_ARActe.php
-modules/actes/actes_transac_get_document.php
 modules/actes/actes_transac_get_env_serial.php
-modules/actes/actes_transac_get_files_list.php
-modules/actes/actes_transac_get_status.php
 modules/actes/actes_transac_get_tampon.php
 modules/actes/actes_transac_import.php
 modules/actes/actes_transac_post_confirm.php
@@ -40,7 +36,6 @@ modules/actes/actes_transac_repondre.php
 modules/actes/actes_transac_reponse_create.php
 modules/actes/actes_transac_rolback_attente.php
 modules/actes/actes_transac_set_error.php
-modules/actes/actes_transac_show.php
 modules/actes/actes_transac_submit.php
 modules/actes/actes_transac_validate.php
 modules/actes/actes_transac_verif_sae.php
@@ -52,7 +47,6 @@ modules/actes/admin/delete-response.php
 modules/actes/admin/download-response.php
 modules/actes/admin/responses-actes-error.php
 modules/actes/applet/index.php
-modules/actes/index.php
 modules/helios/admin/analyse-response.php
 modules/helios/admin/delete-response.php
 modules/helios/admin/download-response.php

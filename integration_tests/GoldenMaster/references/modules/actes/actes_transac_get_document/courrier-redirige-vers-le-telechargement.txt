@@ -1,0 +1,13 @@
+statut: 302
+en-têtes:
+  Location: actes_download_file.php?env=100
+  Content-Type: text/plain
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Creation of dynamic property ActesTransaction::$authority_id is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property ActesTransaction::$sae_transfer_identifier is deprecated in /app/class/DataObject.php
+  Deprecated: explode(): Passing null to parameter #2 ($string) of type string is deprecated in /app/public.ssl/modules/actes/class/ActesTransaction.class.php
+corps:
+  (redirection, corps non comparé)

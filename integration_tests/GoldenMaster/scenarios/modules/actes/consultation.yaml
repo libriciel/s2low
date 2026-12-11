@@ -1,0 +1,272 @@
+# Enveloppes 100 (utilisateur 13, collectivité 1), 101 (utilisateur 51, collectivité 2), 102 (utilisateur 5, collectivité 1), toutes de 2020.
+# Transactions : 100 acte transmis puis acquitté (utilisateur 13), 101 acte de la collectivité 2, 102 acte de l'utilisateur 5 (même collectivité),
+# 103 courrier simple de la préfecture lié à 100, 104 acte en erreur de l'utilisateur 13.
+modules/actes/index.php:
+  - id: utilisateur-simple
+    type: nominal
+    role: USER
+    query: &periode {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31'}
+    given: &donnees-actes
+      - &d-enveloppes >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district, file_path, file_size) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1', 'EACT--123456789--20200310-1.tar.gz', 2048),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2', 'EACT--999999999--20200411-1.tar.gz', 4096),
+        (102, 5, '2020-05-12 09:00:00+01', '123456789', '001', '1', 'EACT--123456789--20200512-1.tar.gz', 1024)
+      - &d-transactions >-
+        INSERT INTO actes_transactions(id, envelope_id, type, related_transaction_id, nature_code, nature_descr, title, subject, number, classification, decision_date, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', NULL, '1', 'Délibérations', 'Budget', 'Vote du budget', '2020-001', '1.1.1', '2020-03-09 00:00:00+01', '001-123456789-20200309-2020-001-DE', 4, 13, 1),
+        (101, 101, '1', NULL, '3', 'Arrêtés individuels', 'Nomination', 'Nomination d''un agent', '2020-002', '1.1.1', '2020-04-10 00:00:00+02', '034-999999999-20200410-2020-002-AI', 3, 51, 2),
+        (102, 102, '1', NULL, '1', 'Délibérations', 'Voirie', 'Travaux de voirie', '2020-003', '1.2.1', '2020-05-11 00:00:00+02', '001-123456789-20200511-2020-003-DE', 3, 5, 1),
+        (104, 100, '1', NULL, '1', 'Délibérations', 'Marché', 'Marché public', '2020-004', '1.1.1', '2020-03-15 00:00:00+01', '001-123456789-20200315-2020-004-DE', -1, 13, 1)
+      - &d-reponse >-
+        INSERT INTO actes_transactions(id, envelope_id, type, related_transaction_id, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (103, 100, '2', 100, '2020-001', '001-123456789-20200309-2020-001-DE', 7, 13, 1)
+      - &d-workflow >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message, flux_retour) VALUES
+        (900, 100, 1, '2020-03-10 10:00:00+01', 'Posté', NULL), (901, 100, 3, '2020-03-10 10:05:00+01', 'Transmis', NULL),
+        (902, 100, 4, '2020-03-11 09:00:00+01', 'Acquittement reçu', 'AR-DE-LA-PREFECTURE'),
+        (903, 101, 1, '2020-04-11 11:00:00+02', 'Posté', NULL), (904, 101, 3, '2020-04-11 11:05:00+02', 'Transmis', NULL),
+        (905, 102, 1, '2020-05-12 09:00:00+02', 'Posté', NULL), (906, 102, 3, '2020-05-12 09:05:00+02', 'Transmis', NULL),
+        (907, 103, 7, '2020-03-20 09:00:00+01', 'Document reçu', NULL),
+        (908, 104, 1, '2020-03-15 09:00:00+01', 'Posté', NULL), (909, 104, -1, '2020-03-15 09:05:00+01', 'Archive invalide', NULL)
+      - &d-fichiers >-
+        INSERT INTO actes_included_files(id, envelope_id, transaction_id, filename, posted_filename, filetype, filesize, code_pj) VALUES
+        (100, 100, 100, '001-123456789-20200309-2020-001-DE-1-1_0.xml', 'message.xml', 'text/xml', 1024, NULL),
+        (101, 100, 100, '001-123456789-20200309-2020-001-DE-1-1_1.pdf', 'deliberation.pdf', 'application/pdf', 2048, NULL)
+  - id: administrateur-actes-transmis-tous-types
+    type: nominal
+    role: ADM
+    query: {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31', type: all, status: '3'}
+    given: *donnees-actes
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    query: *periode
+    given: *donnees-actes
+  - id: super-admin
+    type: nominal
+    role: SADM
+    query: *periode
+    given: *donnees-actes
+  - id: super-admin-filtre-collectivite
+    type: nominal
+    role: SADM
+    query: {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31', authority: '2'}
+    given: *donnees-actes
+  - id: administrateur-de-groupe
+    type: nominal
+    role: GADM
+    query: *periode
+    given: *donnees-actes
+  - id: filtre-statut-en-erreur
+    type: nominal
+    role: ADM
+    query: {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31', status: '-1'}
+    given: *donnees-actes
+  - id: filtre-type-courrier
+    type: nominal
+    role: ADM
+    query: {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31', type: '2'}
+    given: *donnees-actes
+  - id: tri-croissant-et-pagination
+    type: nominal
+    role: ADM
+    query: {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31', order: id, sortway: asc, count: '2', page: '2'}
+    given: *donnees-actes
+  - id: tri-par-date-d-envoi
+    type: nominal
+    role: ADM
+    query: {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31', order: submission_date, sortway: asc, status: '3'}
+    given: *donnees-actes
+  - id: aucune-transaction
+    type: nominal
+    role: USER
+    query: *periode
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: *periode
+modules/actes/actes_stats.php:
+  - id: utilisateur-simple
+    type: nominal
+    role: USER
+    given: *donnees-actes
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    given: *donnees-actes
+  - id: administrateur-de-groupe
+    type: nominal
+    role: GADM
+    given:
+      - "UPDATE authorities SET actes_group_id = 1 WHERE id = 1"
+      - *d-enveloppes
+      - *d-transactions
+      - *d-reponse
+      - *d-workflow
+  - id: super-admin
+    type: nominal
+    role: SADM
+    given: *donnees-actes
+  - id: refus-administrateur-de-groupe-sans-groupe-actes
+    type: refus
+    role: GADM
+    given: ["UPDATE authorities SET actes_group_id = NULL"]
+  - id: refus-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+modules/actes/actes_transac_get_status.php:
+  - id: acte-acquitte
+    type: nominal
+    role: USER
+    query: {transaction: '100'}
+    given: *donnees-actes
+  - id: acte-en-erreur
+    type: nominal
+    role: USER
+    query: {transaction: '104'}
+    given: *donnees-actes
+  - id: par-identifiant-unique
+    type: nominal
+    role: USER
+    query: {unique_id: '001-123456789-20200309-2020-001-DE'}
+    given: *donnees-actes
+  - id: administrateur-sur-l-acte-d-un-collegue
+    type: nominal
+    role: ADM
+    query: {transaction: '102'}
+    given: *donnees-actes
+  - id: transaction-inconnue
+    type: nominal
+    role: USER
+    query: {transaction: '999'}
+    given: *donnees-actes
+  - id: sans-numero-de-transaction
+    type: nominal
+    role: USER
+    given: *donnees-actes
+  - id: refus-acte-d-un-autre-utilisateur
+    type: refus
+    role: USER
+    query: {transaction: '102'}
+    given: *donnees-actes
+  - id: refus-acte-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    query: {transaction: '101'}
+    given: *donnees-actes
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    query: {transaction: '100'}
+    given: *donnees-actes
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    query: {transaction: '100'}
+    given:
+      - "UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 1"
+      - *d-enveloppes
+      - *d-transactions
+      - *d-reponse
+      - *d-workflow
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {transaction: '100'}
+    given: *donnees-actes
+modules/actes/actes_transac_get_files_list.php:
+  - id: liste-des-fichiers
+    type: nominal
+    role: USER
+    query: {transaction: '100'}
+    given: *donnees-actes
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    query: {transaction: '101'}
+    given: *donnees-actes
+  - id: pas-d-acquittement-recu
+    type: nominal
+    role: ADM
+    query: {transaction: '102'}
+    given: *donnees-actes
+  - id: transaction-inconnue
+    type: nominal
+    role: USER
+    query: {transaction: '999'}
+    given: *donnees-actes
+  - id: refus-acte-d-un-autre-utilisateur
+    type: refus
+    role: USER
+    query: {transaction: '102'}
+    given: *donnees-actes
+  - id: refus-acte-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    query: {transaction: '101'}
+    given: *donnees-actes
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {transaction: '100'}
+    given: *donnees-actes
+modules/actes/actes_transac_get_document.php:
+  - id: courriers-de-l-acte
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees-actes
+  - id: courriers-par-identifiant-unique
+    type: nominal
+    role: USER
+    query: {unique_id: '001-123456789-20200309-2020-001-DE'}
+    given: *donnees-actes
+  - id: acte-sans-courrier
+    type: nominal
+    role: USER
+    query: {id: '104'}
+    given: *donnees-actes
+  - id: courrier-redirige-vers-le-telechargement
+    type: nominal
+    role: USER
+    query: {id: '103'}
+    given: *donnees-actes
+  - id: administrateur-sur-l-acte-d-un-collegue
+    type: nominal
+    role: ADM
+    query: {id: '102'}
+    given: *donnees-actes
+  - id: transaction-inconnue
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *donnees-actes
+  - id: sans-identifiant
+    type: nominal
+    role: USER
+    given: *donnees-actes
+  - id: refus-acte-d-un-autre-utilisateur
+    type: refus
+    role: USER
+    query: {id: '102'}
+    given: *donnees-actes
+  - id: refus-acte-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    query: {id: '101'}
+    given: *donnees-actes
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    query: {id: '100'}
+    given: *donnees-actes
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *donnees-actes

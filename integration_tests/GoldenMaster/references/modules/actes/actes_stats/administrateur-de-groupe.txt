@@ -1,0 +1,128 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Statistiques - ACTES - S²low
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Administrateur de Groupe
+                <div class="menu-affiliation">
+                  <span class="menu-affiliation-text">
+                    <span class="menu-affiliation-caption">
+                      Groupe
+                    <span class="menu-affiliation-name">
+                      Groupe de test
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Administration
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php">
+                    Gestion des collectivités
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php">
+                    Gestion des utilisateurs
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/services/admin_services.php">
+                    Gestion des services
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li class="menu-list-title">
+                  Export des informations
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_export.php">
+                    Exports module actes
+                <li class="menu-list-title">
+                  Suivi du site
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              ACTES - Dématérialisation du contrôle de légalité
+            <h2>
+              Statistiques de transmission des enveloppes pour le groupe Groupe de test
+            <dl>
+              <dt>
+                Depuis le début du mois :
+              <dd>
+                <ul>
+                  <li>
+                    Nombre d'enveloppes postées : 0
+                  <li>
+                    Nombre d'enveloppes transmises au ministère : 0
+                  <li>
+                    Volume des enveloppes postées sur le tdt : octets
+                  <li>
+                    Volume des enveloppes transmises au ministère : octets
+              <dt>
+                Depuis le début de l'année :
+              <dd>
+                <ul>
+                  <li>
+                    Nombre d'enveloppes postées : 0
+                  <li>
+                    Nombre d'enveloppes transmises au ministère : 0
+                  <li>
+                    Volume des enveloppes postées sur le tdt : octets
+                  <li>
+                    Volume des enveloppes transmises au ministère : octets
+              <dt>
+                En totalité :
+              <dd>
+                <ul>
+                  <li>
+                    Nombre d'enveloppes postées : 4
+                  <li>
+                    Nombre d'enveloppes transmises au ministère : 3
+                  <li>
+                    Volume des enveloppes postées sur le tdt : 9216 octets
+                  <li>
+                    Volume des enveloppes transmises au ministère : 7168 octets
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="{WEBMASTER}">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

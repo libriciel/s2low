@@ -1,0 +1,196 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Creation of dynamic property ActesTransaction::$authority_id is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property ActesTransaction::$sae_transfer_identifier is deprecated in /app/class/DataObject.php
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tedetis : visualisation d'une transaction
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/jsmodules/jquery.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/jsmodules/jqueryui.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Utilisateur
+                <div class="menu-affiliation">
+                  <span class="menu-affiliation-text">
+                    <span class="menu-affiliation-caption">
+                      Groupe Actes / Helios
+                    <span class="menu-affiliation-name">
+                      Groupe de test
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li class="menu-list-title">
+                  Suivi
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+          <div class="col-md-9" id="content" role="main">
+            <p id="back-transaction-btn">
+              <a class="btn btn-default" href="{WEBSITE_SSL}/modules/actes/">
+                Retour liste transactions
+            <h2>
+              Détails de la transaction
+            <div class="data_table">
+              <table class="data table table-bordered">
+                <tbody>
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Type de transaction :
+                    <td class="td-input">
+                      Transmission d'actes
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Collectivité :
+                    <td class="td-input">
+                      Bourg-en-Bresse
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Dossier suivi par :
+                    <td class="td-input">
+                      Eric2 Pommateau2
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Nature de l'acte :
+                    <td class="td-input">
+                      Deliberations
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Numéro de l'acte :
+                    <td class="td-input">
+                      2020-004
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Date de la décision :
+                    <td class="td-input">
+                      15 mars 2020
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Objet :
+                    <td class="td-input">
+                      Marché public
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Documents papiers complémentaires :
+                    <td class="td-input">
+                      NON
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Classification matières/sous-matières :
+                    <td class="td-input">
+                      1.1.1
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Identifiant unique :
+                    <td class="td-input">
+                      001-123456789-20200315-2020-004-DE
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      URL d'archivage :
+                    <td class="td-input">
+                      Non définie
+                  <tr>
+                    <th class="td-register th-row" scope="row">
+                      Notification :
+                    <td class="td-input">
+                      Non notifiée
+            <br>
+            <h2>
+              Fichiers contenus dans l'archive transmise
+            <div class="data_table">
+              <table class="table table-bordered table-striped">
+                <thead>
+                  <tr>
+                    <th id="file">
+                      Fichier
+                    <th id="type">
+                      Type de fichier
+                    <th id="size">
+                      Taille du fichier
+                <tbody>
+              Archive transmise :
+              <a href="{WEBSITE_SSL}/modules/actes/actes_download_file.php?env=100" title="Télécharger l'archive .tar.gz">
+                EACT--123456789--20200310-1.tar.gz
+            <h2>
+              Cycle de vie de la transaction
+            <div class="data_table">
+              <table class="table-striped table table-bordered">
+                <thead>
+                  <tr>
+                    <th id="status">
+                      État
+                    <th id="date">
+                      Date
+                    <th id="message">
+                      Message
+                <tbody>
+                  <tr>
+                    <td headers="status">
+                      Posté
+                    <td headers="date">
+                      15 mars 2020 à 09h00min00s
+                    <td class="long_field" headers="message">
+                      Posté
+                  <tr>
+                    <td headers="status">
+                      Erreur
+                    <td headers="date">
+                      15 mars 2020 à 09h05min00s
+                    <td class="long_field" headers="message">
+                      Archive invalide
+            <h2>
+              Actions
+            <div class="action">
+              <div class="form-group row align-items-center">
+                <label class="col-md-4 control-label">
+                  Horodatage :
+                <div class="col-md-8">
+                  <a href="{WEBSITE_SSL}/common/logs_view.php?module=actes&severity=-1&message=104" onclick="window.open(this.href); return false;" title="Rechercher les logs relatifs à l'acte n°104 ">
+                    Rechercher les logs relatifs à l'acte
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="{WEBMASTER}">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%
