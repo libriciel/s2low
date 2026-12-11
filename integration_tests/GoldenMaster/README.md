@@ -158,6 +158,11 @@ ce qui a changé de comportement.
 requête), `exceptions interceptées`, `diagnostics PHP`, `corps` normalisé, puis une section par table de
 `tables` (toutes les lignes, en JSON, triées).
 
+`exceptions interceptées` et `diagnostics PHP` dépendent du gestionnaire d'erreurs en place. La page est toujours
+jouée sous celui de PHPUnit, comme quand le golden master tourne seul : dans `composer test-cover`, qui lance toutes
+les suites, un fournisseur de données qui démarre le noyau laisse sinon le gestionnaire de Symfony en place, qui tait
+les dépréciations et préfixe les messages (« Warning: … »).
+
 ## Règles de normalisation, et le cas qui justifie chacune
 
 Mode test (`TESTING_ENVIRONNEMENT`) ramené à ce que verrait un navigateur :

@@ -8,6 +8,7 @@ use Dom\HTMLDocument;
 use Exception;
 use IntegrationTests\GoldenMaster\Doubles\ExternalCalls;
 use IntegrationTests\S2lowIntegrationTestCase;
+use PHPUnit\Util\ErrorHandler;
 use S2lowLegacy\Lib\FrontController;
 use S2lowLegacy\Lib\ObjectInstancier;
 use RuntimeException;
@@ -172,7 +173,30 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         $_FILES = array_map($this->uploadedFile(...), $scenario->files);
         $this->sqlQuery->query('SAVEPOINT ' . self::PAGE_SAVEPOINT);
 
-        $this->client->request($scenario->method, $scenario->requestUri(), $scenario->form);
+        $this->withTheErrorHandlersOfAGoldenMasterRunAlone(
+            fn() => $this->client->request($scenario->method, $scenario->requestUri(), $scenario->form)
+        );
+    }
+
+    // PHPUnit n'installe son gestionnaire d'erreurs que si aucun n'est en place. Quand un test précédent a démarré le
+    // noyau hors d'un test (fournisseur de données), les gestionnaires de Symfony restent en place pour toute la suite :
+    // les dépréciations disparaissent et les messages d'erreur changent. La page est donc jouée sous les gestionnaires
+    // qu'elle a quand le golden master tourne seul.
+    private function withTheErrorHandlersOfAGoldenMasterRunAlone(callable $request): void
+    {
+        set_error_handler(new ErrorHandler(
+            convertDeprecationsToExceptions: false,
+            convertErrorsToExceptions: true,
+            convertNoticesToExceptions: true,
+            convertWarningsToExceptions: true,
+        ));
+        set_exception_handler(null);
+        try {
+            $request();
+        } finally {
+            restore_exception_handler();
+            restore_error_handler();
+        }
     }
 
     private function uploadedFile(string $fixture): array
