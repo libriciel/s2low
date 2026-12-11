@@ -1,0 +1,10 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <liste><resultat>KO</resultat><message>Accès refusé</message></liste>

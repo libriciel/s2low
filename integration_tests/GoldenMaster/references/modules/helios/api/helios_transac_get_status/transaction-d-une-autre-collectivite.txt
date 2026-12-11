@@ -1,0 +1,10 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <transaction><id>101</id><resultat>KO</resultat><message>AccÃ¨s refusÃ©</message><status></status></transaction>

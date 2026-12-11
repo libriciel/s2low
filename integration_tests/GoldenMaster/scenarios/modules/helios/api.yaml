@@ -1,0 +1,134 @@
+# Transaction 100 de l'utilisateur 13 (transmise), 101 de l'utilisateur 51 (autre collectivité). Retours 100 (collectivité 1) et 101 (collectivité 2).
+modules/helios/api/helios_transac_get_status.php:
+  - id: transaction-de-l-utilisateur
+    type: nominal
+    role: USER
+    query: {transaction: '100'}
+    given: &donnees-helios
+      - "INSERT INTO helios_status(id, name) VALUES (2, 'En attente'), (3, 'Transmis')"
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id, acquit_filename) VALUES
+        (100, 13, 'PESALR2_000000000_20260310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2026-03-10 10:00:00+01', 'PESALR2_000000000_20260310_001', 3, 1, 'ACQUIT_100.xml'),
+        (101, 51, 'PESALR2_000000000_20260311_002.xml', 4096, '987654321', 'fedcba9876543210fedcba9876543210fedcba98', '2026-03-11 11:00:00+01', 'PESALR2_000000000_20260311_002', 3, 2, NULL)
+      - >-
+        INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES
+        (100, 1, '2026-03-10 09:59:00+01', 'Posté'), (100, 3, '2026-03-10 10:05:00+01', 'Transmis'),
+        (101, 1, '2026-03-11 10:59:00+01', 'Posté'), (101, 3, '2026-03-11 11:05:00+01', 'Transmis')
+      - >-
+        INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES
+        (100, '123456789', 'PESRETOUR_20260312_001.xml', '2026-03-12 08:00:00+01', 0, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024),
+        (101, '987654321', 'PESRETOUR_20260313_002.xml', '2026-03-13 08:30:00+01', 0, 2, '98765432100012', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 2048)
+  - id: transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {transaction: '101'}
+    given: *donnees-helios
+  - id: transaction-inconnue
+    type: nominal
+    role: USER
+    query: {transaction: '999'}
+    given: *donnees-helios
+  - id: sans-numero-de-transaction
+    type: nominal
+    role: USER
+    given: *donnees-helios
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    query: {transaction: '100'}
+    given: *donnees-helios
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    query: {transaction: '100'}
+    given:
+      - "UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 2"
+      - "INSERT INTO helios_status(id, name) VALUES (2, 'En attente'), (3, 'Transmis')"
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id)
+        VALUES (100, 13, 'PESALR2_000000000_20260310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2026-03-10 10:00:00+01', 'PESALR2_000000000_20260310_001', 3, 1)
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {transaction: '100'}
+    given: *donnees-helios
+modules/helios/api/helios_get_list.php:
+  - id: liste-des-retours-de-la-collectivite
+    type: nominal
+    role: USER
+    given: *donnees-helios
+  - id: aucun-retour
+    type: nominal
+    role: USER
+  - id: super-admin
+    type: nominal
+    role: SADM
+    given: *donnees-helios
+  - id: refus-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'helios'"]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+modules/helios/api/helios_change_status.php:
+  - id: retour-de-la-collectivite
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees-helios
+    tables: [helios_retour]
+  - id: retour-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *donnees-helios
+    tables: [helios_retour]
+  - id: retour-inconnu
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *donnees-helios
+    tables: [helios_retour]
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    query: {id: '100'}
+    given: *donnees-helios
+    tables: [helios_retour]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *donnees-helios
+    tables: [helios_retour]
+modules/helios/api/nb_pes_aller_by_authorities_and_date.php:
+  - id: super-admin-avec-groupe
+    type: nominal
+    role: SADM
+    query: &mars {authority_group_id: '1', month: '3', year: '2026'}
+    given: *donnees-helios
+  - id: super-admin-sans-groupe
+    type: nominal
+    role: SADM
+    query: {month: '3', year: '2026'}
+    given: *donnees-helios
+  - id: administrateur-de-groupe
+    type: nominal
+    role: GADM
+    query: *mars
+    given: *donnees-helios
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: *mars
+    given: *donnees-helios
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: *mars
+    given: *donnees-helios

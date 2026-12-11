@@ -1,0 +1,9 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <transaction><id>0</id><resultat>KO</resultat><message>Pas de numÃ©ro de transaction.</message><status></status></transaction>

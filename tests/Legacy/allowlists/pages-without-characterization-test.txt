@@ -70,12 +70,8 @@ modules/helios/admin/analyse-response.php
 modules/helios/admin/delete-response.php
 modules/helios/admin/download-response.php
 modules/helios/admin/responses-helios-error.php
-modules/helios/api/helios_change_status.php
-modules/helios/api/helios_get_list.php
 modules/helios/api/helios_get_retour.php
 modules/helios/api/helios_importer_fichier.php
-modules/helios/api/helios_transac_get_status.php
-modules/helios/api/nb_pes_aller_by_authorities_and_date.php
 modules/helios/helios_change_status_retour.php
 modules/helios/helios_download_acquit.php
 modules/helios/helios_download_file.php

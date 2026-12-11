@@ -1,0 +1,12 @@
+statut: 302
+en-têtes:
+  Location: /connexion-status/
+  Content-Type: text/html; charset=utf-8
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+table helios_retour:
+  {"id":100,"siren":"123456789","filename":"PESRETOUR_20260312_001.xml","date":"2026-03-12 08:00:00+01","status":0,"authority_id":1,"siret":"12345678900012","sha1":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","is_in_cloud":false,"not_available":false,"file_size":1024}
+  {"id":101,"siren":"987654321","filename":"PESRETOUR_20260313_002.xml","date":"2026-03-13 08:30:00+01","status":0,"authority_id":2,"siret":"98765432100012","sha1":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","is_in_cloud":false,"not_available":false,"file_size":2048}

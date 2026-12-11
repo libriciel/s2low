@@ -1,0 +1,10 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <liste><idColl>1</idColl><resultat></resultat><message>liste réussi</message><dateDemande>{HORODATAGE_DU_JOUR}</dateDemande></liste>
