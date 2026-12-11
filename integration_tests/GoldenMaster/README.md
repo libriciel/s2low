@@ -71,6 +71,35 @@ change ce que voit le suivant selon l'ordre d'exécution. La référence ne list
 énumère tout un répertoire (`responses-helios-error`) se joue avec un seul fichier déposé dans un répertoire que les
 autres tests n'alimentent pas.
 
+## Page qui envoie ses en-têtes par header() ou s'arrête par exit()
+
+Dans le processus de PHPUnit, qui a déjà écrit sur la sortie standard, `header()` brut échoue en « headers already
+sent » et un `exit` brut arrêterait PHPUnit. Un scénario qui déclare `processus: séparé` est joué dans un PHPUnit
+enfant (`SeparateProcess`), lancé sur ce seul scénario avec `--stderr` : rien n'y est écrit sur la sortie standard,
+`header()` y fait ce qu'il fait en production et `exit()` n'arrête que l'enfant. L'enfant rejoue tout le scénario
+(séquences, rôle, `given`, `stockage`) dans sa propre transaction, écrit sa référence dans un fichier, et le parent la
+compare. Le code de production n'est pas modifié.
+
+```yaml
+modules/actes/admin/delete-response.php:
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {file: courriel-illisible}
+    processus: séparé
+```
+
+- En CLI, `headers_list()` est toujours vide : les en-têtes de `header()` sont lus par `xdebug_get_headers()`. Il faut
+  donc Xdebug en mode `coverage` (CI) ou `develop` ; sans lui, le scénario échoue avec un message qui le dit.
+- Quand la page appelle `exit()`, une fonction d'arrêt de l'enfant relève la sortie restée dans les tampons (celle que
+  PHP enverrait), avec `Content-Type: text/html; charset=UTF-8` sauf en-tête contraire, comme PHP ; session, tables et
+  stockage sont relevés au même moment, puis le stockage est remis en état.
+- Les règles d'en-têtes et de statut sont celles du reste du harnais (un `Location` sans statut de redirection donne 302).
+- Le coût est d'environ une demi-seconde par scénario (démarrage de PHPUnit et du noyau) ; l'enfant tourne sans mesure
+  de couverture.
+- Ne s'en servir que pour une page dont un chemin passe par `header()` ou `exit` bruts : le harnais en processus unique
+  reste la règle.
+
 ## Enregistrer ou régénérer une référence
 
 Dans le conteneur `app` :
@@ -147,17 +176,18 @@ Corps, selon `Content-Type` :
   qu'affiche le navigateur garde la même forme.
 - CSV et texte : tel quel ; JSON : réindenté ; XML : forme canonique C14N (un XML mal formé est rendu tel quel, précédé
   de « XML invalide »).
-- ZIP : liste des entrées avec taille et CRC (une archive date ses entrées) ; tout autre type, PDF compris :
+- ZIP : liste des entrées avec taille et CRC (une archive date ses entrées) ; tar.gz (`application/tar+gzip`,
+  `application/x-gzip`, `application/gzip`) : liste des entrées avec taille et SHA-256, les dates des en-têtes tar et
+  gzip changeant à chaque exécution (`download-response.php` d'Actes) ; tout autre type, PDF compris :
   taille et empreinte SHA-256. Aucune de ces deux règles n'a encore rencontré de cas réel dans `admin/` : si une
   empreinte varie entre deux exécutions sans changement de code (PDF horodaté), ne pas l'élargir au jugé : laisser
   la page en exception et le signaler, la règle se décide sur le cas observé.
 
 ## Ce que le harnais ne voit pas
 
-- Un `header()` brut échoue en « headers already sent » (PHPUnit a déjà écrit) : la page s'arrête là, l'exception
-  est notée, mais l'en-tête et la suite de la page sont perdus. Un refus `$_SESSION['error'] = …; header(…); exit();`
-  reste observable par sa session ; un téléchargement envoyé par `header()` brut ne l'est pas.
-- Un `exit` brut atteint sans `header()` brut avant lui arrête PHPUnit : page à laisser en exception.
+- Sans `processus: séparé`, un `header()` brut échoue en « headers already sent » (PHPUnit a déjà écrit) : la page
+  s'arrête là, l'exception est notée, mais l'en-tête et la suite de la page sont perdus. Les références enregistrées
+  ainsi avant l'arrivée du sous-processus le restent : elles figent ce que voit le harnais, pas ce que fait la production.
 - Une page qui déclare une fonction ne se charge qu'une fois par processus (« Cannot redeclare ») : page à laisser
   en exception.
 - L'horloge n'est pas fixée. Le menu affiche « Votre certificat expire dans N jours » quand le certificat de

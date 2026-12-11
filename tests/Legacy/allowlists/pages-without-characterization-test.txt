@@ -2,7 +2,6 @@ admin/authorities/admin_authority_delete.php
 admin/authorities/admin_authority_sae_test_connexion.php
 admin/users/admin_user_delete.php
 admin/users/admin_user_delete_certificat_rgs_2_etoiles.php
-admin/users/admin_user_download_cert.php
 admin/utilities/certificate.php
 admin/utilities/certificate_list.php
 api/test-disconnect.php
@@ -32,10 +31,6 @@ modules/actes/actes_transac_verif_sae.php
 modules/actes/admin/actes_admin_window_delete.php
 modules/actes/admin/actes_admin_window_edit_handler.php
 modules/actes/admin/actes_force_classifiction.php
-modules/actes/admin/analyse-response.php
-modules/actes/admin/delete-response.php
-modules/actes/admin/download-response.php
-modules/actes/admin/responses-actes-error.php
 modules/helios/admin/analyse-response.php
 modules/helios/admin/delete-response.php
 modules/helios/api/helios_importer_fichier.php

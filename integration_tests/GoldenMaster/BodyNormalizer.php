@@ -12,6 +12,9 @@ use ZipArchive;
 final readonly class BodyNormalizer
 {
     private const string EMPTY_BODY = '(vide)';
+    private const array TAR_GZ_MEDIA_TYPES = ['application/tar+gzip', 'application/x-gzip', 'application/gzip'];
+    private const int TAR_BLOCK_BYTES = 512;
+    private const string GZIP_MAGIC_BYTES = "\x1f\x8b";
 
     public function __construct(private HtmlCanonicalizer $htmlCanonicalizer = new HtmlCanonicalizer())
     {
@@ -23,7 +26,7 @@ final readonly class BodyNormalizer
             return self::EMPTY_BODY;
         }
 
-        $mediaType = strtolower(trim(explode(';', $contentType)[0]));
+        $mediaType = self::mediaType($contentType);
 
         return match (true) {
             $mediaType === 'text/html' => "html\n" . $this->htmlCanonicalizer->canonicalize($body),
@@ -31,6 +34,7 @@ final readonly class BodyNormalizer
             in_array($mediaType, ['application/xml', 'text/xml'], true) => "xml\n" . $this->xml($body),
             in_array($mediaType, ['text/csv', 'text/plain'], true) => "texte\n" . $this->text($body),
             $mediaType === 'application/zip' => "zip\n" . $this->zip($body),
+            in_array($mediaType, self::TAR_GZ_MEDIA_TYPES, true) => "tar.gz\n" . $this->tarGz($body),
             default => 'binaire ' . self::fingerprint($body),
         };
     }
@@ -91,6 +95,45 @@ final readonly class BodyNormalizer
         } finally {
             unlink($path);
         }
+    }
+
+    // Octets d'un fichier envoyé. Une archive tar.gz date ses entrées et son en-tête gzip : ses octets changent à chaque
+    // exécution, son contenu est décrit entrée par entrée dans le corps.
+    public static function sentFile(string $contentType, string $body): string
+    {
+        if (in_array(self::mediaType($contentType), self::TAR_GZ_MEDIA_TYPES, true)) {
+            return 'archive tar.gz datée, contenu décrit dans corps';
+        }
+
+        return self::fingerprint($body);
+    }
+
+    private static function mediaType(string $contentType): string
+    {
+        return strtolower(trim(explode(';', $contentType)[0]));
+    }
+
+    private function tarGz(string $body): string
+    {
+        $tar = str_starts_with($body, self::GZIP_MAGIC_BYTES) ? gzdecode($body) : false;
+        if ($tar === false) {
+            return 'archive illisible, ' . self::fingerprint($body);
+        }
+        $entries = [];
+        $offset = 0;
+        while ($offset + self::TAR_BLOCK_BYTES <= strlen($tar)) {
+            $header = substr($tar, $offset, self::TAR_BLOCK_BYTES);
+            if (trim($header, "\0") === '') {
+                break;
+            }
+            $name = rtrim(substr($header, 345, 155), "\0") . rtrim(substr($header, 0, 100), "\0");
+            $size = (int)octdec(trim(substr($header, 124, 12), "\0 "));
+            $entries[] = $name . ' ' . self::fingerprint(substr($tar, $offset + self::TAR_BLOCK_BYTES, $size));
+            $offset += self::TAR_BLOCK_BYTES * (1 + intdiv($size + self::TAR_BLOCK_BYTES - 1, self::TAR_BLOCK_BYTES));
+        }
+        sort($entries);
+
+        return implode("\n", $entries);
     }
 
     public static function fingerprint(string $body): string

@@ -96,3 +96,93 @@ modules/actes/admin/actes_admin_transac_export.php:
     type: refus
     role: SADM
     given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+# Les réponses en erreur sont des dossiers (un par courriel) sous WORKSPACE_DIRECTORY/actes/response_error. Refus et
+# redirections par header() et exit() bruts : scénarios joués en processus séparé.
+modules/actes/admin/responses-actes-error.php:
+  - id: une-reponse-en-erreur
+    type: nominal
+    role: SADM
+    stockage: &reponse-en-erreur {'{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml': integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml}
+    processus: séparé
+    note: un seul dossier, la page les liste dans l'ordre du répertoire
+  - id: aucune-reponse-en-erreur
+    type: nominal
+    role: SADM
+    stockage: {}
+    processus: séparé
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    stockage: *reponse-en-erreur
+    processus: séparé
+modules/actes/admin/download-response.php:
+  - id: reponse-en-erreur
+    type: nominal
+    role: SADM
+    query: {file: courriel-illisible}
+    stockage: *reponse-en-erreur
+    processus: séparé
+  - id: reponse-inconnue
+    type: nominal
+    role: SADM
+    query: {file: courriel-inconnu}
+    stockage: *reponse-en-erreur
+    processus: séparé
+  - id: chemin-hors-du-repertoire-d-erreurs
+    type: nominal
+    role: SADM
+    query: {file: ../uploads}
+    stockage: *reponse-en-erreur
+    processus: séparé
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {file: courriel-illisible}
+    stockage: *reponse-en-erreur
+    processus: séparé
+modules/actes/admin/delete-response.php:
+  - id: suppression
+    type: nominal
+    role: SADM
+    query: {file: courriel-illisible}
+    stockage: *reponse-en-erreur
+    processus: séparé
+  - id: reponse-inconnue
+    type: nominal
+    role: SADM
+    query: {file: courriel-inconnu}
+    stockage: *reponse-en-erreur
+    processus: séparé
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {file: courriel-illisible}
+    stockage: *reponse-en-erreur
+    processus: séparé
+modules/actes/admin/analyse-response.php:
+  - id: reponse-a-un-envoi-multicanal
+    type: nominal
+    role: SADM
+    query: {file: suite-multicanal}
+    stockage:
+      '{WORKSPACE_DIRECTORY}/actes/response_error/suite-multicanal/message_body.html': test/PHPUnit/class/actes/fixtures/mail-suite-multicanal/message_body.html
+    processus: séparé
+    note: courriel reconnu comme réponse à un envoi multicanal, analysé sans archive puis supprimé
+  - id: courriel-illisible
+    type: nominal
+    role: SADM
+    query: {file: courriel-illisible}
+    stockage: *reponse-en-erreur
+    processus: séparé
+  - id: reponse-inconnue
+    type: nominal
+    role: SADM
+    query: {file: courriel-inconnu}
+    stockage: *reponse-en-erreur
+    processus: séparé
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {file: courriel-illisible}
+    stockage: *reponse-en-erreur
+    processus: séparé

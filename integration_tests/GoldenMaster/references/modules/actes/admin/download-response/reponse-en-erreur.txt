@@ -1,0 +1,15 @@
+statut: 200
+en-têtes:
+  Content-Type: application/tar+gzip;
+  Content-Disposition: attachment;filename=courriel-illisible.tar.gz
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  tar.gz
+  message.eml 182 octets sha256 5805ead72c1b4c2f4b0f315bec21a6ebf86cf3ae1a961b61d34c31191f261e47
+fichier envoyé:
+  archive tar.gz datée, contenu décrit dans corps
+stockage:
+  (aucun changement)

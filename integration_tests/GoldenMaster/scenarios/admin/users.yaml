@@ -147,3 +147,34 @@ admin/users/add-user-to-service.php:
     given: ["INSERT INTO service_user(name, authority_id) VALUES ('Finances', 2)"]
     tables: [service_user_content]
     note: le service appartient à la collectivité 2
+admin/users/admin_user_download_cert.php:
+  - id: certificat-d-un-utilisateur-de-sa-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '50'}
+    processus: séparé
+  - id: certificat-d-un-utilisateur-d-une-autre-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '51'}
+    processus: séparé
+    note: aucun contrôle de périmètre, tout administrateur télécharge le certificat de tout utilisateur
+  - id: utilisateur-sans-certificat
+    type: nominal
+    role: ADM
+    query: {id: '5'}
+    processus: séparé
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+    processus: séparé
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {id: '50'}
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '50'}
+    processus: séparé

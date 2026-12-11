@@ -34,6 +34,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
 
     private int $outputBufferLevel;
     private ?StorageObserver $storage = null;
+    private bool $isRecorded = false;
 
     protected function setUp(): void
     {
@@ -64,13 +65,16 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
      */
     public function testThePageBehavesAsRecorded(Scenario $scenario): void
     {
-        $this->startFromTheBaseState($scenario);
-        $frontController = $this->recordRedirects();
+        if (SeparateProcess::isTheChild()) {
+            SeparateProcess::deliver($this->playAndRecord($scenario));
+            $this->addToAssertionCount(1);
 
-        $this->play($scenario);
-        $observations = $this->observations();
+            return;
+        }
+        $actual = $scenario->runsInSeparateProcess
+            ? SeparateProcess::record($scenario, $this->projectDir)
+            : $this->playAndRecord($scenario);
 
-        $actual = $this->recordOf($scenario, $frontController, $observations);
         $referencePath = ScenarioCatalog::REFERENCES_DIR . '/' . $scenario->referencePath();
         if (getenv(self::UPDATE_VARIABLE) === '1') {
             $this->writeReference($referencePath, $actual);
@@ -81,6 +85,36 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             "Pas de référence pour {$scenario->name()} : la créer avec " . self::UPDATE_VARIABLE . '=1 (voir README.md)'
         );
         static::assertSame(file_get_contents($referencePath), $actual, "La page s'écarte de sa référence : {$scenario->name()}");
+    }
+
+    private function playAndRecord(Scenario $scenario): string
+    {
+        $this->startFromTheBaseState($scenario);
+        $frontController = $this->recordRedirects();
+        if (SeparateProcess::isTheChild()) {
+            register_shutdown_function($this->recordAfterExit(...), $scenario, $frontController);
+        }
+
+        $this->play($scenario);
+        $record = $this->recordOf($scenario, $frontController, PageResponse::fromSymfony($this->client->getResponse(), self::SIGNIFICANT_HEADERS));
+        $this->isRecorded = true;
+
+        return $record;
+    }
+
+    // Un exit() brut de la page arrête le sous-processus : sa sortie est encore dans les tampons ouverts depuis le début
+    // du test, que PHP enverrait au navigateur après les fonctions d'arrêt.
+    private function recordAfterExit(Scenario $scenario, RedirectRecordingFrontController $frontController): void
+    {
+        if ($this->isRecorded) {
+            return;
+        }
+        $output = '';
+        while (ob_get_level() > $this->outputBufferLevel) {
+            $output = ob_get_clean() . $output;
+        }
+        SeparateProcess::deliver($this->recordOf($scenario, $frontController, PageResponse::afterExit($output)));
+        $this->storage?->restore();
     }
 
     private function startFromTheBaseState(Scenario $scenario): void
@@ -141,17 +175,14 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         return ['name' => basename($path), 'type' => 'application/octet-stream', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => filesize($path)];
     }
 
-    /**
-     * @param array<string, list<string>> $observations
-     */
-    private function recordOf(Scenario $scenario, RedirectRecordingFrontController $frontController, array $observations): string
+    private function recordOf(Scenario $scenario, RedirectRecordingFrontController $frontController, PageResponse $response): string
     {
-        $response = $this->client->getResponse();
-        $output = TestModeOutput::parse((string)$response->getContent());
+        $observations = $this->observations();
+        $output = TestModeOutput::parse($response->content);
         $headers = $this->significantHeaders($response, $output, $frontController);
         $statusCode = $this->statusCode($response, $headers);
         if ($this->storage !== null && isset($headers['Content-Disposition'])) {
-            $observations = ['fichier envoyé' => [BodyNormalizer::fingerprint($output->body)], ...$observations];
+            $observations = ['fichier envoyé' => [BodyNormalizer::sentFile($headers['Content-Type'] ?? '', $output->body)], ...$observations];
         }
 
         $record = new PageRecord(
@@ -171,15 +202,10 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     /**
      * @return array<string, string>
      */
-    private function significantHeaders(Response $response, TestModeOutput $output, RedirectRecordingFrontController $frontController): array
+    private function significantHeaders(PageResponse $response, TestModeOutput $output, RedirectRecordingFrontController $frontController): array
     {
-        $headers = [];
-        foreach (self::SIGNIFICANT_HEADERS as $name) {
-            if ($response->headers->has($name)) {
-                $headers[$name] = (string)$response->headers->get($name);
-            }
-        }
-        foreach ($output->emittedHeaders as [$name, $value]) {
+        $headers = $response->headers;
+        foreach ([...$output->emittedHeaders, ...$this->rawHeaders()] as [$name, $value]) {
             foreach (self::SIGNIFICANT_HEADERS as $significantName) {
                 if (strcasecmp($name, $significantName) === 0) {
                     $headers[$significantName] = $value;
@@ -194,14 +220,29 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         return array_filter(array_merge(array_fill_keys(self::SIGNIFICANT_HEADERS, null), $headers), is_string(...));
     }
 
+    /**
+     * @return list<array{string, string}>
+     */
+    private function rawHeaders(): array
+    {
+        if (!SeparateProcess::isTheChild()) {
+            return [];
+        }
+
+        return array_map(
+            static fn(string $header): array => array_map(trim(...), explode(':', $header, 2) + [1 => '']),
+            SeparateProcess::headersSentByThePage()
+        );
+    }
+
     // Hors test, envoyer « Location » sans statut de redirection fait répondre 302 par PHP.
-    private function statusCode(Response $response, array $headers): int
+    private function statusCode(PageResponse $response, array $headers): int
     {
         if (isset($headers['Location']) && !$response->isRedirection()) {
             return Response::HTTP_FOUND;
         }
 
-        return $response->getStatusCode();
+        return $response->statusCode;
     }
 
     private function body(int $statusCode, array $headers, TestModeOutput $output): string

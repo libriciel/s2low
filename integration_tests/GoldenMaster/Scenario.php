@@ -11,7 +11,8 @@ final readonly class Scenario
 {
     public const string ANONYMOUS = 'anonyme';
 
-    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'stockage', 'note'];
+    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'stockage', 'processus', 'note'];
+    private const string SEPARATE_PROCESS = 'séparé';
     private const array METHODS = ['GET', 'POST'];
     private const string ID_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
     private const string TABLE_PATTERN = '/^[a-z_][a-z0-9_]*$/';
@@ -28,6 +29,7 @@ final readonly class Scenario
         public array $given,
         public array $tables,
         public ?array $storedFiles,
+        public bool $runsInSeparateProcess,
     ) {
         if (preg_match(self::ID_PATTERN, $id) !== 1) {
             throw new InvalidArgumentException("$page : identifiant de scénario « $id » invalide (minuscules, chiffres et tirets)");
@@ -82,6 +84,7 @@ final readonly class Scenario
             $declaration['given'] ?? [],
             $declaration['tables'] ?? [],
             array_key_exists('stockage', $declaration) ? ($declaration['stockage'] ?? []) : null,
+            self::runsInSeparateProcess($page, $declaration),
         );
     }
 
@@ -103,6 +106,16 @@ final readonly class Scenario
         }
 
         return $uri;
+    }
+
+    private static function runsInSeparateProcess(string $page, array $declaration): bool
+    {
+        $process = $declaration['processus'] ?? null;
+        if ($process !== null && $process !== self::SEPARATE_PROCESS) {
+            throw new InvalidArgumentException("$page#{$declaration['id']} : « processus » ne prend que la valeur « " . self::SEPARATE_PROCESS . ' »');
+        }
+
+        return $process === self::SEPARATE_PROCESS;
     }
 
     private static function roleFrom(string $page, string $role): ?UserRole
