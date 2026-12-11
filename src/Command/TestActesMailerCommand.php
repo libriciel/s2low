@@ -4,13 +4,17 @@ namespace S2low\Command;
 
 use LogicException;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 
 class TestActesMailerCommand extends Command
 {
-    public function __construct(private readonly MailerInterface $mailer)
-    {
+    public function __construct(
+        private readonly MailerInterface $mailer,
+        #[Autowire('%app.mail.tdt_from_email%')]
+        private readonly string $tdtFromEmail,
+    ) {
         parent::__construct();
     }
 
@@ -44,7 +48,7 @@ class TestActesMailerCommand extends Command
     protected function execute(\Symfony\Component\Console\Input\InputInterface $input, \Symfony\Component\Console\Output\OutputInterface $output): int
     {
         $email = (new Email())
-            ->from(TDT_FROM_EMAIL)
+            ->from($this->tdtFromEmail)
             ->to("no-reply@libriciel.fr")
             ->subject("[TestActesMailerCommand] subject")
             ->text("[TestActesMailerCommand] body");

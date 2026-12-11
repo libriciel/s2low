@@ -12,6 +12,7 @@ use S2lowLegacy\Class\User;
 use S2lowLegacy\Mail\MailLayout;
 use S2lowLegacy\Mail\MailUtil;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Annotation\Route;
 
@@ -24,6 +25,8 @@ class MailSecuriseController extends AbstractController
     public function __construct(
         private readonly MailUtil $mailUtil,
         private MailLayout $doc,
+        #[Autowire('%app.website_title%')]
+        private readonly string $websiteTitle,
     ) {
         list($this->module, $this->me, $this->myAuthority) = MailInit::getIdentificationParameters();
     }
@@ -59,7 +62,7 @@ class MailSecuriseController extends AbstractController
                         $doc->addHeader("<script src=\"/javascript/mail.js\" type=\"text/javascript\"></script>\n");
 
 
-                        $doc->setTitle(WEBSITE_TITLE);
+                        $doc->setTitle($this->websiteTitle);
                         $doc->openContainer();
                         $doc->openSideBar();
                         $doc->buildMenu($me);

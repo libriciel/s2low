@@ -14,8 +14,6 @@ define("OPERATEUR_DE_TELETRANSMISSION","${OPERATEUR_DE_TELETRANSMISSION:-Librici
 
 define('ONLY_USE_VALIDCARGS', ${ONLY_USE_VALIDCARGS:-false});
 
-define("TDT_FROM_EMAIL","${TDT_FROM_EMAIL:-Tiers de télétransmission <s2low@s2low.docker.libriciel.fr>}");
-
 define('ACTES_TDT_MAIL_ADDRESS', "${ACTES_TDT_MAIL_ADDRESS:-s2low@s2low.docker.libriciel.fr}");
 
 define('ACTES_APPLI_NAME', "${ACTES_APPLI_NAME:-TACT}");

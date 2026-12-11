@@ -14,6 +14,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use UnexpectedValueException;
 
 class JournalRequestCommand extends Command
@@ -44,7 +45,9 @@ class JournalRequestCommand extends Command
         LogsRequestSQL $logsRequestSQL,
         UserSQL $userSQL,
         LoggerInterface $s2lowLogger,
-        MailerSymfonyFactory $mailerSymfonyFactory
+        MailerSymfonyFactory $mailerSymfonyFactory,
+        #[Autowire('%app.export_logs_directory%')]
+        private readonly string $exportLogsDirectory,
     ) {
         $this->logsHistoriqueSQL = $logsHistoriqueSQL;
         $this->logsRequestSQL = $logsRequestSQL;
@@ -89,7 +92,7 @@ class JournalRequestCommand extends Command
             $logsRequestData->user_id = $request['user_id'];
             $logsRequestData->user_id_demandeur = $request['user_id_demandeur'];
 
-            $output_filename = EXPORT_LOGS_DIRECTORY . "/{$request['id']}.csv";
+            $output_filename = $this->exportLogsDirectory . "/{$request['id']}.csv";
 
             $this->logsHistoriqueSQL->request($logsRequestData, $output_filename);
             $this->logsRequestSQL->setAvailable($request['id']);
@@ -114,7 +117,7 @@ class JournalRequestCommand extends Command
         foreach ($old_request as $request) {
             echo "Suppresion de la requête {$request['id']}\n";
             $this->logsRequestSQL->forceDelete($request['id']);
-            unlink(EXPORT_LOGS_DIRECTORY . "/{$request['id']}.csv");
+            unlink($this->exportLogsDirectory . "/{$request['id']}.csv");
         }
         $stop = time();
         $sleep = $min_exec_time - ($stop - $start);

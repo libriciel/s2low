@@ -9,15 +9,16 @@ use S2lowLegacy\Class\actes\IActesPdf;
 class ActesPdfFactory
 {
     public function __construct(
-        private readonly bool $useLegacyBordereauModel
+        private readonly bool $useLegacyBordereauModel,
+        private readonly string $bannerImagePath,
     ) {
     }
 
     public function create(): IActesPdf
     {
         return match ($this->useLegacyBordereauModel) {
-            true => new ActesPdfLegacy(SITEROOT . "public.ssl/custom/images/bandeau-s2low-190.jpg"),
-            default => new ActesPdf(SITEROOT . "public.ssl/custom/images/bandeau-s2low-190.jpg"),
+            true => new ActesPdfLegacy($this->bannerImagePath),
+            default => new ActesPdf($this->bannerImagePath),
         };
     }
 }

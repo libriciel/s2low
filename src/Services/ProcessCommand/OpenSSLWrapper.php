@@ -8,6 +8,7 @@ use S2low\Exceptions\CrlParsingException;
 use S2low\Services\Certificates\CRLStreamingParser;
 use S2lowLegacy\Class\RecoverableException;
 use Exception;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Process\Process;
 
 class OpenSSLWrapper
@@ -19,7 +20,9 @@ class OpenSSLWrapper
 
     public function __construct(
         CommandLauncher $commandLauncher,
-        private readonly StreamingProcessRunner $streamingProcessRunner
+        private readonly StreamingProcessRunner $streamingProcessRunner,
+        #[Autowire('%app.openssl_path%')]
+        private readonly string $opensslPath,
     ) {
         $this->commandLauncher = $commandLauncher;
     }
@@ -58,7 +61,7 @@ class OpenSSLWrapper
     public function extractHash(string $path): string
     {
         return $this->commandLauncher->launch(
-            [OPENSSL_PATH,"x509","-noout","-issuer_hash","-in", "$path"],
+            [$this->opensslPath,"x509","-noout","-issuer_hash","-in", "$path"],
             new ExtractIssuerHashCommandOutputTranslator()
         );
     }

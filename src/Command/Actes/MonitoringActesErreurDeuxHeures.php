@@ -14,12 +14,15 @@ use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class MonitoringActesErreurDeuxHeures extends Command
 {
     public function __construct(
         private readonly SQLQuery $sqlQuery,
         private readonly MailerSymfonyFactory $mailerSymfonyFactory,
+        #[Autowire('%app.mail.email_admin_technique%')]
+        private readonly string $emailAdminTechnique,
     ) {
         parent::__construct();
     }
@@ -35,7 +38,7 @@ class MonitoringActesErreurDeuxHeures extends Command
 
     public function execute(InputInterface $input, OutputInterface $output): int
     {
-        $email = EMAIL_ADMIN_TECHNIQUE;
+        $email = $this->emailAdminTechnique;
         $subject = "Transaction actes a l etat erreur";
 
         $retour = 0;

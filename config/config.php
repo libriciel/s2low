@@ -22,10 +22,6 @@ if (! defined("OPERATEUR_DE_TELETRANSMISSION")) {
 }
 
 
-if (!defined("EMAIL_ADMIN")) {
-        define("EMAIL_ADMIN", "noreply@s2low.docker.libriciel.fr");
-}
-
 // Adresse email sur laquelle seront reçu les alertes critiques du système nécessitant une intervention immédiate
 // Possibilité de mettre plusieurs emails séparés par des virgules
 if (!defined("EMAIL_ADMIN_TECHNIQUE")) {
@@ -50,11 +46,6 @@ if (!defined('WEBSITE_MAIL')) {
 
 if (!defined('WEBMASTER')) {
         define('WEBMASTER', "mailto:webmaster@s2low.docker.libriciel.fr");
-}
-
-// Adresse du From des emails émis
-if (!defined('TDT_FROM_EMAIL')) {
-        define('TDT_FROM_EMAIL', "Tiers de télétransmission <s2low@s2low.docker.libriciel.fr>");
 }
 
 // Constantes générales
@@ -202,15 +193,6 @@ if (!defined('HELIOS_RESPONSES_ERROR_PATH')) {
     define('HELIOS_RESPONSES_ERROR_PATH', HELIOS_FILES_ROOT . 'response_error/');
 }
 
-
-// Repertoire de stockage des fichiers temporaires à envoyer au FTP
-if (!defined('HELIOS_FILES_UPLOAD_TMP')) {
-    define('HELIOS_FILES_UPLOAD_TMP', HELIOS_FILES_ROOT . 'sending-tmp/');
-}
-
-if (!defined("HELIOS_ZIP_BEFORE_SEND")) {
-    define("HELIOS_ZIP_BEFORE_SEND", false);
-}
 
 if (!defined('HELIOS_FTP_RESPONSE_TMP_LOCAL_PATH')) {
     define('HELIOS_FTP_RESPONSE_TMP_LOCAL_PATH', HELIOS_FILES_ROOT . 'response_tmp/');

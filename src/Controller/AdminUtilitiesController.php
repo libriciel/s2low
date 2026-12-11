@@ -8,6 +8,7 @@ use S2lowLegacy\Class\UserToEmailAdressConverter;
 use S2lowLegacy\Controller\Controller;
 use S2lowLegacy\Model\ModuleSQL;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Annotation\Route;
@@ -32,7 +33,9 @@ class AdminUtilitiesController extends AbstractController
         Controller $legacyController,
         ModuleSQL $moduleSQL,
         MailerSymfonyFactory $mailerFactory,
-        UserToEmailAdressConverter $userToEmailAdressConverter
+        UserToEmailAdressConverter $userToEmailAdressConverter,
+        #[Autowire('%app.log_issuer_name%')]
+        private readonly string $logIssuerName,
     ) {
         $this->legacyController = $legacyController;
         $this->moduleSQL = $moduleSQL;
@@ -102,7 +105,7 @@ class AdminUtilitiesController extends AbstractController
 
         $status = 1;
 
-        if (!Log::newEntry(LOG_ISSUER_NAME, $msg, $status, false, 'SADM', $module_info['name'], $this->legacyController->getUser())) {
+        if (!Log::newEntry($this->logIssuerName, $msg, $status, false, 'SADM', $module_info['name'], $this->legacyController->getUser())) {
             $msg .= "\nErreur de journalisation.";
         }
 

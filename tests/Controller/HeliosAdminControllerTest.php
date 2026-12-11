@@ -48,7 +48,8 @@ class HeliosAdminControllerTest extends TestCase
             $mailerSymfonyFactoryMock,
             'pAppli',
             $initialisationMock,
-            new HeliosNamesGenerator()
+            new HeliosNamesGenerator(),
+            'https://s2low.invalid/'
         );
     }
 

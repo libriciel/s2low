@@ -4,6 +4,7 @@ namespace S2low\Helpers;
 
 use Exception;
 use S2lowLegacy\Lib\JSONoutput;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class RequeteHelper
 {
@@ -14,7 +15,9 @@ class RequeteHelper
     public function __construct(
         SessionHelper $sessionHelper,
         FormatHelper $formatHelper,
-        DateHelper $dateHelper
+        DateHelper $dateHelper,
+        #[Autowire('%app.website_ssl_url%')]
+        private readonly string $websiteSslUrl,
     ) {
         $this->sessionHelper = $sessionHelper;
         $this->formatHelper = $formatHelper;
@@ -244,7 +247,7 @@ class RequeteHelper
      */
     public function getLink(string $relativePath): string
     {
-        $url = trim(defined('WEBSITE_SSL') ? WEBSITE_SSL : '', "/");
+        $url = trim($this->websiteSslUrl, "/");
         $relativePath = ltrim($relativePath, "/");
         return $url . "/" . $relativePath;
     }

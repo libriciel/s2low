@@ -627,7 +627,13 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
             static::getContainer()->get(LoggerInterface::class),
             new PesAllerReader(),
             new HeliosNamesGenerator(),
-            $verifyPemCertificate ?? static::getContainer()->get(VerifyPemCertificate::class)
+            $verifyPemCertificate ?? static::getContainer()->get(VerifyPemCertificate::class),
+            static::getContainer()->getParameter('app.xmlsec_path'),
+            static::getContainer()->getParameter('app.extended_validca_path'),
+            static::getContainer()->getParameter('app.log_issuer_name'),
+            static::getContainer()->getParameter('app.helios_files_upload_tmp'),
+            static::getContainer()->getParameter('app.email_admin'),
+            static::getContainer()->getParameter('app.helios_zip_before_send'),
         );
     }
 

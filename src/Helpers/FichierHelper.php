@@ -12,9 +12,9 @@ class FichierHelper
 
     private string $actesFilesUploadRoot;
 
-    public function __construct(string $actes_files_upload_root = '')
+    public function __construct(string $actes_files_upload_root)
     {
-        $this->actesFilesUploadRoot = $actes_files_upload_root ?: (defined('ACTES_FILES_UPLOAD_ROOT') ? ACTES_FILES_UPLOAD_ROOT : '');
+        $this->actesFilesUploadRoot = $actes_files_upload_root;
     }
 
     /**

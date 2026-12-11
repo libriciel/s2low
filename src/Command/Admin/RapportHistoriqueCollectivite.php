@@ -8,6 +8,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class RapportHistoriqueCollectivite extends Command
 {
@@ -20,8 +21,12 @@ class RapportHistoriqueCollectivite extends Command
      */
     private MailerSymfonyFactory $mailerSymfonyFactory;
 
-    public function __construct(SQLQuery $SQLQuery, MailerSymfonyFactory $mailerSymfonyFactory)
-    {
+    public function __construct(
+        SQLQuery $SQLQuery,
+        MailerSymfonyFactory $mailerSymfonyFactory,
+        #[Autowire('%app.mail.email_admin_technique%')]
+        private readonly string $emailAdminTechnique,
+    ) {
         $this->sqlQuery = $SQLQuery;
         $this->mailerSymfonyFactory = $mailerSymfonyFactory;
         parent::__construct();
@@ -92,7 +97,7 @@ class RapportHistoriqueCollectivite extends Command
 
         $subject = "Rapport taille historique collectivite $namecoll";
         $mail = $this->mailerSymfonyFactory->getInstance();
-        $mail->addRecipient(EMAIL_ADMIN_TECHNIQUE); // L'envoi ne fonctionne pas
+        $mail->addRecipient($this->emailAdminTechnique); // L'envoi ne fonctionne pas
         $mail->sendMail($subject, $message);                // avec EMAIL_ADMIN_TECHNIQUE = tedetis@localhost
         return 0;
     }

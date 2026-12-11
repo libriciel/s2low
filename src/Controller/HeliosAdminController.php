@@ -8,6 +8,7 @@ use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Lib\HeliosNamesGenerator;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\Routing\Annotation\Route;
 
@@ -18,7 +19,9 @@ class HeliosAdminController extends AbstractController
         private readonly MailerSymfonyFactory $mailerSymfonyFactory,
         private readonly string $helios_ftp_p_appli,
         private readonly Initialisation $initialisation,
-        private readonly HeliosNamesGenerator $namesGenerator
+        private readonly HeliosNamesGenerator $namesGenerator,
+        #[Autowire('%app.website_url%')]
+        private readonly string $websiteUrl,
     ) {
     }
 
@@ -36,7 +39,7 @@ class HeliosAdminController extends AbstractController
 
         if ($initData->userInfo['role'] != 'SADM') {
             $_SESSION['error'] = 'Super admin only !';
-            return parent::redirect(WEBSITE);
+            return parent::redirect($this->websiteUrl);
         }
 
         $transactions_list_Gateway = $this->heliosTransactionsSQL->getNonAcquitteWithPasstransStatus(

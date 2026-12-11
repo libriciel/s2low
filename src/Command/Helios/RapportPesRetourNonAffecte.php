@@ -9,12 +9,17 @@ use S2lowLegacy\Lib\SQLQuery;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class RapportPesRetourNonAffecte extends Command
 {
     public function __construct(
         private readonly SQLQuery $sqlQuery,
         private readonly MailerSymfonyFactory $mailerSymfonyFactory,
+        #[Autowire('%app.mail.email_admin_technique%')]
+        private readonly string $emailAdminTechnique,
+        #[Autowire('%app.helios_responses_error_path%')]
+        private readonly string $heliosResponsesErrorPath,
     ) {
         parent::__construct();
     }
@@ -35,7 +40,7 @@ class RapportPesRetourNonAffecte extends Command
 // Script charge de récuprer la liste distincte des SIRET des PES_RETOUR
 // dans le dossier HELIOS_RESPONSES_ERROR_PATH
 
-        $file_list = scandir(HELIOS_RESPONSES_ERROR_PATH);
+        $file_list = scandir($this->heliosResponsesErrorPath);
 
         $file_list = array_diff($file_list, array('..', '.'));
 
@@ -47,7 +52,7 @@ class RapportPesRetourNonAffecte extends Command
         $list_siret = array();
         foreach ($file_list as $file) {
             try {
-                $filepath = HELIOS_RESPONSES_ERROR_PATH . "/$file";
+                $filepath = $this->heliosResponsesErrorPath . "/$file";
                 //echo $filepath."\n";
                 libxml_clear_errors();
                 $xml = simplexml_load_file($filepath);
@@ -94,7 +99,7 @@ class RapportPesRetourNonAffecte extends Command
         $message .= "Vous avez jusqu'à 11h59 pour traiter ces SIRET";
         //mail(EMAIL_ADMIN_TECHNIQUE, , $message, "from: " . EMAIL_ADMIN);
         $mail = $this->mailerSymfonyFactory->getInstance();
-        $mail->addRecipient(EMAIL_ADMIN_TECHNIQUE);
+        $mail->addRecipient($this->emailAdminTechnique);
         $mail->sendMail("Rapport sur les PES_RETOUR non affectable", $message);
         return 0;
     }

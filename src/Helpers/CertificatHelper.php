@@ -8,9 +8,9 @@ class CertificatHelper
 {
     private string $extendedValidcaPath;
 
-    public function __construct(string $rgs_validca_path = '')
+    public function __construct(string $rgs_validca_path)
     {
-        $this->extendedValidcaPath = $rgs_validca_path ?: (defined('EXTENDED_VALIDCA_PATH') ? EXTENDED_VALIDCA_PATH : '');
+        $this->extendedValidcaPath = $rgs_validca_path;
     }
 
     /**

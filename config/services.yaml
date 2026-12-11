@@ -102,6 +102,9 @@ parameters:
   app.actes_ministere_acronyme: 'MI'
   app.database_json_definition_file_path: '%kernel.project_dir%/db/s2low.sql.json'
   app.database_sql_definition_filepath: '%kernel.project_dir%/db/s2low.sql'
+  app.email_admin: 'noreply@s2low.docker.libriciel.fr'
+  app.export_logs_directory: '%app.workspace_directory%logs-export/'
+  app.extended_validca_path: '%env(validca_directory:bool:default:app.only_use_validcargs.default:ONLY_USE_VALIDCARGS)%'
   app.helios_counter_file: '%app.helios_file_root%counter.txt'
   app.helios_file_root: '%app.workspace_directory%helios/'
   app.helios_files_upload_root: '%app.workspace_directory%helios/sending/'
@@ -111,6 +114,8 @@ parameters:
   app.helios_repertoire_pes_aller_sans_transaction: '%app.helios_file_root%orphelins/'
   app.helios_responses_root: '%app.helios_file_root%response/'
   app.helios_responses_error_path: '%app.workspace_directory%helios/response_error/'
+  app.helios_zip_before_send: false
+  app.log_issuer_name: 'Interface Web'
   app.mail_file_upload_root: '%app.workspace_directory%mail/'
   app.mail_files_without_transac_dir: '%app.mail_file_upload_root%%sans_transaction/'
   app.openssl_path: '/usr/bin/openssl'
@@ -122,6 +127,9 @@ parameters:
   app.truststore_path: '/data/certificates/actes_truststore/'
   app.website: 'http://s2low.docker.libriciel.fr/'
   app.website_ssl: 'https://s2low.docker.libriciel.fr/'
+  app.website_ssl_url: 'https://%env(APP_HOST)%%env(port_suffix:default::HTTPS_PORT)%/'
+  app.website_title: 'Tiers de téléransmission multiprotocoles'
+  app.website_url: 'http://%env(APP_HOST)%%env(port_suffix:default::HTTP_PORT)%/'
   app.workspace_directory.default: '/data/tdt-workspace/'
   app.xmlsec_path: '/usr/bin/xmlsec1'
   app.pes_acquit_pattern: '*ACK*.xml'
@@ -274,6 +282,7 @@ services:
     autoconfigure: true
     arguments:
       $useLegacyBordereauModel: '%app.use_legacy_bordereau_model%'
+      $bannerImagePath: '%kernel.project_dir%/public.ssl/custom/images/bandeau-s2low-190.jpg'
 
   S2low\Factory\OpenStackConfigFactory:
     autowire: true

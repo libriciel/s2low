@@ -9,6 +9,8 @@ use UnexpectedValueException;
 
 class RequeteHelperTest extends TestCase
 {
+    private const string WEBSITE_SSL_URL = 'https://s2low.invalid:8443/';
+
     private RequeteHelper $requeteHelper;
 
     protected function setUp(): void
@@ -25,7 +27,7 @@ class RequeteHelperTest extends TestCase
         $sessionHelper = new SessionHelper();
         $formatHelper = new FormatHelper();
         $dateHelper = new DateHelper();
-        $this->requeteHelper = new RequeteHelper($sessionHelper, $formatHelper, $dateHelper);
+        $this->requeteHelper = new RequeteHelper($sessionHelper, $formatHelper, $dateHelper, self::WEBSITE_SSL_URL);
     }
 
     /**
@@ -280,17 +282,17 @@ class RequeteHelperTest extends TestCase
         $_SERVER['PHP_SELF'] = '/script.php';
         $_SERVER['QUERY_STRING'] = 'a=1&b=2';
 
-        $expected = trim(WEBSITE_SSL, '/') . '/script.php?a=1&amp;b=2&amp;c=3';
+        $expected = trim(self::WEBSITE_SSL_URL, '/') . '/script.php?a=1&amp;b=2&amp;c=3';
         $this->assertSame($expected, $this->requeteHelper->getURLWithParam(['c' => 3]));
 
         // Écrase le paramètre
-        $expectedOverwrite = trim(WEBSITE_SSL, '/') . '/script.php?b=2&amp;a=5';
+        $expectedOverwrite = trim(self::WEBSITE_SSL_URL, '/') . '/script.php?b=2&amp;a=5';
         $this->assertSame($expectedOverwrite, $this->requeteHelper->getURLWithParam(['a' => 5]));
     }
 
     public function testGetLink()
     {
-        $expected = trim(WEBSITE_SSL, '/') . '/my/relative/path';
+        $expected = trim(self::WEBSITE_SSL_URL, '/') . '/my/relative/path';
         $this->assertSame($expected, $this->requeteHelper->getLink('/my/relative/path'));
         $this->assertSame($expected, $this->requeteHelper->getLink('my/relative/path'));
     }

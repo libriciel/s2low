@@ -12,14 +12,19 @@ use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\ModulePermission;
 use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Annotation\Route;
 
 class ActesNotificationController extends \Symfony\Bundle\FrameworkBundle\Controller\AbstractController
 {
     private ActesNotification $actesNotification;
 
-    public function __construct(ActesNotification $actesNotification, private readonly Database $database)
-    {
+    public function __construct(
+        ActesNotification $actesNotification,
+        private readonly Database $database,
+        #[Autowire('%app.website_ssl_url%')]
+        private readonly string $websiteSslUrl,
+    ) {
         $this->actesNotification = $actesNotification;
     }
 
@@ -32,7 +37,7 @@ class ActesNotificationController extends \Symfony\Bundle\FrameworkBundle\Contro
         // Instanciation du module courant
         $module = new Module();
         if (!$module->initByName("actes")) {
-            Helpers :: returnAndExit(1, "Erreur d'initialisation du module", WEBSITE_SSL);
+            Helpers :: returnAndExit(1, "Erreur d'initialisation du module", $this->websiteSslUrl);
         }
 
         $me = new User();
@@ -45,7 +50,7 @@ class ActesNotificationController extends \Symfony\Bundle\FrameworkBundle\Contro
 
 // Un super admin ne peut pas accéder à cette page
         if (!$module->isActive() || $me->isGroupAdminOrSuper() || !$me->canEdit($module->get("name"))) {
-            Helpers :: returnAndExit(1, "Accès refusé", WEBSITE_SSL);
+            Helpers :: returnAndExit(1, "Accès refusé", $this->websiteSslUrl);
         }
 
         $liste_id = array ();
