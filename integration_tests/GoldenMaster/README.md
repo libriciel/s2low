@@ -1,0 +1,114 @@
+# Golden master des pages legacy
+
+Fige le comportement des pages de `config/legacy/pages.yaml` avant leur migration : chaque scénario joue une
+requête, et sa réponse normalisée doit être identique à une référence enregistrée. Un seul test,
+`GoldenMasterTest`, lit tous les scénarios.
+
+## Ajouter une page
+
+1. Lire le script de la page (et l'action du contrôleur legacy qu'il appelle) : rôles acceptés, paramètres lus,
+   tables écrites, redirections.
+2. Déclarer ses scénarios dans `scenarios/<module>/<sous-dossier>.yaml`, sous la clé de la page :
+
+   ```yaml
+   admin/groups/admin_group_edit_handler.php:
+     - id: creation-super-admin          # unique pour la page : minuscules, chiffres, tirets
+       type: nominal                     # nominal ou refus
+       role: SADM                        # SADM, GADM, ADM, USER, ARCH ou anonyme
+       method: POST                      # GET par défaut
+       query: {id: '1'}                  # $_GET et chaîne de requête
+       form: {name: "Groupe d'essai"}    # $_POST, valeurs en chaînes
+       files: {siren_file: integration_tests/GoldenMaster/fixtures/sirens.txt}  # $_FILES, chemin depuis la racine
+       given: ["UPDATE users SET authority_group_id = 2 WHERE id = 13"]          # SQL joué avant la requête
+       tables: [authority_groups, logs]  # tables relevées après la requête (scénario qui écrit)
+       note: pourquoi ce scénario existe (facultatif, documentaire)
+   ```
+
+   L'utilisateur connecté est toujours l'utilisateur 13 du jeu `test/PHPUnit/s2low-test.sql` (collectivité 1,
+   groupe 1) ; `role` change son rôle. Pour une collectivité hors périmètre, viser une ressource d'une autre
+   collectivité ou déplacer l'utilisateur par `given`.
+3. Chaque page couverte a au moins un scénario `nominal` et un scénario `refus` (rôle insuffisant, ou ressource
+   hors périmètre) : `tests/Legacy/LegacyPagesInventoryTest` l'exige. Retirer la page de
+   `tests/Legacy/allowlists/pages-without-characterization-test.txt`.
+4. Enregistrer les références (ci-dessous), **les relire une à une**, puis rejouer sans la variable : tout doit
+   passer, deux fois de suite.
+
+## Enregistrer ou régénérer une référence
+
+Dans le conteneur `app` :
+
+```bash
+GOLDEN_MASTER_UPDATE=1 vendor/bin/phpunit integration_tests/GoldenMaster/GoldenMasterTest.php --filter 'admin/groups/'
+```
+
+Chaque scénario joué réécrit `references/<page sans .php>/<id>.txt` et sort en « incomplete » : une exécution
+de mise à jour n'est jamais verte. Sans la variable, un scénario sans référence échoue. Une référence sans
+scénario fait échouer `ReferencesTest`.
+
+Ne régénérer qu'en connaissant la cause de l'écart, et relire le `git diff` des références : c'est lui qui dit
+ce qui a changé de comportement.
+
+## Ce que contient une référence
+
+`statut`, `en-têtes` (`Location`, `Content-Type`, `Content-Disposition`), `session` (tout `$_SESSION` après la
+requête), `exceptions interceptées`, `diagnostics PHP`, `corps` normalisé, puis une section par table de
+`tables` (toutes les lignes, en JSON, triées).
+
+## Règles de normalisation, et le cas qui justifie chacune
+
+Mode test (`TESTING_ENVIRONNEMENT`) ramené à ce que verrait un navigateur :
+
+- `header_wrapper()` écrit `header('…') called` dans le corps : la ligne est retirée et l'en-tête rangé avec ceux de
+  la réponse (export CSV des collectivités).
+- `Controller::redirect()` lève une `RedirectException` que `FrontController` avale : `RedirectRecordingFrontController`
+  la garde et en tire le `Location` que la page enverrait hors test ; `displayErrorAndExit()` passe par
+  `redirectSSL()`, d'où le préfixe `WEBSITE_SSL` (refus de `admin_authorities.php`).
+- Un `Location` sans statut de redirection donne 302, comme PHP hors test ; le corps d'une redirection n'est pas
+  comparé, le navigateur ne l'affiche pas (redirection de Symfony vers `/connexion-status/`).
+- `LegacyController` affiche par `var_dump` le message de l'exception qui interrompt la page : il passe dans
+  `exceptions interceptées` ; `exit() called` (forme de `exit_wrapper()`) est retiré.
+- `(output started at …)` du message « headers already sent » devient `{SORTIE_PHPUNIT}` : il dépend de l'outil
+  qui a écrit avant la page.
+
+Environnement :
+
+- Xdebug en mode `develop` préfixe les `var_dump` de `fichier:ligne` et ajoute une pile d'appels avec durées et
+  mémoire ; la CI tourne en mode `coverage`, sans ces ajouts. Les deux sont neutralisés.
+- Les avertissements affichés (`Deprecated: …`) passent dans `diagnostics PHP` sans leur numéro de ligne
+  (dépréciations de `fputcsv` dans l'export CSV).
+- Les valeurs de `WEBSITE_SSL`, `WEBSITE_MAIL` et `WEBSITE` deviennent `{WEBSITE_SSL}`… : elles viennent de
+  l'installation (`localhost:30443` dans la stack de Claude).
+- Un horodatage du jour (`2026-12-11 11:18:52+01`) devient `{HORODATAGE_DU_JOUR}` (colonne `logs.date`).
+- Les séquences repartent à 100 avant chaque scénario, comme après `db:test-init` : les identifiants créés sont
+  donc stables sans marqueur.
+
+Corps, selon `Content-Type` :
+
+- HTML : forme canonique du DOM (analyseur HTML5 de PHP) : un nœud par ligne, attributs triés, espaces des
+  textes resserrés, nœuds blancs et commentaires écartés, `pre` et `textarea` gardés tels quels. Le prologue
+  `<?xml ?>` des gabarits legacy est lu comme un commentaire. Une réécriture en Twig qui ne change pas ce
+  qu'affiche le navigateur garde la même forme.
+- CSV et texte : tel quel ; JSON : réindenté ; XML : forme canonique C14N.
+- ZIP : liste des entrées avec taille et CRC (une archive date ses entrées) ; tout autre type, PDF compris :
+  taille et empreinte SHA-256. Aucune de ces deux règles n'a encore rencontré de cas réel dans `admin/` : si une
+  empreinte varie entre deux exécutions sans changement de code (PDF horodaté), ne pas l'élargir au jugé : laisser
+  la page en exception et le signaler, la règle se décide sur le cas observé.
+
+## Ce que le harnais ne voit pas
+
+- Un `header()` brut échoue en « headers already sent » (PHPUnit a déjà écrit) : la page s'arrête là, l'exception
+  est notée, mais l'en-tête et la suite de la page sont perdus. Un refus `$_SESSION['error'] = …; header(…); exit();`
+  reste observable par sa session ; un téléchargement envoyé par `header()` brut ne l'est pas.
+- Un `exit` brut atteint sans `header()` brut avant lui arrête PHPUnit : page à laisser en exception.
+- Une page qui déclare une fonction ne se charge qu'une fois par processus (« Cannot redeclare ») : page à laisser
+  en exception.
+
+## À ne pas faire
+
+- Ajouter une règle de normalisation « par précaution » : chacune masque une classe de régressions. Une règle
+  nouvelle se justifie par un écart observé entre deux exécutions sans changement de code.
+- Régénérer une référence pour faire passer le test sans comprendre l'écart.
+- Corriger du code de production depuis un scénario : on fige le comportement, défauts compris.
+- Mettre un secret réel dans un scénario ou une référence ; adresses fictives en `.invalid`.
+- Fabriquer un scénario qui ne prouve rien (page qui appelle un service externe sans frontière remplacée) : laisser
+  la page en exception et dire pourquoi.

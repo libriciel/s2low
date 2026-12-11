@@ -1,0 +1,33 @@
+admin/authorities/admin_authorities.php:
+  - id: liste-super-admin
+    type: nominal
+    role: SADM
+  - id: liste-admin-groupe
+    type: nominal
+    role: GADM
+  - id: liste-filtree-par-siren
+    type: nominal
+    role: SADM
+    query: {siren: '123456789'}
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+admin/authorities/admin_authorities_export.php:
+  - id: export-super-admin
+    type: nominal
+    role: SADM
+  - id: export-admin-groupe
+    type: nominal
+    role: GADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+  - id: refus-utilisateur
+    type: refus
+    role: USER

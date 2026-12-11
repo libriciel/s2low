@@ -1,0 +1,260 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Gestion des collectivités | S²low
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Super Administrateur
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Administration
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/modules/admin_modules.php">
+                    Gestion des modules
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/groups/admin_groups.php">
+                    Gestion des groupes
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php">
+                    Gestion des collectivités
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php">
+                    Gestion des utilisateurs
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/services/admin_services.php">
+                    Gestion des services
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/utilities/index.php">
+                    Utilitaires système
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/admin/index.php">
+                    Utilitaires module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/admin/index.php">
+                    Utilitaires module helios
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/mail/index.php">
+                    MailSec
+                <li class="menu-list-title">
+                  Export des informations
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_export.php">
+                    Exports module actes
+                <li class="menu-list-title">
+                  Suivi du site
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+            <div id="display-items">
+              <h2>
+                Afficher par page
+              <ul class="pagination pagination-sm">
+                <li class="disabled">
+                  <a href="#">
+                    10
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php?count=20&page=1" title="Afficher 20  éléments par page">
+                    20
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php?count=50&page=1" title="Afficher 50  éléments par page">
+                    50
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php?count=100&page=1" title="Afficher 100  éléments par page">
+                    100
+            <div id="pages">
+              <h2>
+                Page
+              <ul class="pagination pagination-sm">
+                <li class="disabled">
+                  <a href="#">
+                    «
+                <li class="active">
+                  <a href="#" title="page courante">
+                    1
+                <li class="disabled">
+                  <a href="#">
+                    »
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              Gestion des collectivités
+            <div id="actions-area">
+              <h2>
+                Actions
+              <a class="btn btn-primary bouton" href="admin_authority_edit.php">
+                Ajouter une collectivité
+              <a class="btn btn-primary bouton" href="admin_authorities_export.php">
+                Exporter la liste des collectivités
+            <div id="filtering-area">
+              <h2>
+                Filtrage
+              <form action="admin_authorities.php" class="form-horizontal" method="get" role="form">
+                <div class="form-group">
+                  <label class="col-md-3 control-label" for="type">
+                    Type
+                  <div class="col-md-3">
+                    <select class="form-control" name="type">
+                      <option value="">
+                        Choisissez
+                      <option value="11">
+                        11 Conseil régional
+                  <label class="col-md-3 control-label" for="name-contain">
+                    Le nom contient
+                  <div class="col-md-3">
+                    <input class="form-control" id="name-contain" maxlength="25" name="name" size="20" type="text" value="">
+                <div class="form-group">
+                  <label class="col-md-3 control-label" for="actes_group">
+                    Groupe Actes
+                  <div class="col-md-3">
+                    <select class="form-control" id="actes_group" name="actes_group">
+                      <option value="">
+                        Choisissez
+                      <option value="1">
+                        Groupe de test
+                      <option value="2">
+                        second groupe
+                  <label class="col-md-3 control-label" for="helios_group">
+                    Groupe Helios
+                  <div class="col-md-3">
+                    <select class="form-control" id="helios_group" name="helios_group">
+                      <option value="">
+                        Choisissez
+                      <option value="1">
+                        Groupe de test
+                      <option value="2">
+                        second groupe
+                <div class="form-group">
+                  <label class="col-md-3 control-label" for="siret-contain">
+                    Un SIRET contient
+                  <div class="col-md-3">
+                    <input class="form-control" id="siret-contain" maxlength="25" name="siret" size="20" type="text" value="">
+                  <label class="col-md-3 control-label" for="siren">
+                    SIREN
+                  <div class="col-md-3">
+                    <input class="form-control" id="siren" maxlength="25" name="siren" size="20" type="text" value="">
+                <div class="form-group">
+                  <button class="btn btn-default col-md-offset-3 col-md-3" type="submit">
+                    Filtrer
+            <br>
+            <h2 id="liste_coll_desc">
+              Liste des collectivités
+            <div id="authority-list">
+              <table aria-describedby="liste_coll_desc" class="data-table table table-striped">
+                <thead>
+                  <tr>
+                    <th id="name">
+                      Nom
+                    <th id="actes-group">
+                      Groupe Actes
+                    <th id="helios-group">
+                      Groupe Helios
+                    <th id="authority-type">
+                      Type de collectivité
+                    <th id="address">
+                      Adresse
+                    <th id="phone">
+                      Téléphone
+                    <th id="fax">
+                      SIREN
+                    <th id="actions">
+                      Actions
+                <tbody>
+                  <tr>
+                    <td headers="name">
+                      Bourg-en-Bresse
+                    <td headers="actes-group">
+                      Groupe de test
+                    <td headers="helios-group">
+                      Groupe de test
+                    <td headers="authority-type">
+                      Région
+                    <td class="long_field" headers="address">
+                      <br>
+                    <td headers="phone">
+                    <td headers="fax">
+                      123456789
+                    <td headers="actions">
+                      <a class="icon" href="admin_authority_edit.php?id=1">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      Saint-Andre de Corcy
+                    <td headers="actes-group">
+                      Groupe de test
+                    <td headers="helios-group">
+                      Groupe de test
+                    <td headers="authority-type">
+                    <td class="long_field" headers="address">
+                      <br>
+                    <td headers="phone">
+                    <td headers="fax">
+                      999999999
+                    <td headers="actions">
+                      <a class="icon" href="admin_authority_edit.php?id=2">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+                  <tr>
+                    <td headers="name">
+                      une nouvelle authority
+                    <td headers="actes-group">
+                      Groupe de test
+                    <td headers="helios-group">
+                      Groupe de test
+                    <td headers="authority-type">
+                    <td class="long_field" headers="address">
+                      <br>
+                    <td headers="phone">
+                    <td headers="fax">
+                      123456780
+                    <td headers="actions">
+                      <a class="icon" href="admin_authority_edit.php?id=3">
+                        <img alt="image_modif" src="{WEBSITE_SSL}/custom/images/erreur.png" title="Modifier">
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="https://www.adullact.org">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

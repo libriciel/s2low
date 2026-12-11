@@ -1,0 +1,26 @@
+admin/groups/admin_group_edit.php:
+  - id: modification-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+  - id: creation-super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    query: {id: '1'}
+admin/groups/admin_group_edit_handler.php:
+  - id: creation-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {name: "Groupe d'essai", status: '1'}
+    files: {siren_file: integration_tests/GoldenMaster/fixtures/sirens.txt}
+    tables: [authority_groups, authority_group_siren, logs]
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {id: '1', name: 'Renommé', status: '1'}
+    tables: [authority_groups]

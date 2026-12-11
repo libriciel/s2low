@@ -1,0 +1,19 @@
+statut: 200
+en-têtes:
+  Content-Type: text/csv; charset=iso-8859-1
+  Content-Disposition: attachment; filename=collectivite.csv
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: fputcsv(): the $escape parameter must be provided as its default value will change in /app/class/CSVOutput.php
+  Deprecated: fputcsv(): the $escape parameter must be provided as its default value will change in /app/class/CSVOutput.php
+  Deprecated: fputcsv(): the $escape parameter must be provided as its default value will change in /app/class/CSVOutput.php
+  Deprecated: fputcsv(): the $escape parameter must be provided as its default value will change in /app/class/CSVOutput.php
+corps:
+  texte
+  Nom,"Adresse email","Numéro SIREN",Adresse,"Code Postal",Ville,"Numéro de téléphone","Numéro de fax",Département,Arrondissement,Status,"Groupe administrateur Actes","Groupe administrateur Helios",Type
+  Bourg-en-Bresse,,123456789,,,,,,001,1,1,"Groupe de test","Groupe de test",Région
+  "Saint-Andre de Corcy",email,999999999,,,,,,,,1,"Groupe de test","Groupe de test",
+  "une nouvelle authority",,123456780,,,,,,,,1,"Groupe de test","Groupe de test",
+

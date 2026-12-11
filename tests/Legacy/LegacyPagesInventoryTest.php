@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace S2low\Tests\Legacy;
 
+use IntegrationTests\GoldenMaster\ScenarioCatalog;
+use IntegrationTests\GoldenMaster\ScenarioKind;
 use PHPUnit\Framework\TestCase;
 use S2low\Legacy\LegacyClassLoader;
 use S2low\Legacy\LegacyRouteLoader;
@@ -24,9 +26,24 @@ final class LegacyPagesInventoryTest extends TestCase
         static::assertSame(
             [],
             array_values($unexpectedPages),
-            'Ces pages sont servies sans test de caractérisation : leur écrire un cas nominal et un cas de refus dans '
-            . 'integration_tests/Characterization/, la liste ' . basename(self::ALLOWLIST) . ' ne pouvant que rétrécir.'
+            'Ces pages sont servies sans test de caractérisation : leur écrire au moins un scénario nominal et un scénario de '
+            . 'refus dans integration_tests/GoldenMaster/scenarios/, la liste ' . basename(self::ALLOWLIST)
+            . ' ne pouvant que rétrécir.'
         );
+    }
+
+    public function testEveryPageWithGoldenMasterScenariosHasANominalAndARefusalScenario(): void
+    {
+        $incompletePages = [];
+        foreach ((new ScenarioCatalog())->kindsByPage() as $page => $kinds) {
+            foreach (ScenarioKind::cases() as $requiredKind) {
+                if (!in_array($requiredKind, $kinds, true)) {
+                    $incompletePages[] = "$page : aucun scénario « $requiredKind->value »";
+                }
+            }
+        }
+
+        static::assertSame([], $incompletePages);
     }
 
     public function testEveryAllowlistedPageIsStillServedWithoutCharacterizationTest(): void
@@ -43,10 +60,12 @@ final class LegacyPagesInventoryTest extends TestCase
     private function servedPagesWithoutCharacterizationTest(): array
     {
         $characterizationTests = $this->contentOfCharacterizationTests();
+        $pagesWithGoldenMaster = array_keys((new ScenarioCatalog())->kindsByPage());
 
         return array_values(array_filter(
             $this->servedPages(),
             static fn(string $page): bool => !str_contains($characterizationTests, "'/$page'")
+                && !in_array($page, $pagesWithGoldenMaster, true)
         ));
     }
 
