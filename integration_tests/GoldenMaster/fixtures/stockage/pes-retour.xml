@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<PES_Retour>
+  <EnTetePES>
+    <IdColl V="12345678900012"/>
+    <DteStr V="2026-03-12"/>
+  </EnTetePES>
+  <PES_RetourInfo>
+    <NomFic V="PESRETOUR_20260312_001"/>
+  </PES_RetourInfo>
+</PES_Retour>

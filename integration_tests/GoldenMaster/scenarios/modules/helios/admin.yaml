@@ -180,3 +180,17 @@ modules/helios/admin/transmis-non-acquitte.php:
     type: refus
     role: ADM
     given: *transactions-helios
+modules/helios/admin/responses-helios-error.php:
+  - id: une-reponse-en-erreur
+    type: nominal
+    role: SADM
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+    note: un seul fichier, la page les liste dans l'ordre du répertoire
+  - id: aucune-reponse-en-erreur
+    type: nominal
+    role: SADM
+    stockage: {}
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}

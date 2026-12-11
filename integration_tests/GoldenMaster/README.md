@@ -33,6 +33,44 @@ requête, et sa réponse normalisée doit être identique à une référence enr
 4. Enregistrer les références (ci-dessous), **les relire une à une**, puis rejouer sans la variable : tout doit
    passer, deux fois de suite.
 
+## Page qui lit ou écrit des fichiers stockés
+
+En test, le stockage objet (S3, Swift) est désactivé : les pages lisent et écrivent sur le disque, sous
+`WORKSPACE_DIRECTORY` (`/data/tdt-workspace/`, constantes `HELIOS_RESPONSES_ROOT`, `ACTES_FILES_UPLOAD_ROOT`…) et sous
+le paramètre Symfony `app.actes.files_upload_root` (`/tmp` en test, lu par les résolveurs `app.localFileResolver.*`
+des enveloppes Actes). Le scénario déclare les fichiers présents avant la requête :
+
+```yaml
+modules/helios/helios_download_acquit.php:
+  - id: acquit-de-sa-transaction
+    type: nominal
+    role: USER
+    query: {id: '104'}
+    given: [...]                         # la ligne qui désigne le fichier (helios_transactions.acquit_filename…)
+    stockage:                            # destination, préfixée par sa racine : fichier d'origine, depuis la racine du projet
+      '{WORKSPACE_DIRECTORY}/helios/response/ACQUIT_104.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml
+```
+
+`stockage: {}` observe le stockage sans rien y déposer (page qui écrit, fichier absent). La référence gagne alors :
+
+- `fichier envoyé` quand la réponse porte un `Content-Disposition` : taille et SHA-256 des octets envoyés. Le corps
+  normalisé ne suffit pas : la forme canonique d'un XML ignore l'encodage et les blancs hors de l'élément racine, une
+  régression qui ajoute un octet au fichier servi ne s'y verrait pas. Type et nom sont dans `en-têtes`.
+- `stockage` : chaque fichier que la page a créé ou modifié (`écrit`, avec taille et SHA-256) ou supprimé, chemin
+  préfixé par sa racine ; `(aucun changement)` sinon. C'est une différence entre l'état avant et après la requête
+  (fichiers déposés compris), sur tout `WORKSPACE_DIRECTORY` et, sous `app.actes.files_upload_root` (`/tmp` en test,
+  partagé avec tout le système : caches, autres outils), sur le seul dossier de premier niveau de chaque fichier déposé.
+  Un fichier compte comme écrit si son contenu ou sa date de modification change : une page qui réécrit un fichier à
+  l'identique est vue. Comme `filemtime()` compte en secondes, les fichiers modifiés dans les deux secondes qui précèdent
+  la requête (les fichiers déposés) sont vieillis de deux secondes avant elle.
+
+Après le scénario, le harnais remet ces dossiers dans leur état d'avant le scénario (contenu et date des fichiers,
+fichiers et dossiers créés retirés). Il faut les deux : les autres tests d'intégration laissent des fichiers sous
+`WORKSPACE_DIRECTORY` (`helios/temp/retour.xml`, enveloppes datées du jour…), et un fichier laissé là par un scénario
+change ce que voit le suivant selon l'ordre d'exécution. La référence ne liste donc que des différences ; une page qui
+énumère tout un répertoire (`responses-helios-error`) se joue avec un seul fichier déposé dans un répertoire que les
+autres tests n'alimentent pas.
+
 ## Enregistrer ou régénérer une référence
 
 Dans le conteneur `app` :
@@ -107,7 +145,8 @@ Corps, selon `Content-Type` :
   textes resserrés, nœuds blancs et commentaires écartés, `pre` et `textarea` gardés tels quels. Le prologue
   `<?xml ?>` des gabarits legacy est lu comme un commentaire. Une réécriture en Twig qui ne change pas ce
   qu'affiche le navigateur garde la même forme.
-- CSV et texte : tel quel ; JSON : réindenté ; XML : forme canonique C14N.
+- CSV et texte : tel quel ; JSON : réindenté ; XML : forme canonique C14N (un XML mal formé est rendu tel quel, précédé
+  de « XML invalide »).
 - ZIP : liste des entrées avec taille et CRC (une archive date ses entrées) ; tout autre type, PDF compris :
   taille et empreinte SHA-256. Aucune de ces deux règles n'a encore rencontré de cas réel dans `admin/` : si une
   empreinte varie entre deux exécutions sans changement de code (PDF horodaté), ne pas l'élargir au jugé : laisser

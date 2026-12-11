@@ -1,0 +1,15 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="retour.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <get_retour><id>999</id><resultat>KO</resultat><message>retour id n'est pas correcte</message></get_retour>
+fichier envoyé:
+  140 octets sha256 b9e253fbd37d4607701041ea0425aaf30ebb3150aa83433d7dcdf16ea00b3919
+stockage:
+  écrit {WORKSPACE_DIRECTORY}/helios/temp/retour.xml 140 octets sha256 b9e253fbd37d4607701041ea0425aaf30ebb3150aa83433d7dcdf16ea00b3919

@@ -31,7 +31,7 @@ final readonly class BodyNormalizer
             in_array($mediaType, ['application/xml', 'text/xml'], true) => "xml\n" . $this->xml($body),
             in_array($mediaType, ['text/csv', 'text/plain'], true) => "texte\n" . $this->text($body),
             $mediaType === 'application/zip' => "zip\n" . $this->zip($body),
-            default => 'binaire ' . $this->fingerprint($body),
+            default => 'binaire ' . self::fingerprint($body),
         };
     }
 
@@ -47,7 +47,7 @@ final readonly class BodyNormalizer
     {
         $document = new DOMDocument();
         $document->preserveWhiteSpace = false;
-        if (!$document->loadXML($body)) {
+        if (!$document->loadXML($body, LIBXML_NOERROR | LIBXML_NOWARNING)) {
             return 'XML invalide, ' . $this->text($body);
         }
         $document->formatOutput = true;
@@ -62,7 +62,7 @@ final readonly class BodyNormalizer
     private function text(string $body): string
     {
         if (!mb_check_encoding($body, 'UTF-8')) {
-            return 'non UTF-8, ' . $this->fingerprint($body);
+            return 'non UTF-8, ' . self::fingerprint($body);
         }
 
         return $body;
@@ -77,7 +77,7 @@ final readonly class BodyNormalizer
         try {
             $archive = new ZipArchive();
             if ($archive->open($path) !== true) {
-                return 'archive illisible, ' . $this->fingerprint($body);
+                return 'archive illisible, ' . self::fingerprint($body);
             }
             $entries = [];
             for ($index = 0; $index < $archive->numFiles; $index++) {
@@ -93,7 +93,7 @@ final readonly class BodyNormalizer
         }
     }
 
-    private function fingerprint(string $body): string
+    public static function fingerprint(string $body): string
     {
         return strlen($body) . ' octets sha256 ' . hash('sha256', $body);
     }

@@ -39,10 +39,7 @@ modules/actes/admin/responses-actes-error.php
 modules/helios/admin/analyse-response.php
 modules/helios/admin/delete-response.php
 modules/helios/admin/download-response.php
-modules/helios/admin/responses-helios-error.php
-modules/helios/api/helios_get_retour.php
 modules/helios/api/helios_importer_fichier.php
-modules/helios/helios_download_acquit.php
 modules/helios/helios_download_file.php
 modules/helios/helios_download_response.php
 modules/helios/helios_script_reception.php

@@ -33,6 +33,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         SQL;
 
     private int $outputBufferLevel;
+    private ?StorageObserver $storage = null;
 
     protected function setUp(): void
     {
@@ -47,6 +48,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             ob_end_clean();
         }
         $_FILES = [];
+        $this->storage?->restore();
         parent::tearDown();
     }
 
@@ -66,8 +68,9 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         $frontController = $this->recordRedirects();
 
         $this->play($scenario);
+        $observations = $this->observations();
 
-        $actual = $this->recordOf($scenario, $frontController);
+        $actual = $this->recordOf($scenario, $frontController, $observations);
         $referencePath = ScenarioCatalog::REFERENCES_DIR . '/' . $scenario->referencePath();
         if (getenv(self::UPDATE_VARIABLE) === '1') {
             $this->writeReference($referencePath, $actual);
@@ -92,6 +95,25 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         foreach ($scenario->given as $statement) {
             $this->sqlQuery->query($statement);
         }
+        if ($scenario->storedFiles !== null) {
+            $this->storage = new StorageObserver(WORKSPACE_DIRECTORY, [
+                'WORKSPACE_DIRECTORY' => WORKSPACE_DIRECTORY,
+                'app.actes.files_upload_root' => (string)self::getContainer()->getParameter('app.actes.files_upload_root'),
+            ]);
+            $this->storage->placeFiles($scenario->storedFiles, $this->projectDir);
+        }
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function observations(): array
+    {
+        if ($this->storage === null) {
+            return [];
+        }
+
+        return ['stockage' => $this->storage->changes()];
     }
 
     private function recordRedirects(): RedirectRecordingFrontController
@@ -119,12 +141,18 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         return ['name' => basename($path), 'type' => 'application/octet-stream', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => filesize($path)];
     }
 
-    private function recordOf(Scenario $scenario, RedirectRecordingFrontController $frontController): string
+    /**
+     * @param array<string, list<string>> $observations
+     */
+    private function recordOf(Scenario $scenario, RedirectRecordingFrontController $frontController, array $observations): string
     {
         $response = $this->client->getResponse();
         $output = TestModeOutput::parse((string)$response->getContent());
         $headers = $this->significantHeaders($response, $output, $frontController);
         $statusCode = $this->statusCode($response, $headers);
+        if ($this->storage !== null && isset($headers['Content-Disposition'])) {
+            $observations = ['fichier envoyé' => [BodyNormalizer::fingerprint($output->body)], ...$observations];
+        }
 
         $record = new PageRecord(
             $statusCode,
@@ -134,6 +162,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             $output->diagnostics,
             $this->body($statusCode, $headers, $output),
             $this->tables($scenario),
+            $observations,
         );
 
         return EnvironmentMarkers::apply($record->toText());

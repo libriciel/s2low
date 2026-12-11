@@ -1,0 +1,15 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="ACQUIT_104.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <PES_ACQUIT><EnTetePES><IdColl V="12345678900012"></IdColl><DteStr V="2020-03-15"></DteStr></EnTetePES><ACQUIT><ElementACQUIT><NomFic V="PESALR2_000000000_20200314_005"></NomFic><EtatAck V="1"></EtatAck></ElementACQUIT></ACQUIT></PES_ACQUIT>
+fichier envoyé:
+  300 octets sha256 49127cd179accf83192dd6224b1ab05416991e3e6c9964ede81d21345e4c6220
+stockage:
+  (aucun changement)

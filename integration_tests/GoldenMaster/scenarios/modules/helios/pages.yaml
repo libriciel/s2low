@@ -455,3 +455,33 @@ modules/helios/helios_fichier_import.php:
     type: refus
     role: USER
     given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 2"]
+modules/helios/helios_download_acquit.php:
+  - id: acquit-de-sa-transaction
+    type: nominal
+    role: USER
+    query: {id: '104'}
+    given: *donnees
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response/ACQUIT_104.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+  - id: acquit-absent-du-stockage
+    type: nominal
+    role: USER
+    query: {id: '104'}
+    given: *donnees
+    stockage: {}
+  - id: transaction-sans-acquit
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees
+    stockage: {}
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *donnees
+    stockage: {}
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '104'}
+    given: *donnees

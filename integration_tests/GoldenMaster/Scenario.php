@@ -11,7 +11,7 @@ final readonly class Scenario
 {
     public const string ANONYMOUS = 'anonyme';
 
-    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'note'];
+    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'stockage', 'note'];
     private const array METHODS = ['GET', 'POST'];
     private const string ID_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
     private const string TABLE_PATTERN = '/^[a-z_][a-z0-9_]*$/';
@@ -27,6 +27,7 @@ final readonly class Scenario
         public array $files,
         public array $given,
         public array $tables,
+        public ?array $storedFiles,
     ) {
         if (preg_match(self::ID_PATTERN, $id) !== 1) {
             throw new InvalidArgumentException("$page : identifiant de scénario « $id » invalide (minuscules, chiffres et tirets)");
@@ -42,6 +43,11 @@ final readonly class Scenario
         foreach ($given as $statement) {
             if (!is_string($statement)) {
                 throw new InvalidArgumentException("$page#$id : « given » est une liste de requêtes SQL");
+            }
+        }
+        foreach ($storedFiles ?? [] as $destination => $fixture) {
+            if (!is_string($destination) || !is_string($fixture)) {
+                throw new InvalidArgumentException("$page#$id : « stockage » associe chaque destination au fichier d'origine");
             }
         }
         foreach ([...$query, ...$form, ...$files] as $value) {
@@ -75,6 +81,7 @@ final readonly class Scenario
             $declaration['files'] ?? [],
             $declaration['given'] ?? [],
             $declaration['tables'] ?? [],
+            array_key_exists('stockage', $declaration) ? ($declaration['stockage'] ?? []) : null,
         );
     }
 

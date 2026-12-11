@@ -15,6 +15,7 @@ final readonly class PageRecord
      * @param array<string, list<string>> $tables
      * @param list<string> $interceptedErrors
      * @param list<string> $diagnostics
+     * @param array<string, list<string>> $observations sections propres aux scénarios qui les déclarent (stockage…)
      */
     public function __construct(
         private int $statusCode,
@@ -24,6 +25,7 @@ final readonly class PageRecord
         private array $diagnostics,
         private string $body,
         private array $tables,
+        private array $observations = [],
     ) {
     }
 
@@ -41,6 +43,9 @@ final readonly class PageRecord
             $this->section('diagnostics PHP', $this->diagnostics),
             $this->section('corps', explode("\n", $this->body)),
         ];
+        foreach ($this->observations as $title => $lines) {
+            $sections[] = $this->section($title, $lines);
+        }
         foreach ($this->tables as $table => $rows) {
             $sections[] = $this->section("table $table", $rows);
         }
