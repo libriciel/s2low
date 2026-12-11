@@ -1,0 +1,21 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées:
+  Undefined variable $messageAdmin
+diagnostics PHP: (aucun)
+corps:
+  html
+  <html>
+    <head>
+    <body>
+      <h1 id="message_desc">
+        Message d'urgence
+      <p id="back-transaction-btn">
+        <a class="btn btn-default" href="/admin/message/">
+          Revenir à la liste des messages
+        <br>
+      <h2>
+        Message :

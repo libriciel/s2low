@@ -1,0 +1,105 @@
+# Message 100 en cours de rédaction, 101 publié, 102 retiré ; dates fixes pour que l'affichage ne dépende pas du jour.
+admin/message/index.php:
+  - id: liste-super-admin
+    type: nominal
+    role: SADM
+    given: &messages
+      - >-
+        INSERT INTO message_admin(titre, message, niveau, user_id, is_publie, date_publication, user_id_publieur, is_retire, date_retrait, user_id_retireur) VALUES
+        ('Maintenance prévue', 'La plateforme sera **indisponible** samedi.', 2, 1, false, NULL, NULL, false, NULL, NULL),
+        ('Nouvelle version', 'Voir les notes de version.', 1, 1, true, '2026-01-10 09:00:00+01', 1, false, NULL, NULL),
+        ('Incident résolu', 'Retour à la normale.', 3, 1, true, '2025-12-01 08:00:00+01', 1, true, '2025-12-02 18:30:00+01', 1)
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    given: *messages
+admin/message/detail.php:
+  - id: message-publie
+    type: nominal
+    role: SADM
+    query: {message_id: '101'}
+    given: *messages
+  - id: message-retire
+    type: nominal
+    role: SADM
+    query: {message_id: '102'}
+    given: *messages
+  - id: message-inconnu
+    type: nominal
+    role: SADM
+    query: {message_id: '999'}
+    given: *messages
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    query: {message_id: '101'}
+    given: *messages
+admin/message/message_edit.php:
+  - id: nouveau-message
+    type: nominal
+    role: SADM
+  - id: message-en-cours-de-redaction
+    type: nominal
+    role: SADM
+    query: {message_id: '100'}
+    given: *messages
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    query: {message_id: '100'}
+    given: *messages
+admin/message/do_message_edit.php:
+  - id: creation
+    type: nominal
+    role: SADM
+    method: POST
+    form: {titre: 'Coupure réseau', message: 'Prévue *mardi*.', niveau: '3'}
+    given: *messages
+    tables: [message_admin]
+  - id: modification-en-cours-de-redaction
+    type: nominal
+    role: SADM
+    method: POST
+    form: {message_id: '100', titre: 'Maintenance décalée', message: 'Dimanche.', niveau: '1'}
+    given: *messages
+    tables: [message_admin]
+  - id: modification-message-publie
+    type: nominal
+    role: SADM
+    method: POST
+    form: {message_id: '101', titre: 'Autre titre', message: 'Autre texte.', niveau: '1'}
+    given: *messages
+    tables: [message_admin]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {titre: 'Coupure réseau', message: 'Prévue mardi.', niveau: '3'}
+    given: *messages
+    tables: [message_admin]
+admin/message/message_publier.php:
+  - id: publication-remplace-le-message-publie
+    type: nominal
+    role: SADM
+    query: {message_id: '100'}
+    given: *messages
+    tables: [message_admin]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    query: {message_id: '100'}
+    given: *messages
+    tables: [message_admin]
+admin/message/message_retirer.php:
+  - id: retrait
+    type: nominal
+    role: SADM
+    query: {message_id: '101'}
+    given: *messages
+    tables: [message_admin]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    query: {message_id: '101'}
+    given: *messages
+    tables: [message_admin]

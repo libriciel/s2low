@@ -2,12 +2,6 @@ admin/ancien_systeme_notif.php
 admin/authorities/admin_authority_delete.php
 admin/authorities/admin_authority_sae_test_connexion.php
 admin/index.php
-admin/message/detail.php
-admin/message/do_message_edit.php
-admin/message/index.php
-admin/message/message_edit.php
-admin/message/message_publier.php
-admin/message/message_retirer.php
 admin/pas-de-sae.php
 admin/stats-sae-actes.php
 admin/stats-sae-helios.php

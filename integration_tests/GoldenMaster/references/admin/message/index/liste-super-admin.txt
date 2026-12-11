@@ -1,0 +1,39 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées:
+  Undefined variable $message_list
+diagnostics PHP: (aucun)
+corps:
+  html
+  <html>
+    <head>
+    <body>
+      <h1>
+        Message d'urgence
+      <p id="back-transaction-btn">
+        <a class="btn btn-default" href="/admin/index.php">
+          Retour
+        <br>
+      <h2>
+        Actions
+      <div id="actions_area">
+        <a class="btn btn-primary" href="/admin/message/message_edit.php">
+          Nouveau message
+      <h2 id="list_desc">
+        Liste des messages
+      <div id="authority-list">
+        <table aria-describedby="list_desc" class="data-table table table-striped">
+          <thead>
+            <tr>
+              <th scope="col">
+                Titre
+              <th scope="col">
+                Etat
+              <th scope="col">
+                Date de publication
+              <th scope="col">
+                Date de retrait
+          <tbody>
