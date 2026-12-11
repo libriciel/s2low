@@ -79,10 +79,7 @@ modules/helios/helios_download_acquit.php
 modules/helios/helios_download_file.php
 modules/helios/helios_download_response.php
 modules/helios/helios_fichier_import.php
-modules/helios/helios_retour.php
 modules/helios/helios_script_reception.php
-modules/helios/helios_stats.php
-modules/helios/helios_stats_transaction.php
 modules/helios/helios_transac_archiver.php
 modules/helios/helios_transac_change_status_sae.php
 modules/helios/helios_transac_change_status_sae_bulk.php
@@ -91,11 +88,9 @@ modules/helios/helios_transac_delete.php
 modules/helios/helios_transac_rollback.php
 modules/helios/helios_transac_send_sae.php
 modules/helios/helios_transac_set_error.php
-modules/helios/helios_transac_show.php
 modules/helios/helios_transac_submit.php
 modules/helios/helios_transac_validate_pes_aller.php
 modules/helios/helios_transac_verif_sae.php
-modules/helios/index.php
 modules/mail/api/detail-mail.php
 modules/mail/api/version.php
 modules/mail/export_contacts.php

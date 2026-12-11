@@ -1,0 +1,159 @@
+# Transactions de 2020 (jamais « du mois » ni « de l'année »). 100 transmise, 102 postée, 103 en attente de postage, 104 acquittée :
+# utilisateur 13 (collectivité 1) ; 101 transmise de l'utilisateur 51 (collectivité 2). Retours 100 (collectivité 1) et 101 (collectivité 2).
+modules/helios/index.php:
+  - id: utilisateur-simple
+    type: nominal
+    role: USER
+    query: &periode {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31'}
+    given: &donnees
+      - "INSERT INTO helios_status(id, name) VALUES (2, 'En attente'), (3, 'Transmis'), (4, 'Acquitté'), (14, 'En attente de postage')"
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id, acquit_filename) VALUES
+        (100, 13, 'PESALR2_000000000_20200310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2020-03-10 10:00:00+01', 'PESALR2_000000000_20200310_001', 3, 1, NULL),
+        (101, 51, 'PESALR2_000000000_20200311_002.xml', 4096, '987654321', 'fedcba9876543210fedcba9876543210fedcba98', '2020-03-11 11:00:00+01', 'PESALR2_000000000_20200311_002', 3, 2, NULL),
+        (102, 13, 'PESALR2_000000000_20200312_003.xml', 1024, '123456789', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '2020-03-12 09:00:00+01', 'PESALR2_000000000_20200312_003', 1, 1, NULL),
+        (103, 13, 'PESALR2_000000000_20200313_004.xml', 1024, '123456789', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '2020-03-13 09:00:00+01', 'PESALR2_000000000_20200313_004', 14, 1, NULL),
+        (104, 13, 'PESALR2_000000000_20200314_005.xml', 3072, '123456789', 'cccccccccccccccccccccccccccccccccccccccc', '2020-03-14 09:00:00+01', 'PESALR2_000000000_20200314_005', 4, 1, 'ACQUIT_104.xml')
+      - >-
+        INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES
+        (100, 1, '2020-03-10 09:59:00+01', 'Posté'), (100, 3, '2020-03-10 10:05:00+01', 'Transmis'),
+        (101, 1, '2020-03-11 10:59:00+01', 'Posté'), (101, 3, '2020-03-11 11:05:00+01', 'Transmis'),
+        (102, 1, '2020-03-12 09:00:00+01', 'Posté'),
+        (103, 14, '2020-03-13 09:00:00+01', 'En attente de postage'),
+        (104, 1, '2020-03-14 08:50:00+01', 'Posté'), (104, 3, '2020-03-14 09:05:00+01', 'Transmis'), (104, 4, '2020-03-15 09:00:00+01', 'Acquitté')
+      - >-
+        INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES
+        (100, '123456789', 'PESRETOUR_20200312_001.xml', '2020-03-12 08:00:00+01', 0, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024),
+        (101, '987654321', 'PESRETOUR_20200313_002.xml', '2020-03-13 08:30:00+01', 0, 2, '98765432100012', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 2048)
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    query: *periode
+    given: *donnees
+  - id: super-admin
+    type: nominal
+    role: SADM
+    query: *periode
+    given: *donnees
+  - id: administrateur-de-groupe
+    type: nominal
+    role: GADM
+    query: *periode
+    given: *donnees
+  - id: filtre-statut-transmis
+    type: nominal
+    role: SADM
+    query: {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31', status: '3'}
+    given: *donnees
+  - id: tri-et-pagination
+    type: nominal
+    role: SADM
+    query: {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31', order: filename, sortway: asc, count: '2', page: '2'}
+    given: *donnees
+  - id: aucune-transaction
+    type: nominal
+    role: USER
+    query: *periode
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: *periode
+modules/helios/helios_stats.php:
+  - id: utilisateur-simple
+    type: nominal
+    role: USER
+    given: *donnees
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    given: *donnees
+  - id: super-admin
+    type: nominal
+    role: SADM
+    given: *donnees
+  - id: administrateur-de-groupe
+    type: nominal
+    role: GADM
+    given: *donnees
+  - id: refus-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+  - id: refus-module-inactif
+    type: refus
+    role: SADM
+    given: ["UPDATE modules SET status = 0 WHERE name = 'helios'"]
+modules/helios/helios_stats_transaction.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+    given: *donnees
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    given: *donnees
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    given: *donnees
+modules/helios/helios_retour.php:
+  - id: retours-de-la-collectivite
+    type: nominal
+    role: USER
+    given: *donnees
+  - id: super-admin
+    type: nominal
+    role: SADM
+    given: *donnees
+  - id: filtre-statut-non-lu
+    type: nominal
+    role: USER
+    query: {status: '0'}
+    given: *donnees
+  - id: aucun-retour
+    type: nominal
+    role: USER
+  - id: refus-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+modules/helios/helios_transac_show.php:
+  - id: transaction-transmise
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees
+  - id: transaction-acquittee
+    type: nominal
+    role: USER
+    query: {id: '104'}
+    given: *donnees
+  - id: transaction-en-attente-de-postage
+    type: nominal
+    role: USER
+    query: {id: '103'}
+    given: *donnees
+  - id: super-admin
+    type: nominal
+    role: SADM
+    query: {id: '100'}
+    given: *donnees
+  - id: transaction-inconnue
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *donnees
+  - id: sans-identifiant
+    type: nominal
+    role: USER
+    given: *donnees
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *donnees
+  - id: refus-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    query: {id: '100'}
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
