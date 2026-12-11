@@ -1,0 +1,95 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tedetis : Helios - Import d'une enveloppe
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+      <script type="text/javascript">
+        //<![CDATA[ var progress_bar = new Image(); progress_bar.src = "/custom/images/progress_bar.gif"; //]]>
+      <script src="/javascript/validateform.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Utilisateur
+                <div class="menu-affiliation">
+                  <span class="menu-affiliation-text">
+                    <span class="menu-affiliation-caption">
+                      Groupe Actes / Helios
+                    <span class="menu-affiliation-name">
+                      Groupe de test
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li class="menu-list-title">
+                  Suivi
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              Helios - Dématérialisation de documents comptables
+            <p id="back-transaction-btn">
+              <a class="btn btn-default" href="{WEBSITE_SSL}/modules/helios/index.php">
+                Retour liste transactions
+            <h2 id="import_desc">
+              Import d'un fichier
+            <form action="/modules/helios/helios_script_reception.php" class="form-horizontal import-file-form form col-md-offset-1" enctype="multipart/form-data" method="POST">
+              <table aria-describedby="import_desc" class="data-table table table-striped">
+                <tbody>
+                  <tr>
+                    <th scope="col">
+                      <label class="control-label" for="enveloppe">
+                        Fichier XML
+                    <td>
+                      <input accept=".xml" class="" id="enveloppe" name="enveloppe" type="file">
+                  <tr>
+                    <th scope="col">
+                    <td>
+                      <button class="btn btn-primary" type="submit" value="">
+                        Importer le fichier
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="{WEBMASTER}">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

@@ -6,22 +6,22 @@ modules/helios/index.php:
     role: USER
     query: &periode {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31'}
     given: &donnees
-      - "INSERT INTO helios_status(id, name) VALUES (2, 'En attente'), (3, 'Transmis'), (4, 'Acquitté'), (14, 'En attente de postage')"
-      - >-
+      - &d-statuts "INSERT INTO helios_status(id, name) VALUES (2, 'En attente'), (3, 'Transmis'), (4, 'Acquitté'), (14, 'En attente de postage')"
+      - &d-transactions >-
         INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id, acquit_filename) VALUES
         (100, 13, 'PESALR2_000000000_20200310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2020-03-10 10:00:00+01', 'PESALR2_000000000_20200310_001', 3, 1, NULL),
         (101, 51, 'PESALR2_000000000_20200311_002.xml', 4096, '987654321', 'fedcba9876543210fedcba9876543210fedcba98', '2020-03-11 11:00:00+01', 'PESALR2_000000000_20200311_002', 3, 2, NULL),
         (102, 13, 'PESALR2_000000000_20200312_003.xml', 1024, '123456789', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '2020-03-12 09:00:00+01', 'PESALR2_000000000_20200312_003', 1, 1, NULL),
         (103, 13, 'PESALR2_000000000_20200313_004.xml', 1024, '123456789', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', '2020-03-13 09:00:00+01', 'PESALR2_000000000_20200313_004', 14, 1, NULL),
         (104, 13, 'PESALR2_000000000_20200314_005.xml', 3072, '123456789', 'cccccccccccccccccccccccccccccccccccccccc', '2020-03-14 09:00:00+01', 'PESALR2_000000000_20200314_005', 4, 1, 'ACQUIT_104.xml')
-      - >-
+      - &d-workflow >-
         INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES
         (100, 1, '2020-03-10 09:59:00+01', 'Posté'), (100, 3, '2020-03-10 10:05:00+01', 'Transmis'),
         (101, 1, '2020-03-11 10:59:00+01', 'Posté'), (101, 3, '2020-03-11 11:05:00+01', 'Transmis'),
         (102, 1, '2020-03-12 09:00:00+01', 'Posté'),
         (103, 14, '2020-03-13 09:00:00+01', 'En attente de postage'),
         (104, 1, '2020-03-14 08:50:00+01', 'Posté'), (104, 3, '2020-03-14 09:05:00+01', 'Transmis'), (104, 4, '2020-03-15 09:00:00+01', 'Acquitté')
-      - >-
+      - &d-retours >-
         INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES
         (100, '123456789', 'PESRETOUR_20200312_001.xml', '2020-03-12 08:00:00+01', 0, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024),
         (101, '987654321', 'PESRETOUR_20200313_002.xml', '2020-03-13 08:30:00+01', 0, 2, '98765432100012', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 2048)
@@ -157,3 +157,297 @@ modules/helios/helios_transac_show.php:
     role: USER
     query: {id: '100'}
     given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+modules/helios/helios_transac_set_error.php:
+  - id: passage-en-erreur
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '100', message: 'Erreur constatée'}
+    given: *donnees
+    tables: [helios_transactions, helios_transactions_workflow, logs]
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '100', message: 'Erreur constatée'}
+    given: *donnees
+    tables: [helios_transactions, helios_transactions_workflow]
+modules/helios/helios_transac_delete.php:
+  - id: suppression
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '102'}
+    given: *donnees
+    tables: [helios_transactions, helios_transactions_workflow, logs]
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '102'}
+    given: *donnees
+    tables: [helios_transactions, helios_transactions_workflow]
+modules/helios/helios_transac_submit.php:
+  - id: transaction-en-attente-de-postage
+    type: nominal
+    role: USER
+    method: POST
+    form: {id: '103'}
+    given: *donnees
+    tables: [helios_transactions, helios_transactions_workflow, logs]
+  - id: transaction-dans-un-autre-etat
+    type: nominal
+    role: USER
+    method: POST
+    form: {id: '100'}
+    given: *donnees
+    tables: [helios_transactions_workflow]
+  - id: sans-identifiant
+    type: nominal
+    role: USER
+    method: POST
+    given: *donnees
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '101'}
+    given: *donnees
+    tables: [helios_transactions_workflow]
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '103'}
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 2"]
+modules/helios/helios_transac_rollback.php:
+  - id: retour-a-l-etat-poste
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '100'}
+    given: *donnees
+    tables: [helios_transactions, helios_transactions_workflow]
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '100'}
+    given: *donnees
+    tables: [helios_transactions, helios_transactions_workflow]
+modules/helios/helios_change_status_retour.php:
+  - id: retour-lu
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees
+    tables: [helios_retour]
+  - id: sans-identifiant
+    type: nominal
+    role: USER
+    given: *donnees
+    tables: [helios_retour]
+  - id: retour-inconnu
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *donnees
+    tables: [helios_retour]
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    query: {id: '100'}
+    given: *donnees
+    tables: [helios_retour]
+modules/helios/helios_transac_close.php:
+  - id: archivage-d-une-transaction
+    type: nominal
+    role: SADM
+    method: POST
+    form: {liste_id: ['104']}
+    given: [*d-statuts, *d-transactions, *d-workflow, "UPDATE authorities SET pastell_url = 'https://pastell.exemple.invalid', pastell_id_e = 12 WHERE id = 1"]
+    tables: [helios_transactions, helios_transactions_workflow, logs]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {liste_id: ['103']}
+modules/helios/helios_transac_archiver.php:
+  - id: archivage
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '104'}
+    given: [*d-statuts, *d-transactions, *d-workflow, "UPDATE authorities SET pastell_url = 'https://pastell.exemple.invalid', pastell_id_e = 12 WHERE id = 1"]
+    tables: [helios_transactions, helios_transactions_workflow, logs]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {id: '104'}
+modules/helios/helios_transac_change_status_sae.php:
+  - id: acceptation-par-le-sae
+    type: nominal
+    role: ADM
+    method: POST
+    form: {transaction_id: '105', status_id: '10'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+    tables: [helios_transactions, helios_transactions_workflow]
+  - id: transition-impossible
+    type: nominal
+    role: ADM
+    method: POST
+    form: {transaction_id: '105', status_id: '4'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+    tables: [helios_transactions_workflow]
+  - id: transaction-inconnue
+    type: nominal
+    role: ADM
+    method: POST
+    form: {transaction_id: '999', status_id: '10'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+  - id: sans-transaction
+    type: nominal
+    role: ADM
+    method: POST
+    form: {status_id: '10'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+  - id: acceptation-en-mode-api
+    type: nominal
+    role: ADM
+    method: POST
+    query: {api: '1'}
+    form: {transaction_id: '105', status_id: '10'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+    tables: [helios_transactions_workflow]
+  - id: transition-impossible-en-mode-api
+    type: nominal
+    role: ADM
+    method: POST
+    query: {api: '1'}
+    form: {transaction_id: '105', status_id: '4'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: POST
+    form: {transaction_id: '105', status_id: '10'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+    tables: [helios_transactions_workflow]
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {transaction_id: '101', status_id: '10'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+    tables: [helios_transactions_workflow]
+modules/helios/helios_transac_change_status_sae_bulk.php:
+  - id: acceptation-en-masse
+    type: nominal
+    role: SADM
+    method: POST
+    form: {authority_id: '1', status_id_from: '19', status_id_to: '10'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+    tables: [helios_transactions, helios_transactions_workflow]
+  - id: action-impossible
+    type: nominal
+    role: SADM
+    method: POST
+    form: {authority_id: '1', status_id_from: '4', status_id_to: '10'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+    tables: [helios_transactions_workflow]
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {authority_id: '1', status_id_from: '19', status_id_to: '10'}
+    given:
+      - *d-statuts
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id) VALUES
+        (105, 13, 'PESALR2_000000000_20200316_006.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddddd', '2020-03-16 09:00:00+01', 'PESALR2_000000000_20200316_006', 19, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (105, 19, '2020-03-16 09:30:00+01', 'En attente de l''envoi au SAE')"
+    tables: [helios_transactions_workflow]
+modules/helios/helios_fichier_import.php:
+  - id: formulaire-d-import
+    type: nominal
+    role: USER
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 2"]

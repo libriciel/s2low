@@ -1,0 +1,14 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Changement d'état effectué avec succès"
+exceptions interceptées:
+  Message : Changement d&#039;état effectué avec succès
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table helios_retour:
+  {"id":100,"siren":"123456789","filename":"PESRETOUR_20200312_001.xml","date":"2020-03-12 08:00:00+01","status":1,"authority_id":1,"siret":"12345678900012","sha1":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","is_in_cloud":false,"not_available":false,"file_size":1024}
+  {"id":101,"siren":"987654321","filename":"PESRETOUR_20200313_002.xml","date":"2020-03-13 08:30:00+01","status":0,"authority_id":2,"siret":"98765432100012","sha1":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","is_in_cloud":false,"not_available":false,"file_size":2048}

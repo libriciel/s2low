@@ -1,0 +1,21 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Accès refusé"
+exceptions interceptées:
+  Message : Accès refusé
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table helios_transactions_workflow:
+  {"id":100,"transaction_id":100,"status_id":1,"date":"2020-03-10 09:59:00+01","message":"Posté"}
+  {"id":101,"transaction_id":100,"status_id":3,"date":"2020-03-10 10:05:00+01","message":"Transmis"}
+  {"id":102,"transaction_id":101,"status_id":1,"date":"2020-03-11 10:59:00+01","message":"Posté"}
+  {"id":103,"transaction_id":101,"status_id":3,"date":"2020-03-11 11:05:00+01","message":"Transmis"}
+  {"id":104,"transaction_id":102,"status_id":1,"date":"2020-03-12 09:00:00+01","message":"Posté"}
+  {"id":105,"transaction_id":103,"status_id":14,"date":"2020-03-13 09:00:00+01","message":"En attente de postage"}
+  {"id":106,"transaction_id":104,"status_id":1,"date":"2020-03-14 08:50:00+01","message":"Posté"}
+  {"id":107,"transaction_id":104,"status_id":3,"date":"2020-03-14 09:05:00+01","message":"Transmis"}
+  {"id":108,"transaction_id":104,"status_id":4,"date":"2020-03-15 09:00:00+01","message":"Acquitté"}

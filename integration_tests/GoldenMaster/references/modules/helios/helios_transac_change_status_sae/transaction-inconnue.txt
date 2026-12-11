@@ -1,0 +1,11 @@
+statut: 302
+en-têtes:
+  Location: /
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Cette transaction n'existe pas"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
