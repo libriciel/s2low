@@ -1,0 +1,20 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Accès refusé"
+exceptions interceptées:
+  Message : Accès refusé
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table actes_batches:
+  {"id":100,"user_id":13,"submission_date":"2020-03-10 10:00:00+01","storage_dir":"lot_100","description":"Délibérations de mars","num_prefix":"DE","next_suffix":3}
+  {"id":101,"user_id":5,"submission_date":"2020-03-11 10:00:00+01","storage_dir":"lot_101","description":"Arrêtés d'un collègue","num_prefix":"AR","next_suffix":1}
+  {"id":102,"user_id":51,"submission_date":"2020-04-11 10:00:00+02","storage_dir":"lot_102","description":"Lot de l'autre collectivité","num_prefix":"XX","next_suffix":1}
+  {"id":103,"user_id":13,"submission_date":"2020-05-12 10:00:00+02","storage_dir":"lot_103","description":"Lot vide","num_prefix":"VI","next_suffix":1}
+table actes_batch_files:
+  {"id":100,"batch_id":100,"transaction_id":null,"filename":"deliberation_1.pdf","filesize":2048,"status":"NEW","signature":null}
+  {"id":101,"batch_id":100,"transaction_id":100,"filename":"deliberation_2.pdf","filesize":4096,"status":"PRO","signature":null}
+  {"id":102,"batch_id":101,"transaction_id":null,"filename":"arrete_1.pdf","filesize":1024,"status":"NEW","signature":null}

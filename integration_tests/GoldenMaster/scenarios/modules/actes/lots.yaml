@@ -1,0 +1,143 @@
+# Lots 100 (utilisateur 13, collectivité 1, deux fichiers dont un traité), 101 (utilisateur 5, même collectivité), 102 (utilisateur 51, collectivité 2),
+# 103 (utilisateur 13, sans fichier). Les lots sont de 2020. Fichiers 100 non traité, 101 traité (transaction 100).
+modules/actes/actes_batch_handle.php:
+  - id: lots-de-l-utilisateur
+    type: nominal
+    role: USER
+    given: &donnees-lots
+      - &d-lots >-
+        INSERT INTO actes_batches(id, user_id, submission_date, storage_dir, description, num_prefix, next_suffix) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', 'lot_100', 'Délibérations de mars', 'DE', 3),
+        (101, 5, '2020-03-11 10:00:00+01', 'lot_101', 'Arrêtés d''un collègue', 'AR', 1),
+        (102, 51, '2020-04-11 10:00:00+02', 'lot_102', 'Lot de l''autre collectivité', 'XX', 1),
+        (103, 13, '2020-05-12 10:00:00+02', 'lot_103', 'Lot vide', 'VI', 1)
+      - &d-acte >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1')
+      - &d-transaction >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', 'DE-1', '001-123456789-20200309-DE-1-DE', 3, 13, 1)
+      - &d-fichiers >-
+        INSERT INTO actes_batch_files(id, batch_id, transaction_id, filename, filesize, status) VALUES
+        (100, 100, NULL, 'deliberation_1.pdf', 2048, 'NEW'),
+        (101, 100, 100, 'deliberation_2.pdf', 4096, 'PRO'),
+        (102, 101, NULL, 'arrete_1.pdf', 1024, 'NEW')
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    given: *donnees-lots
+  - id: aucun-lot
+    type: nominal
+    role: USER
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    given: *donnees-lots
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    given: *donnees-lots
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    given: *donnees-lots
+modules/actes/actes_batch_show.php:
+  - id: lot-de-l-utilisateur
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees-lots
+  - id: lot-sans-fichier
+    type: nominal
+    role: USER
+    query: {id: '103'}
+    given: *donnees-lots
+  - id: administrateur-sur-le-lot-d-un-collegue
+    type: nominal
+    role: ADM
+    query: {id: '101'}
+    given: *donnees-lots
+  - id: super-admin
+    type: nominal
+    role: SADM
+    query: {id: '102'}
+    given: *donnees-lots
+  - id: lot-inconnu
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *donnees-lots
+  - id: sans-identifiant
+    type: nominal
+    role: USER
+    given: *donnees-lots
+  - id: refus-lot-d-un-autre-utilisateur
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *donnees-lots
+  - id: refus-lot-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    query: {id: '102'}
+    given: *donnees-lots
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *donnees-lots
+modules/actes/actes_batch_add.php:
+  - id: formulaire-de-creation
+    type: nominal
+    role: USER
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+  - id: refus-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 1"]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+modules/actes/actes_batch_delete.php:
+  - id: suppression-d-un-lot-vide
+    type: nominal
+    role: USER
+    method: POST
+    form: {id: '103'}
+    given: *donnees-lots
+    tables: [actes_batches, actes_batch_files, logs]
+  - id: lot-inconnu
+    type: nominal
+    role: USER
+    method: POST
+    form: {id: '999'}
+    given: *donnees-lots
+    tables: [actes_batches, logs]
+  - id: sans-identifiant
+    type: nominal
+    role: USER
+    method: POST
+    given: *donnees-lots
+    tables: [actes_batches]
+  - id: refus-lot-d-un-autre-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '101'}
+    given: *donnees-lots
+    tables: [actes_batches, actes_batch_files]
+  - id: refus-lot-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '102'}
+    given: *donnees-lots
+    tables: [actes_batches]
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    method: POST
+    form: {id: '100'}
+    given: *donnees-lots
+    tables: [actes_batches]

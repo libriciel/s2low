@@ -1,0 +1,134 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tedetis : Traitement par lots module actes
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/jsmodules/jquery.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/jsmodules/jqueryfileupload.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Utilisateur
+                <div class="menu-affiliation">
+                  <span class="menu-affiliation-text">
+                    <span class="menu-affiliation-caption">
+                      Groupe Actes / Helios
+                    <span class="menu-affiliation-name">
+                      Groupe de test
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li class="menu-list-title">
+                  Suivi
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              ACTES - Traitement par lots
+            <h2>
+              Création d'un lot
+            <div class="container">
+              <form action="{WEBSITE_SSL}//modules/actes/actes_batch_create.php" class="form form-horizontal" enctype="multipart/form-data" id="batchproperties" method="POST">
+                <input id="jfu_user_id" name="user_id" type="hidden" value="13">
+                <div class="form-group">
+                  <label class="col-md-4 label-form" for="jfu_intitule">
+                    Intitulé du lot :
+                  <div class="col-md-4">
+                    <input class="form-control" id="jfu_intitule" name="intitule" type="text">
+                <div class="form-group">
+                  <label class="col-md-4 label-form" for="jfu_num_prefix">
+                    Préfixe des numéros internes :
+                  <div class="col-md-4">
+                    <input class="form-control" id="jfu_num_prefix" maxlength="12" name="prefixe" type="text">
+                <input class="btn btn-primary" id="batchformsubmit" type="button" value="Ajouter des fichiers">
+            <script>
+              $(document).ready(function(){ $('#jfu_batch_id').val(''); // RàZ des traces d'un éventuel batch $('#jfu_batch_request').val(0); // et d'une éventuelle requête $('#fileupload').css('display', 'none'); $('#batchformsubmit').click(function() { if ($('#jfu_intitule').val() == '') { alert('Le champ "Intitulé du lot" est vide.'); return false; } if ($('#jfu_num_prefix').val() == '') { alert('Le champ "Préfixe des numéros internes" est vide.'); return false; } $('#batchproperties input').attr('readonly', 'readonly'); $('#batchformsubmit').prop('disabled',true); $('#batchformsubmit').hide(); $('#fileupload').css('display', 'contents'); }); });
+            <div class="testTTTT">
+              <div class="container">
+                <div class="jfu_controls">
+                  <form action="{WEBSITE_SSL}///modules/actes/actes_batch_add_file.php" class="form form-horizontal" data-max-file-size="157286400" enctype="multipart/form-data" id="fileupload" method="POST">
+                    <input id="jfu_batch_id" name="batch_id" type="hidden" value="">
+                    <input id="jfu_batch_request" name="jfu_batch_request" type="hidden" value="0/">
+                    <noscript>
+                      <input name="redirect" type="hidden" value="https://blueimp.github.io/jQuery-File-Upload/">
+                    <div class="row fileupload-buttonbar">
+                      <div class="col-lg-7">
+                        <span class="btn btn-success fileinput-button">
+                          <i class="glyphicon glyphicon-plus">
+                          <span>
+                            Ajouter des fichiers...
+                          <input multiple="" name="files[]" type="file">
+                        <button class="btn btn-primary start" type="submit">
+                          <i class="glyphicon glyphicon-upload">
+                          <span>
+                            Charger les fichiers
+                        <span class="fileupload-process">
+                      <div class="col-lg-5 fileupload-progress fade">
+                        <div aria-valuemax="100" aria-valuemin="0" class="progress progress-striped active" role="progressbar">
+                          <div class="progress-bar progress-bar-success" style="width: 0%;">
+                        <div class="progress-extended">
+                    <table class="table table-striped" role="presentation">
+                      <tbody class="files">
+                <div id="jfu_batch_link">
+              <div aria-label="image gallery" aria-modal="true" class="blueimp-gallery blueimp-gallery-controls" data-filter=":even" id="blueimp-gallery" role="dialog">
+                <div aria-live="polite" class="slides">
+                <h3 class="title">
+                <a aria-controls="blueimp-gallery" aria-keyshortcuts="ArrowLeft" aria-label="previous slide" class="prev">
+                <a aria-controls="blueimp-gallery" aria-keyshortcuts="ArrowRight" aria-label="next slide" class="next">
+                <a aria-controls="blueimp-gallery" aria-keyshortcuts="Escape" aria-label="close" class="close">
+                <a aria-controls="blueimp-gallery" aria-keyshortcuts="Space" aria-label="play slideshow" aria-pressed="false" class="play-pause" role="button">
+                <ol class="indicator">
+              <script id="template-upload" type="text/x-tmpl">
+                {% for (var i=0, file; file=o.files[i]; i++) { %} <tr class="template-upload fade{%=o.options.loadImageFileTypes.test(file.type)?' image':''%}"> <td> <span class="preview"></span> </td> <td> <p class="name">{%=file.name%}</p> <strong class="error text-danger"></strong> </td> <td> <p class="size">Processing...</p> <div class="progress progress-striped active" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progress-bar progress-bar-success" style="width:0%;"></div></div> </td> <td> {% if (!o.options.autoUpload && o.options.edit && o.options.loadImageFileTypes.test(file.type)) { %} <button class="btn btn-success edit" data-index="{%=i%}" disabled> <i class="glyphicon glyphicon-edit"></i> <span>Edit</span> </button> {% } %} {% if (!i && !o.options.autoUpload) { %} <button class="btn btn-primary start" style="display: none;" disabled> <i class="glyphicon glyphicon-upload"></i> <span>Start</span> </button> {% } %} {% if (!i) { %} <button class="btn btn-warning cancel"> <i class="glyphicon glyphicon-ban-circle"></i> <span>Annuler</span> </button> {% } %} </td> </tr> {% } %}
+              <script id="template-download" type="text/x-tmpl">
+                {% for (var i=0, file; file=o.files[i]; i++) { %} <tr class="template-download fade{%=file.thumbnailUrl?' image':''%}"> <td> <span class="preview"> {% if (file.thumbnailUrl) { %} <a href="{%=file.url%}" title="{%=file.name%}" download="{%=file.name%}" data-gallery><img src="{%=file.thumbnailUrl%}"></a> {% } %} </span> </td> <td> <p class="name"> {% if (file.url) { %} <a href="{%=file.url%}" title="{%=file.name%}" download="{%=file.name%}" {%=file.thumbnailUrl?'data-gallery':''%}>{%=file.name%}</a> {% } else { %} <span>{%=file.name%}</span> {% } %} </p> {% if (file.error) { %} <div><span class="label label-danger">Error</span> {%=file.error%}</div> {% } %} </td> <td> <span class="size">{%=o.formatFileSize(file.size)%}</span> </td> <td> {% if (file.deleteUrl) { %} <!--<button class="btn btn-danger delete" data-type="{%=file.deleteType%}" data-url="{%=file.deleteUrl%}"{% if (file.deleteWithCredentials) { %} data-xhr-fields='{"withCredentials":true}'{% } %}> <i class="glyphicon glyphicon-trash"></i> <span>Delete</span> </button> <input type="checkbox" name="delete" value="1" class="toggle"> --> {% } else { %} <button class="btn btn-warning cancel"> <i class="glyphicon glyphicon-ban-circle"></i> <span>Annuler</span> </button> {% } %} </td> </tr> {% } %}
+              <script type="text/javascript">
+                var spanAlert = $('<span></span>').html('Seuls les caract&egrave;res alphab&eacute;tiques, num&eacute;riques et le caract&egrave;re soulign&eacute; "_" sont accept&eacute;s.').css({ 'color': 'red', 'margin-left': '10px', 'display': 'none' }).attr('id', 'spanAlert'); $('#jfu_num_prefix').after(spanAlert).keyup(function(){ $(this).val($(this).val().toUpperCase()); var test = $(this).val().match(/[^A-Z0-9_]*/g); var doAlert = false; for (i in test){ if (test[i] != ''){ doAlert = true; } } if (doAlert){ $('#spanAlert').css('display', 'inline'); } else { $('#spanAlert').css('display', 'none'); } }); //verifMultiUpload(); /*$('.start').css('display', 'none');*/
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="{WEBMASTER}">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

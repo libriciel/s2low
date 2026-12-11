@@ -1,0 +1,164 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tedetis : Traitement par lots module actes
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+      <script type="text/javascript">
+        function redirect_to_create_form(select_form) { batch_file_id = select_form.options[select_form.selectedIndex].value; document.location='{WEBSITE_SSL}/modules/actes/actes_transac_add.php?batchfile=' + batch_file_id; }
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Utilisateur
+                <div class="menu-affiliation">
+                  <span class="menu-affiliation-text">
+                    <span class="menu-affiliation-caption">
+                      Groupe Actes / Helios
+                    <span class="menu-affiliation-name">
+                      Groupe de test
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li class="menu-list-title">
+                  Suivi
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+            <div id="display-items">
+              <h2>
+                Afficher par page
+              <ul class="pagination pagination-sm">
+                <li class="disabled">
+                  <a href="#">
+                    10
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_batch_handle.php?count=20" title="Afficher 20 éléments par page">
+                    20
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_batch_handle.php?count=50" title="Afficher 50 éléments par page">
+                    50
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_batch_handle.php?count=100" title="Afficher 100 éléments par page">
+                    100
+            <div id="pages">
+              <h2>
+                Page :
+              <ul class="pagination pagination-sm">
+                <li class="disabled">
+                  <a href="#">
+                    «
+                <li class="active">
+                  <a href="#">
+                    1
+                <li class="disabled">
+                  <a href="#">
+                    »
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              ACTES - Traitement par lots
+            <p id="back-transaction-btn">
+              <a class="btn btn-default" href="{WEBSITE_SSL}/modules/actes/index.php">
+                Retour liste transactions
+            <div id="actions_area">
+              <h2>
+                Actions
+              <a class="btn btn-primary" href="{WEBSITE_SSL}/modules/actes/actes_batch_add.php">
+                Créer un nouveau lot
+            <h2>
+              Liste des lots de transactions
+            <div id="lot-area">
+              <table class="data-table table table-striped" summary="Ce tableau présente respectivement un lien vers le détail, une description, la date, le nombre de fichiers non traités et un lien vers les actions disponibles de chaque lot">
+                <caption>
+                  Liste des lots de transactions
+                <caption>
+                <thead>
+                  <tr>
+                    <th class="data" id="lot">
+                      Lot
+                    <th class="data" id="description">
+                      Description
+                    <th class="data" id="date">
+                      Date de création
+                    <th class="data" id="file-remaining">
+                      Fichiers restants
+                    <th class="data" id="treatment">
+                      Traiter le fichier :
+                <tbody>
+                  <tr class="alternate1">
+                    <td headers="lot">
+                      <a href="{WEBSITE_SSL}/modules/actes/actes_batch_show.php?id=103" title="Visualiser les détails du lot n°103">
+                        103
+                    <td headers="description">
+                      Lot vide
+                    <td headers="date">
+                      12 mai 2020 à 10h00min00s
+                    <td headers="file-remaining">
+                      0
+                    <td class="long_field" headers="treatment">
+                      <form action="{WEBSITE_SSL}/modules/actes/actes_batch_delete.php" method="post" onsubmit="return confirm('Voulez-vous vraiment supprimer définitivement ce lot ?')">
+                        <p>
+                          Tous les fichiers sont traités :
+                          <input name="id" type="hidden" value="103">
+                          <input type="submit" value="Supprimer le lot">
+                  <tr class="alternate2">
+                    <td headers="lot">
+                      <a href="{WEBSITE_SSL}/modules/actes/actes_batch_show.php?id=100" title="Visualiser les détails du lot n°100">
+                        100
+                    <td headers="description">
+                      Délibérations de mars
+                    <td headers="date">
+                      10 mars 2020 à 10h00min00s
+                    <td headers="file-remaining">
+                      1
+                    <td class="long_field" headers="treatment">
+                      <select class="form-control" name="batch_files" onchange="javascript:redirect_to_create_form(this);">
+                        <option value="">
+                          Choisissez
+                        <option value="100">
+                          deliberation_1.pdf
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="{WEBMASTER}">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

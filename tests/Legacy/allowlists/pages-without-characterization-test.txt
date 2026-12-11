@@ -8,12 +8,8 @@ admin/utilities/certificate_list.php
 api/test-disconnect.php
 common/logs_request_donwload.php
 common/release_notes.php
-modules/actes/actes_batch_add.php
 modules/actes/actes_batch_add_file.php
 modules/actes/actes_batch_create.php
-modules/actes/actes_batch_delete.php
-modules/actes/actes_batch_handle.php
-modules/actes/actes_batch_show.php
 modules/actes/actes_classification_request.php
 modules/actes/actes_create_pdf.php
 modules/actes/actes_download_file.php
