@@ -1,0 +1,104 @@
+# Enveloppes 100 (utilisateur 13, collectivité 1) et 101 (utilisateur 51, collectivité 2).
+# Transactions 100 et 104 (statut 4, acquittement reçu depuis 2020) de la collectivité 1, 101 (statut 4) de la collectivité 2,
+# 102 (statut 3, transmis), 103 (statut 5, validé) de la collectivité 1.
+modules/actes/actes_transac_close.php:
+  - id: validation-par-l-utilisateur
+    type: nominal
+    role: USER
+    method: POST
+    form: {id: '100', status: valid}
+    given: &donnees-cloture
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 4, 13, 1),
+        (101, 101, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '034-999999999-20200410-2020-004-AI', 4, 51, 2),
+        (102, 100, '1', '1', 'Délibérations', 'Marché', '2020-003', '001-123456789-20200315-2020-003-DE', 3, 13, 1),
+        (103, 100, '1', '1', 'Délibérations', 'Voirie', '2020-005', '001-123456789-20200320-2020-005-DE', 5, 13, 1),
+        (104, 100, '1', '1', 'Délibérations', 'Écoles', '2020-006', '001-123456789-20200321-2020-006-DE', 4, 13, 1)
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message) VALUES
+        (900, 100, 4, '2020-03-10 10:05:00+01', 'Acquittement'),
+        (901, 101, 4, '2020-04-12 10:05:00+01', 'Acquittement'),
+        (902, 102, 3, '2020-03-15 10:05:00+01', 'Transmis'),
+        (903, 103, 5, '2020-03-20 10:05:00+01', 'Validé'),
+        (905, 103, 4, '2020-03-19 10:05:00+01', 'Acquittement'),
+        (904, 104, 4, '2020-03-21 10:05:00+01', 'Acquittement')
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: rejet-par-l-administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id: '100', status: invalid}
+    given: *donnees-cloture
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: validation-de-plusieurs-transactions
+    type: nominal
+    role: USER
+    method: POST
+    form: {liste_id: ['100', '104'], status: valid}
+    given: *donnees-cloture
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: transaction-pas-encore-cloturable
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '102', status: valid}
+    given: *donnees-cloture
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: transaction-deja-terminee
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '103', status: invalid}
+    given: *donnees-cloture
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: archivage-sae-sans-pastell
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '100', status: sae}
+    given: *donnees-cloture
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-etat-incorrect
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '100', status: autre}
+    given: *donnees-cloture
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-transaction-inconnue
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '999', status: valid}
+    given: *donnees-cloture
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '101', status: valid}
+    given: *donnees-cloture
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {id: '100', status: valid}
+    given: *donnees-cloture
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    method: POST
+    form: {id: '100', status: invalid}
+    given: *donnees-cloture
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {id: '100', status: valid}

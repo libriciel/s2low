@@ -1,0 +1,28 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Passage de la transaction n°100 à l'état « Validé ». Résultat ok.<br />\n"
+exceptions interceptées:
+  Message : Passage de la transaction n°100 à l&#039;état « Validé ». Résultat ok.
+diagnostics PHP:
+  Deprecated: Creation of dynamic property ActesTransaction::$authority_id is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property ActesTransaction::$sae_transfer_identifier is deprecated in /app/class/DataObject.php
+  Deprecated: explode(): Passing null to parameter #2 ($string) of type string is deprecated in /app/public.ssl/modules/actes/class/ActesTransaction.class.php
+corps:
+  (vide)
+table actes_transactions:
+  {"id":100,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Vote du budget","number":"2020-001","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200309-2020-001-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":5,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":101,"envelope_id":101,"type":"1","related_transaction_id":null,"nature_code":"3","nature_descr":"Arrêtés individuels","title":null,"subject":"Nomination","number":"2020-004","classification":null,"classification_date":null,"decision_date":null,"unique_id":"034-999999999-20200410-2020-004-AI","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":51,"authority_id":2,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":102,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Marché","number":"2020-003","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200315-2020-003-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":3,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":103,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Voirie","number":"2020-005","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200320-2020-005-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":5,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":104,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Écoles","number":"2020-006","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200321-2020-006-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+table actes_transactions_workflow:
+  {"id":100,"transaction_id":100,"status_id":5,"date":"{HORODATAGE_DU_JOUR}","message":"Fermeture par l'utilisateur Eric2 Pommateau2","flux_retour":null,"flux_retour_texte":null}
+  {"id":900,"transaction_id":100,"status_id":4,"date":"2020-03-10 10:05:00+01","message":"Acquittement","flux_retour":null,"flux_retour_texte":null}
+  {"id":901,"transaction_id":101,"status_id":4,"date":"2020-04-12 11:05:00+02","message":"Acquittement","flux_retour":null,"flux_retour_texte":null}
+  {"id":902,"transaction_id":102,"status_id":3,"date":"2020-03-15 10:05:00+01","message":"Transmis","flux_retour":null,"flux_retour_texte":null}
+  {"id":903,"transaction_id":103,"status_id":5,"date":"2020-03-20 10:05:00+01","message":"Validé","flux_retour":null,"flux_retour_texte":null}
+  {"id":904,"transaction_id":104,"status_id":4,"date":"2020-03-21 10:05:00+01","message":"Acquittement","flux_retour":null,"flux_retour_texte":null}
+  {"id":905,"transaction_id":103,"status_id":4,"date":"2020-03-19 10:05:00+01","message":"Acquittement","flux_retour":null,"flux_retour_texte":null}

@@ -17,7 +17,6 @@ modules/actes/actes_get_signature.php
 modules/actes/actes_transac_add.php
 modules/actes/actes_transac_archiver.php
 modules/actes/actes_transac_cancel.php
-modules/actes/actes_transac_close.php
 modules/actes/actes_transac_create.php
 modules/actes/actes_transac_force_send_sae.php
 modules/actes/actes_transac_get_ARActe.php
