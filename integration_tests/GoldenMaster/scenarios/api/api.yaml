@@ -1,0 +1,27 @@
+api/info-connexion.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: utilisateur-simple
+    type: nominal
+    role: USER
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+api/test-rgs.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: utilisateur-simple
+    type: nominal
+    role: USER
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+api/test-disconnect.php:
+  - id: utilisateur-connecte
+    type: nominal
+    role: USER
+  - id: refus-anonyme
+    type: refus
+    role: anonyme

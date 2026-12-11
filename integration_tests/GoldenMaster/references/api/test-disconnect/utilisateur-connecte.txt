@@ -1,0 +1,9 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session: (aucun)
+exceptions interceptées:
+  session_start(): Session cannot be started after headers have already been sent (sent from /app/vendor/phpunit/phpunit/src/Util/Printer.php on line 104)
+diagnostics PHP: (aucun)
+corps:
+  (vide)
