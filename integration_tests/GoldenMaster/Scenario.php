@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IntegrationTests\GoldenMaster;
 
+use IntegrationTests\GoldenMaster\Doubles\ExternalServices;
 use InvalidArgumentException;
 use S2low\Enum\UserRole;
 
@@ -11,7 +12,7 @@ final readonly class Scenario
 {
     public const string ANONYMOUS = 'anonyme';
 
-    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'stockage', 'processus', 'note'];
+    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'stockage', 'processus', 'externes', 'note'];
     private const string SEPARATE_PROCESS = 'séparé';
     private const array METHODS = ['GET', 'POST'];
     private const string ID_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
@@ -30,6 +31,7 @@ final readonly class Scenario
         public array $tables,
         public ?array $storedFiles,
         public bool $runsInSeparateProcess,
+        public ?ExternalServices $externalServices,
     ) {
         if (preg_match(self::ID_PATTERN, $id) !== 1) {
             throw new InvalidArgumentException("$page : identifiant de scénario « $id » invalide (minuscules, chiffres et tirets)");
@@ -85,6 +87,9 @@ final readonly class Scenario
             $declaration['tables'] ?? [],
             array_key_exists('stockage', $declaration) ? ($declaration['stockage'] ?? []) : null,
             self::runsInSeparateProcess($page, $declaration),
+            array_key_exists('externes', $declaration)
+                ? ExternalServices::fromDeclaration("$page#{$declaration['id']}", $declaration['externes'] ?? [])
+                : null,
         );
     }
 

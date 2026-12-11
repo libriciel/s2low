@@ -6,6 +6,7 @@ namespace IntegrationTests\GoldenMaster;
 
 use Dom\HTMLDocument;
 use Exception;
+use IntegrationTests\GoldenMaster\Doubles\ExternalCalls;
 use IntegrationTests\S2lowIntegrationTestCase;
 use S2lowLegacy\Lib\FrontController;
 use S2lowLegacy\Lib\ObjectInstancier;
@@ -35,6 +36,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private int $outputBufferLevel;
     private ?StorageObserver $storage = null;
     private bool $isRecorded = false;
+    private ?ExternalCalls $externalCalls = null;
 
     protected function setUp(): void
     {
@@ -129,6 +131,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         foreach ($scenario->given as $statement) {
             $this->sqlQuery->query($statement);
         }
+        $this->externalCalls = $scenario->externalServices?->install(self::getContainer());
         if ($scenario->storedFiles !== null) {
             $this->storage = new StorageObserver(WORKSPACE_DIRECTORY, [
                 'WORKSPACE_DIRECTORY' => WORKSPACE_DIRECTORY,
@@ -143,11 +146,15 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
      */
     private function observations(): array
     {
-        if ($this->storage === null) {
-            return [];
+        $observations = [];
+        if ($this->externalCalls !== null) {
+            $observations['appels externes'] = $this->externalCalls->all();
+        }
+        if ($this->storage !== null) {
+            $observations['stockage'] = $this->storage->changes();
         }
 
-        return ['stockage' => $this->storage->changes()];
+        return $observations;
     }
 
     private function recordRedirects(): RedirectRecordingFrontController

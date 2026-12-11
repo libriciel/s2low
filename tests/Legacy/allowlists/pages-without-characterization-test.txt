@@ -1,5 +1,4 @@
 admin/authorities/admin_authority_delete.php
-admin/authorities/admin_authority_sae_test_connexion.php
 admin/users/admin_user_delete.php
 admin/utilities/certificate.php
 admin/utilities/certificate_list.php
@@ -21,11 +20,9 @@ modules/actes/actes_transac_post_confirm.php
 modules/actes/actes_transac_post_confirm_api.php
 modules/actes/actes_transac_post_confirm_api_multi.php
 modules/actes/actes_transac_reponse_create.php
-modules/actes/actes_transac_rolback_attente.php
 modules/actes/actes_transac_submit.php
 modules/actes/actes_transac_validate.php
 modules/actes/actes_transac_verif_sae.php
-modules/actes/admin/actes_admin_window_delete.php
 modules/actes/admin/actes_admin_window_edit_handler.php
 modules/actes/admin/actes_force_classifiction.php
 modules/helios/api/helios_importer_fichier.php

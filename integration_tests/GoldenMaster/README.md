@@ -100,6 +100,43 @@ modules/actes/admin/delete-response.php:
 - Ne s'en servir que pour une page dont un chemin passe par `header()` ou `exit` bruts : le harnais en processus unique
   reste la règle.
 
+## Page qui appelle un service externe
+
+Pastell, la validation PAdES, le tampon PDF et l'envoi des actes passent par `CurlWrapperFactory` ; les travaux
+asynchrones par `BeanstalkdWrapper`. Un scénario qui déclare `externes` remplace ces deux services du conteneur par des
+doubles (`Doubles/`) avant la requête : aucun appel ne sort, et la référence gagne une section « appels externes » qui
+liste, dans l'ordre, ce que la page a émis.
+
+```yaml
+admin/authorities/admin_authority_sae_test_connexion.php:
+  - id: connexion-reussie
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+    externes:
+      http: [{url: list-entite.php, réponse: '[{"id_e": "12"}]'}]
+modules/actes/actes_transac_rolback_attente.php:
+  - id: file-beanstalkd-refuse-le-travail
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '104'}
+    externes: {beanstalkd: refuse}
+```
+
+- `http` est une liste de réponses simulées : `url` est un fragment de l'adresse appelée, `réponse` le corps rendu,
+  `code` le code HTTP (200 par défaut ; un code d'erreur rend l'échec que `CurlWrapper` rend en production). Chaque
+  appel prend la première réponse correspondante non encore servie, puis la dernière servie. Un appel sans réponse
+  correspondante voit une erreur de connexion, et la référence le dit.
+- Un appel HTTP est relevé par son verbe, son adresse, ses champs, son corps et ses fichiers (nom, taille, empreinte).
+  L'identifiant et le mot de passe transmis à Pastell ne sont jamais relevés.
+- `beanstalkd` vaut `accepte` (défaut) ou `refuse` ; chaque travail mis en file est relevé avec sa file, sa charge
+  (JSON), son délai et son TTR, et « (refusé par le double) » quand le double le refuse ; le vidage d'une file
+  (reconstruction) est relevé aussi.
+- `externes: {}` suffit pour une page qui ne devrait rien appeler : la référence dit alors « (aucun appel) ». Sans la
+  clé, rien n'est remplacé ni relevé : les références antérieures restent telles quelles.
+- Les doubles s'installent aussi dans le processus séparé.
+
 ## Enregistrer ou régénérer une référence
 
 Dans le conteneur `app` :
@@ -194,6 +231,8 @@ Corps, selon `Content-Type` :
   l'utilisateur connecté (utilisateur 13 des données de test, expiration le 2028-03-24) expire dans moins de 90 jours :
   à partir de fin décembre 2027, toutes les pages HTML diffèrent. Renouveler alors le certificat des données de test,
   puis régénérer.
+- Sans `externes`, une page qui appelle Pastell ou beanstalkd tente l'appel réel, qui échoue en test : la référence
+  fige cet échec. Déclarer `externes` pour voir le chemin nominal.
 - Le contenu de `/data/certificates/_validca` dépend de la machine (téléchargé) : les pages qui le listent ou le lisent
   restent en exception.
 

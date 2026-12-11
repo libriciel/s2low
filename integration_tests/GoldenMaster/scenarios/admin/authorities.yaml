@@ -284,3 +284,45 @@ admin/authorities/admin_authority_siret_unblock.php:
     form: {authority_siret_id: '100'}
     given: ["INSERT INTO authority_siret(authority_id, siret, is_blocked) VALUES (1, '55210055400013', true)"]
     tables: [authority_siret]
+# Pastell est remplacé par un double (clé « externes ») : la référence relève la requête que la page lui envoie.
+admin/authorities/admin_authority_sae_test_connexion.php:
+  - id: connexion-reussie
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+    given: &pastell-configure ["UPDATE authorities SET pastell_url = 'https://pastell.example.invalid', pastell_login = 'login-fictif', pastell_password = 'mot-de-passe-fictif', pastell_id_e = '12' WHERE id = 1"]
+    externes:
+      http: [{url: list-entite.php, réponse: '[{"id_e": "12", "denomination": "Collectivité fictive"}]'}]
+  - id: entite-non-autorisee
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+    given: *pastell-configure
+    externes:
+      http: [{url: list-entite.php, réponse: '[{"id_e": "99", "denomination": "Autre entité"}]'}]
+    note: testConnexion() rend false sans exception, la page annonce « Connexion OK »
+  - id: erreur-renvoyee-par-pastell
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+    given: *pastell-configure
+    externes:
+      http: [{url: list-entite.php, réponse: '{"status": "error", "error-message": "Identifiants refusés"}'}]
+  - id: pastell-injoignable
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+    given: *pastell-configure
+    externes:
+      http: [{url: list-entite.php, réponse: '', code: 503}]
+  - id: url-non-configuree
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+    externes: {}
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {id: '1'}
+    given: *pastell-configure
+    externes: {}

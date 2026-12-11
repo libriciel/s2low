@@ -186,3 +186,52 @@ modules/actes/admin/analyse-response.php:
     query: {file: courriel-illisible}
     stockage: *reponse-en-erreur
     processus: séparé
+# Supprimer une fenêtre reconstruit la file beanstalkd d'envoi (double, clé « externes ») : la référence relève le vidage
+# puis chaque transaction en attente remise en file. Redirections par header() et exit() bruts : processus séparé.
+modules/actes/admin/actes_admin_window_delete.php:
+  - id: suppression
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '90'}
+    given: &fenetres-et-attente
+      - "INSERT INTO actes_transmission_windows(id, rate_limit) VALUES (90, 50), (91, 10)"
+      - >-
+        INSERT INTO actes_transmission_window_hours(id, transmission_window_id, window_begin, window_end, consumed) VALUES
+        (900, 90, '2030-03-01 08:00:00+01', '2030-03-01 09:00:00+01', 0),
+        (902, 91, '2030-04-02 14:00:00+02', '2030-04-02 15:00:00+02', 0)
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '2020-001', '001-123456789-20200309-2020-001-DE', 2, 13, 1)
+    tables: [actes_transmission_windows, actes_transmission_window_hours]
+    externes: {}
+    processus: séparé
+  - id: fenetre-inconnue
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '999'}
+    given: *fenetres-et-attente
+    tables: [actes_transmission_windows]
+    externes: {}
+    processus: séparé
+    note: la suppression d'une fenêtre inconnue annonce « Résultat ok » et reconstruit la file
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+    method: POST
+    given: *fenetres-et-attente
+    externes: {}
+    processus: séparé
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '90'}
+    given: *fenetres-et-attente
+    tables: [actes_transmission_windows]
+    externes: {}
+    processus: séparé

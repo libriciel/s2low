@@ -1,0 +1,14 @@
+statut: 302
+en-têtes:
+  Location: /admin/authorities/admin_authority_sae.php?id=1
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Message de Pastell [list-entite.php ] : Identifiants refusés"
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Function curl_close() is deprecated since 8.5, as it has no effect since PHP 8.0 in /app/class/CurlWrapper.php
+corps:
+  (redirection, corps non comparé)
+appels externes:
+  HTTP GET https://pastell.example.invalid/list-entite.php
