@@ -12,10 +12,6 @@ admin/users/admin_user_delete_certificat_rgs_2_etoiles.php
 admin/users/admin_user_download_cert.php
 admin/utilities/certificate.php
 admin/utilities/certificate_list.php
-admin/utilities/do-test-certificate.php
-admin/utilities/index.php
-admin/utilities/send-critical-message.php
-admin/utilities/test-certificate.php
 api/info-connexion.php
 api/test-disconnect.php
 api/test-rgs.php

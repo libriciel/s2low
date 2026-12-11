@@ -82,6 +82,8 @@ Environnement :
   (dépréciations de `fputcsv` dans l'export CSV).
 - Les valeurs de `WEBSITE_SSL`, `WEBSITE_MAIL` et `WEBSITE` deviennent `{WEBSITE_SSL}`… : elles viennent de
   l'installation (`localhost:30443` dans la stack de Claude).
+- `EMAIL_ADMIN_TECHNIQUE` devient `{EMAIL_ADMIN_TECHNIQUE}` : `noreply@libriciel.invalid` dans la stack, la valeur
+  par défaut de `docker/app/generate-config.sh` en CI (message de `send-critical-message.php`).
 - Un horodatage du jour (`2026-12-11 11:18:52+01`) devient `{HORODATAGE_DU_JOUR}` (colonne `logs.date`).
 - La graine de `mt_rand` est fixée avant chaque scénario : la valeur tirée reste comparée, mais elle est la même à
   chaque exécution (exemple de SIRET de `admin_authority_siret.php`). `random_int` et `random_bytes` ne se fixent

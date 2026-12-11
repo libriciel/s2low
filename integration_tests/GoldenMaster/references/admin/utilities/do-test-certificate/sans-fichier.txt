@@ -1,0 +1,10 @@
+statut: 302
+en-têtes:
+  Location: /admin/utilities/test-certificate.php
+  Content-Type: text/html; charset=UTF-8
+session:
+  error: "Il faut fournir un fichier"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)

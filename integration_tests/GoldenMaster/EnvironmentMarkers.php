@@ -9,14 +9,14 @@ use RuntimeException;
 // Remplace par des marqueurs nommés les valeurs qui dépendent de l'installation qui joue le test.
 final class EnvironmentMarkers
 {
-    private const array URL_CONSTANTS = ['WEBSITE_SSL', 'WEBSITE_MAIL', 'WEBSITE'];
+    private const array CONSTANTS = ['WEBSITE_SSL', 'WEBSITE_MAIL', 'WEBSITE', 'EMAIL_ADMIN_TECHNIQUE'];
     private const string TIMESTAMP = '/\b%s \d{2}:\d{2}:\d{2}(\.\d+)?([+-]\d{2}(:?\d{2})?)?/';
     private const string TIMESTAMP_MARKER = '{HORODATAGE_DU_JOUR}';
 
     public static function apply(string $record): string
     {
         $markers = [];
-        foreach (self::URL_CONSTANTS as $constant) {
+        foreach (self::CONSTANTS as $constant) {
             $markers[rtrim((string)constant($constant), '/')] = '{' . $constant . '}';
         }
         uksort($markers, static fn(string $left, string $right): int => strlen($right) <=> strlen($left));

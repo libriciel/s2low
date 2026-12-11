@@ -1,0 +1,40 @@
+admin/utilities/index.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/utilities/send-critical-message.php:
+  - id: declenchement-super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/utilities/test-certificate.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/utilities/do-test-certificate.php:
+  - id: sans-fichier
+    type: nominal
+    role: SADM
+    method: POST
+  - id: fichier-qui-n-est-pas-un-certificat
+    type: nominal
+    role: SADM
+    method: POST
+    files: {certificat: integration_tests/GoldenMaster/fixtures/sirens.txt}
+  - id: anonyme
+    type: refus
+    role: anonyme
+    method: POST
+  - id: utilisateur
+    type: refus
+    role: USER
+    method: POST
+    note: aucune vérification de rôle dans l'action, le résultat est celui d'un super administrateur
