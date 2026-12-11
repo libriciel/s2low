@@ -323,6 +323,7 @@ class ActesAnalyseFichierRecuController
             $date_decision,
             $transaction_id
         );
+        $this->actesTransactionsSQL->setUniqueID($related_transaction_id, $fichierXML->id_actes);
 
         $this->s2lowLogger->info("Création de la transaction $related_transaction_id");
 
