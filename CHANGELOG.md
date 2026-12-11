@@ -44,6 +44,8 @@ dépendances transitives.
   compris lorsqu'il est réservé à plusieurs groupes. #1576
 - La gestion des utilisateurs propose à l'administrateur de groupe, pour filtrer la liste comme pour rattacher un utilisateur,
   toutes les collectivités dont son groupe administre Actes ou Helios ; le filtre « Groupe » du super administrateur les retient aussi. #1597
+- La récupération depuis OpenStack Swift d'un fichier absent du disque suit désormais `OPENSTACK_ENABLE`, désactivée par
+  défaut : une plateforme qui utilise encore Swift doit positionner `OPENSTACK_ENABLE=true`. #1644
 
 ### Sécurité
 
