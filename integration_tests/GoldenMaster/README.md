@@ -65,6 +65,8 @@ Mode test (`TESTING_ENVIRONNEMENT`) ramené à ce que verrait un navigateur :
   `redirectSSL()`, d'où le préfixe `WEBSITE_SSL` (refus de `admin_authorities.php`).
 - Un `Location` sans statut de redirection donne 302, comme PHP hors test ; le corps d'une redirection n'est pas
   comparé, le navigateur ne l'affiche pas (redirection de Symfony vers `/connexion-status/`).
+- Une page qui lève une erreur non rattrapée donne la page d'erreur de Symfony (500), pleine de traces et de
+  numéros de version : seul son titre, message et statut, est comparé (constante `MODE` non définie).
 - `LegacyController` affiche par `var_dump` le message de l'exception qui interrompt la page : il passe dans
   `exceptions interceptées` ; `exit() called` (`exit_wrapper()`) et `Exit !` (`JSONoutput`), formes de `exit` en
   test, sont retirés. Ce `var_dump` suit le corps sans saut de ligne quand celui-ci n'en a pas (JSON de
@@ -81,6 +83,11 @@ Environnement :
 - Les valeurs de `WEBSITE_SSL`, `WEBSITE_MAIL` et `WEBSITE` deviennent `{WEBSITE_SSL}`… : elles viennent de
   l'installation (`localhost:30443` dans la stack de Claude).
 - Un horodatage du jour (`2026-12-11 11:18:52+01`) devient `{HORODATAGE_DU_JOUR}` (colonne `logs.date`).
+- La graine de `mt_rand` est fixée avant chaque scénario : la valeur tirée reste comparée, mais elle est la même à
+  chaque exécution (exemple de SIRET de `admin_authority_siret.php`). `random_int` et `random_bytes` ne se fixent
+  pas : une valeur qui en vient demanderait un marqueur.
+- Les dates des colonnes `timestamptz` sont rendues dans le fuseau du serveur PostgreSQL (`Europe/Paris` dans
+  l'image `postgres:14.5` de Libriciel, la même en CI et dans la stack).
 - Les séquences repartent à 100 avant chaque scénario, comme après `db:test-init` : les identifiants créés sont
   donc stables sans marqueur.
 

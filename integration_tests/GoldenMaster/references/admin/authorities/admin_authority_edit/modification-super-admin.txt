@@ -1,0 +1,293 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tedetis : Modification collectivité
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/javascript/validateform.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/jsmodules/jquery.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/jsmodules/select2.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Super Administrateur
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Administration
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/modules/admin_modules.php">
+                    Gestion des modules
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/groups/admin_groups.php">
+                    Gestion des groupes
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php">
+                    Gestion des collectivités
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php">
+                    Gestion des utilisateurs
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/services/admin_services.php">
+                    Gestion des services
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/utilities/index.php">
+                    Utilitaires système
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/admin/index.php">
+                    Utilitaires module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/admin/index.php">
+                    Utilitaires module helios
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/mail/index.php">
+                    MailSec
+                <li class="menu-list-title">
+                  Export des informations
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_export.php">
+                    Exports module actes
+                <li class="menu-list-title">
+                  Suivi du site
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              Gestion collectivités
+            <p id="back-transaction-btn">
+              <a class="btn btn-default" href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php">
+                Retour liste collectivités
+            <h2>
+              Modification collectivité
+            <form action="{WEBSITE_SSL}/admin/authorities/admin_authority_edit_handler.php" class="form form-horizontal" enctype="multipart/form-data" method="post" name="form" onsubmit="javascript:return validateForm('name', 'Nom', 'RisString','siren', 'Numéro de SIREN', 'RisString','agreement', 'Référence convention', 'isString','email', 'Adresse électronique', 'isEmail','broadcast_email', 'Adresse électronique de diffusion', 'isEmail','default_broadcast_email', 'Adresse électronique de diffusion par défaut', 'isEmail','status', 'État', 'RisInt','authority_type_id', 'Type de collectivité', 'RisString','address', 'Adresse', 'RisString','postal_code', 'Code postal', 'RisString','city', 'Ville', 'RisString','department', 'Département', 'RisString','district', 'Arrondissement', 'RisString','telephone', 'Téléphone', 'isString','fax', 'Fax', 'isString','email_mail_securise', 'Email pour le module de mail sécurisé', 'isEmail')">
+              <input name="id" type="hidden" value="1">
+              <input name="mode" type="hidden" value="modify">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Nom
+                <div class="col-md-6">
+                  <input class="form-control" name="name" type="text" value="Bourg-en-Bresse">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Type de collectivité
+                <div class="col-md-6 link-input">
+                  <input class="form-control" id="authority_type" name="authority_type_id" type="hidden" value="1">
+                  <a class="link_white" href="#tedetis" id="authority_type_text" onclick="javascript:window.open('{WEBSITE_SSL}/common/select_popup.php?type=authority_type', 'Selectattribut', 'location=no,scrollbars=yes,menubar=no,status=no,toolbar=no,directories=no,width=512,height=560');">
+                    1 - Région
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  État
+                <div class="col-md-6">
+                  <select class="form-control" name="status">
+                    <option value="">
+                      Choisissez
+                    <option value="0">
+                      Désactivé
+                    <option selected="selected" value="1">
+                      Activé
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Adresse électronique « métier »
+                <div class="col-md-6">
+                  <input class="form-control" maxlength="60" name="email" size="30" type="text" value="">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Adresse électronique de diffusion par défaut
+                <div class="col-md-6">
+                  <input class="form-control" maxlength="600" name="default_broadcast_email" size="30" type="text" value="">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Adresse électronique de diffusion d'informations
+                <div class="col-md-6">
+                  <input class="form-control" maxlength="2000" name="broadcast_email" size="30" type="text" value="">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Adresse
+                <div class="col-md-6">
+                  <textarea class="form-control" name="address">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Code postal
+                <div class="col-md-6">
+                  <input class="form-control" maxlength="20" name="postal_code" size="30" type="text" value="">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Ville
+                <div class="col-md-6">
+                  <input class="form-control" maxlength="60" name="city" size="30" type="text" value="">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Département / Arrondissement
+                <div class="col-md-6 link-input">
+                  <input id="department" name="department" type="hidden" value="001">
+                  <input id="district" name="district" type="hidden" value="1">
+                  <a class="link_white" href="#tedetis" id="department_text" onclick="javascript:window.open('{WEBSITE_SSL}/common/select_popup.php?type=department', 'Selectattribut', 'location=no,scrollbars=yes,menubar=no,status=no,toolbar=no,directories=no,width=300,height=560');">
+                    department_name / district_name
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Téléphone
+                <div class="col-md-6">
+                  <input class="form-control" maxlength="20" name="telephone" size="30" type="text" value="">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Fax
+                <div class="col-md-6">
+                  <input class="form-control" maxlength="20" name="fax" size="30" type="text" value="">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Description pour le module de mail sécurisé:
+                <div class="col-md-6">
+                  <input class="form-control" maxlength="60" name="descr_mail_securise" size="30" type="text" value="false">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Adresse électronique pour le module de mail sécurisé:
+                <div class="col-md-6">
+                  <input class="form-control" maxlength="60" name="email_mail_securise" size="30" type="text" value="">
+              <div class="form-group">
+                <label class="control-label col-md-4" for="sirenId">
+                  Numéro de SIREN
+                <div class="col-md-6">
+                  <input id="originalSiren" type="hidden" value="123456789">
+                  <input id="availableSirensUrl" type="hidden" value="{WEBSITE_SSL}/internal/authorities/available-sirens">
+                  <select class="form-control" id="SelectSirenInput" name="siren">
+                    <option disabled="disabled" selected="selected" value="">
+                      123456789 (hors groupe)
+                  <div class="help-block" id="noSirenAvailable">
+                    Aucun SIREN disponible pour les groupes retenus. Un SIREN déjà utilisé par une autre collectivité ne peut pas être repris.
+              <script src="{WEBSITE_SSL}/jsmodules/handleSirenGroupe.js">
+              <div class="form-group">
+                <label class="control-label col-md-4">
+                  Modules autorisés
+                <div class="col-md-6">
+                  <label>
+                    <input checked="checked" id="perm_1" name="perm_1" type="checkbox" value="on">
+                    Module Actes
+                  <br>
+                  <label>
+                    <input checked="checked" id="perm_2" name="perm_2" type="checkbox" value="on">
+                    Module Helios
+                  <br>
+                  <label>
+                    <input id="perm_3" name="perm_3" type="checkbox" value="on">
+                    Module Mail
+                  <br>
+              <div class="card mb-3 administered-module" data-module="1">
+                <div class="card-header">
+                  Module Actes
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="control-label col-md-4" for="actes_group_id">
+                      Groupe administrateur
+                    <div class="col-md-6">
+                      <select class="form-control" id="actes_group_id" name="actes_group_id">
+                        <option value="">
+                          Choisissez
+                        <option selected="selected" value="1">
+                          Groupe de test
+                  <div class="form-group">
+                    <label class="control-label col-md-4">
+                      Convention @ctes
+                    <div class="col-md-6 alert alert-warning">
+                      Aucune convention trouvée
+                  <div class="form-group">
+                    <label class="control-label col-md-4">
+                      Déposer une convention
+                    <div class="col-md-6">
+                      <input class="form-control" name="convention_actes" type="file">
+              <div class="card mb-3 administered-module" data-module="2">
+                <div class="card-header">
+                  Module Helios
+                <div class="card-body">
+                  <div class="form-group">
+                    <label class="control-label col-md-4" for="helios_group_id">
+                      Groupe administrateur
+                    <div class="col-md-6">
+                      <select class="form-control" id="helios_group_id" name="helios_group_id">
+                        <option value="">
+                          Choisissez
+                        <option selected="selected" value="1">
+                          Groupe de test
+                  <div class="form-group">
+                    <label class="control-label col-md-4">
+                      HELIOS ftp Dest
+                    <div class="col-md-6">
+                      <input class="form-control" name="helios_ftp_dest" type="text" value="helios_ftp_dest">
+              <div class="form-group row">
+                <div class="offset-md-4 col-md-6">
+                  <button class="btn btn-default w-100" type="submit">
+                    Valider les modifications
+            <div>
+              <a class="btn btn-primary" href="admin_authority_sae.php?id=1">
+                Configurer la connexion SAE »
+            <br>
+            <div>
+              <a class="btn btn-primary" href="admin_authority_siret.php?id=1">
+                Configurer les numéros SIRET »
+            <br>
+            <div>
+              <a class="btn btn-primary" href="{WEBSITE_SSL}/modules/actes/admin/actes_force_classifiction.php?authority_id=1">
+                Envoyer une demande de classification
+            <br>
+            <div>
+              <a class="btn btn-primary" href="{WEBSITE_SSL}/modules/actes/admin/actes_force_classifiction.php?force=1&authority_id=1">
+                Envoyer demande de classification vide
+            <br>
+            <div>
+              <a href="/admin/users/admin_users.php?authority=1">
+                Liste des utilisateurs de la collectivité
+            <br>
+            <div>
+              <a href="/modules/actes/index.php?authority=1">
+                Transactions Actes de la collectivité
+            <br>
+            <div>
+              <a href="/modules/helios/index.php?authority=1">
+                Transactions Helios de la collectivité
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="https://www.adullact.org">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

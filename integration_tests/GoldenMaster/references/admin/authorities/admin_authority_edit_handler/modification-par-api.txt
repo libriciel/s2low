@@ -1,0 +1,33 @@
+statut: 200
+en-têtes:
+  Content-Type: text/plain
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_encode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/src/Helpers/RequeteHelper.php
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/lib/JSONoutput.php
+corps:
+  texte
+  {"status":"ok","message":"Modification de la collectivit\u00e9 Nouveau nom (id=1). R\u00e9sultat ok.","id":"1"}
+table authorities:
+  {"id":1,"authority_type_id":1,"status":1,"name":"Nouveau nom","email":"collectivite@example.invalid","ext_siret":null,"siren":"123456789","agreement":null,"address":"1 rue de la Mairie","postal_code":"01000               ","city":"Bourg-en-Bresse","telephone":"0400000000","fax":"0400000001","department":"001","district":"1","authority_group_id":1,"broadcast_email":"diffusion@example.invalid","email_mail_securise":"mailsec@example.invalid","default_broadcast_email":"diffusion@example.invalid","helios_ftp_password":"helios_ftp_password","helios_ftp_login":"helios_ftp_login","helios_ftp_dest":"dest","sae_wsdl":null,"sae_login":null,"sae_password":null,"sae_id_versant":null,"sae_id_archive":null,"sae_numero_aggrement":null,"sae_originating_agency":null,"new_notification":true,"pastell_url":null,"pastell_login":null,"pastell_password":null,"pastell_id_e":null,"helios_do_not_verify_nom_fic_unicity":false,"descr_mail_securise":"Mail sÃ©curisÃ©","helios_use_passtrans":false,"helios_group_id":null,"actes_group_id":null}
+  {"id":2,"authority_type_id":null,"status":1,"name":"Saint-Andre de Corcy","email":"email","ext_siret":null,"siren":"999999999","agreement":null,"address":null,"postal_code":null,"city":null,"telephone":null,"fax":null,"department":null,"district":null,"authority_group_id":1,"broadcast_email":"email","email_mail_securise":null,"default_broadcast_email":"email","helios_ftp_password":null,"helios_ftp_login":null,"helios_ftp_dest":null,"sae_wsdl":null,"sae_login":null,"sae_password":null,"sae_id_versant":null,"sae_id_archive":null,"sae_numero_aggrement":null,"sae_originating_agency":null,"new_notification":null,"pastell_url":"url_pastell","pastell_login":"pastell_login","pastell_password":"pastell_password","pastell_id_e":null,"helios_do_not_verify_nom_fic_unicity":null,"descr_mail_securise":null,"helios_use_passtrans":false,"helios_group_id":1,"actes_group_id":1}
+  {"id":3,"authority_type_id":null,"status":1,"name":"une nouvelle authority","email":"","ext_siret":null,"siren":"123456780","agreement":null,"address":null,"postal_code":null,"city":null,"telephone":null,"fax":null,"department":null,"district":null,"authority_group_id":1,"broadcast_email":null,"email_mail_securise":null,"default_broadcast_email":null,"helios_ftp_password":null,"helios_ftp_login":null,"helios_ftp_dest":null,"sae_wsdl":null,"sae_login":null,"sae_password":null,"sae_id_versant":null,"sae_id_archive":null,"sae_numero_aggrement":null,"sae_originating_agency":null,"new_notification":null,"pastell_url":"url_pastell","pastell_login":"pastell_login","pastell_password":"pastell_password","pastell_id_e":null,"helios_do_not_verify_nom_fic_unicity":null,"descr_mail_securise":null,"helios_use_passtrans":false,"helios_group_id":1,"actes_group_id":1}

@@ -1,0 +1,10 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées:
+  Trying to access array offset on false
+diagnostics PHP: (aucun)
+corps:
+  (vide)

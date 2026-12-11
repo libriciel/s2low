@@ -1,0 +1,10 @@
+statut: 302
+en-têtes:
+  Location: {WEBSITE_SSL}/admin/authorities/admin_authorities.php
+  Content-Type: text/html; charset=UTF-8
+session:
+  error: "Aucune collectivité trouvée"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)

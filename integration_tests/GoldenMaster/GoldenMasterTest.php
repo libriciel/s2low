@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IntegrationTests\GoldenMaster;
 
+use Dom\HTMLDocument;
 use IntegrationTests\S2lowIntegrationTestCase;
 use S2lowLegacy\Lib\FrontController;
 use S2lowLegacy\Lib\ObjectInstancier;
@@ -15,6 +16,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private const string UPDATE_VARIABLE = 'GOLDEN_MASTER_UPDATE';
     private const array SIGNIFICANT_HEADERS = ['Location', 'Content-Type', 'Content-Disposition'];
     private const int FIRST_GENERATED_ID = 100;
+    private const int RANDOM_SEED = 1642;
     private const string RESET_SEQUENCES = <<<'SQL'
         DO $$
         DECLARE
@@ -77,6 +79,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private function startFromTheBaseState(Scenario $scenario): void
     {
         $this->sqlQuery->query(sprintf(self::RESET_SEQUENCES, self::FIRST_GENERATED_ID));
+        mt_srand(self::RANDOM_SEED);
         if ($scenario->role === null) {
             $this->client = $this->createClientWithCertificat('', false);
         } else {
@@ -172,6 +175,10 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         // Le navigateur n'affiche pas le corps d'une redirection.
         if ($statusCode >= 300 && $statusCode < 400) {
             return '(redirection, corps non comparé)';
+        }
+        // La page d'erreur de Symfony porte trace et versions : seul son titre (message et statut) est stable.
+        if ($statusCode >= 500) {
+            return 'page d\'erreur : ' . HTMLDocument::createFromString($output->body, LIBXML_NOERROR)->title;
         }
 
         return (new BodyNormalizer())->normalize($headers['Content-Type'] ?? '', $output->body);

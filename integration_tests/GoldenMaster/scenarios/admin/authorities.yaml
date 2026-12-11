@@ -31,3 +31,256 @@ admin/authorities/admin_authorities_export.php:
   - id: refus-utilisateur
     type: refus
     role: USER
+admin/authorities/admin_authorities_siren.php:
+  - id: siren-du-groupe-super-admin
+    type: nominal
+    role: SADM
+    query: {authority_group_id: '1'}
+    given: ["INSERT INTO authority_group_siren(authority_group_id, siren) VALUES (1, '552100554')"]
+  - id: siren-du-groupe-admin-groupe
+    type: nominal
+    role: GADM
+    given: ["INSERT INTO authority_group_siren(authority_group_id, siren) VALUES (1, '552100554')"]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/authorities/admin_authorities_add_siren.php:
+  - id: ajout-super-admin
+    type: nominal
+    role: SADM
+    query: {authority_group_id: '1', siren: '552100554'}
+    tables: [authority_group_siren]
+  - id: ajout-admin-groupe
+    type: nominal
+    role: GADM
+    query: {siren: '552100554'}
+    tables: [authority_group_siren]
+  - id: siren-invalide
+    type: nominal
+    role: SADM
+    query: {authority_group_id: '1', siren: '552100555'}
+    tables: [authority_group_siren]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    query: {authority_group_id: '1', siren: '552100554'}
+    tables: [authority_group_siren]
+admin/authorities/admin_authority_types.php:
+  - id: types-admin-groupe
+    type: nominal
+    role: GADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/authorities/admin_authority_detail.php:
+  - id: detail-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+  - id: detail-admin-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '1'}
+  - id: identifiant-non-numerique
+    type: nominal
+    role: SADM
+    query: {id: 'abc'}
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {id: '1'}
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    query: {id: '2'}
+  - id: refus-admin-groupe-hors-perimetre
+    type: refus
+    role: GADM
+    query: {id: '1'}
+    given: ["UPDATE users SET authority_group_id = 2 WHERE id = 13"]
+admin/authorities/admin_authority_edit.php:
+  - id: modification-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+  - id: modification-admin-groupe
+    type: nominal
+    role: GADM
+    query: {id: '1'}
+  - id: modification-admin-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '1'}
+  - id: creation-super-admin
+    type: nominal
+    role: SADM
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {id: '1'}
+  - id: refus-creation-admin-collectivite
+    type: refus
+    role: ADM
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    query: {id: '2'}
+admin/authorities/admin_authority_edit_handler.php:
+  - id: modification-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: &edition {id: '1', name: 'Nouveau nom', siren: '123456789', agreement: '', email: 'collectivite@example.invalid', default_broadcast_email: 'diffusion@example.invalid', broadcast_email: 'diffusion@example.invalid', status: '1', authority_type_id: '1', address: '1 rue de la Mairie', postal_code: '01000', city: 'Bourg-en-Bresse', department: '001', district: '1', telephone: '0400000000', fax: '0400000001', helios_ftp_dest: 'dest', email_mail_securise: 'mailsec@example.invalid', descr_mail_securise: 'Mail sécurisé'}
+    tables: [authorities, logs]
+  - id: modification-admin-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: *edition
+    tables: [authorities, logs]
+  - id: modification-par-api
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '1', name: 'Nouveau nom', siren: '123456789', agreement: '', email: 'collectivite@example.invalid', default_broadcast_email: 'diffusion@example.invalid', broadcast_email: 'diffusion@example.invalid', status: '1', authority_type_id: '1', address: '1 rue de la Mairie', postal_code: '01000', city: 'Bourg-en-Bresse', department: '001', district: '1', telephone: '0400000000', fax: '0400000001', helios_ftp_dest: 'dest', email_mail_securise: 'mailsec@example.invalid', descr_mail_securise: 'Mail sécurisé', api: '1'}
+    tables: [authorities]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: *edition
+    tables: [authorities]
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '2', name: 'Nouveau nom', siren: '999999999', agreement: '', email: 'collectivite@example.invalid', default_broadcast_email: 'diffusion@example.invalid', broadcast_email: 'diffusion@example.invalid', status: '1', authority_type_id: '1', address: '1 rue de la Mairie', postal_code: '01000', city: 'Bourg-en-Bresse', department: '001', district: '1', telephone: '0400000000', fax: '0400000001', helios_ftp_dest: 'dest', email_mail_securise: 'mailsec@example.invalid', descr_mail_securise: 'Mail sécurisé'}
+    tables: [authorities]
+admin/authorities/admin_authority_download_convention.php:
+  - id: convention-absente-super-admin
+    type: nominal
+    role: SADM
+    query: {authority_id: '1'}
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {authority_id: '1'}
+admin/authorities/admin_authority_sae.php:
+  - id: parametres-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+    query: {id: '1'}
+admin/authorities/admin_authority_sae_controler.php:
+  - id: enregistrement-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '1', pastell_url: 'https://pastell.example.invalid/', pastell_login: 'login-fictif', pastell_password: 'mot-de-passe-fictif', pastell_id_e: '12', actes_flux_id: 'actes-generique', actes_action: 'send-archive', actes_destination: 'sae', actes_send_auto: 'on', actes_transaction_id_min: '1', actes_transaction_id_max: '1000', helios_flux_id: 'helios-generique', helios_action: 'send-archive', helios_destination: 'sae', helios_send_auto: '', helios_transaction_id_min: '', helios_transaction_id_max: ''}
+    tables: [authorities, authority_pastell_config]
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {id: '1', pastell_url: 'https://pastell.example.invalid/'}
+    tables: [authorities, authority_pastell_config]
+admin/authorities/admin_authority_sae_statistiques.php:
+  - id: statistiques-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+admin/authorities/admin_authority_siret.php:
+  - id: liste-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '1'}
+    given: ["INSERT INTO authority_siret(authority_id, siret) VALUES (1, '55210055400013')"]
+  - id: liste-admin-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '1'}
+  - id: collectivite-inconnue
+    type: nominal
+    role: SADM
+    query: {id: '999'}
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {id: '1'}
+  - id: refus-admin-collectivite-hors-perimetre
+    type: refus
+    role: ADM
+    query: {id: '2'}
+admin/authorities/admin_authority_siret_add.php:
+  - id: ajout-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {authority_id: '1', siret: '55210055400013'}
+    tables: [authority_siret]
+  - id: siret-invalide
+    type: nominal
+    role: SADM
+    method: POST
+    form: {authority_id: '1', siret: '55210055400014'}
+    tables: [authority_siret]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {authority_id: '1', siret: '55210055400013'}
+    tables: [authority_siret]
+admin/authorities/admin_authority_siret_del.php:
+  - id: suppression-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {authority_siret_id: '100'}
+    given: ["INSERT INTO authority_siret(authority_id, siret) VALUES (1, '55210055400013')"]
+    tables: [authority_siret]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {authority_siret_id: '100'}
+    given: ["INSERT INTO authority_siret(authority_id, siret) VALUES (1, '55210055400013')"]
+    tables: [authority_siret]
+admin/authorities/admin_authority_siret_block.php:
+  - id: blocage-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {authority_siret_id: '100'}
+    given: ["INSERT INTO authority_siret(authority_id, siret) VALUES (1, '55210055400013')"]
+    tables: [authority_siret]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {authority_siret_id: '100'}
+    given: ["INSERT INTO authority_siret(authority_id, siret) VALUES (1, '55210055400013')"]
+    tables: [authority_siret]
+admin/authorities/admin_authority_siret_unblock.php:
+  - id: deblocage-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {authority_siret_id: '100'}
+    given: ["INSERT INTO authority_siret(authority_id, siret, is_blocked) VALUES (1, '55210055400013', true)"]
+    tables: [authority_siret]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {authority_siret_id: '100'}
+    given: ["INSERT INTO authority_siret(authority_id, siret, is_blocked) VALUES (1, '55210055400013', true)"]
+    tables: [authority_siret]

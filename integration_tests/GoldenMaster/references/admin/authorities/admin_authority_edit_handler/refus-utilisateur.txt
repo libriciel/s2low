@@ -1,0 +1,15 @@
+statut: 302
+en-têtes:
+  Location: {WEBSITE_SSL}/
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Accès refusé"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+table authorities:
+  {"id":1,"authority_type_id":1,"status":1,"name":"Bourg-en-Bresse","email":"","ext_siret":null,"siren":"123456789","agreement":null,"address":null,"postal_code":null,"city":null,"telephone":null,"fax":null,"department":"001","district":"1","authority_group_id":1,"broadcast_email":null,"email_mail_securise":null,"default_broadcast_email":null,"helios_ftp_password":"helios_ftp_password","helios_ftp_login":"helios_ftp_login","helios_ftp_dest":"helios_ftp_dest","sae_wsdl":null,"sae_login":null,"sae_password":null,"sae_id_versant":null,"sae_id_archive":null,"sae_numero_aggrement":null,"sae_originating_agency":null,"new_notification":true,"pastell_url":null,"pastell_login":null,"pastell_password":null,"pastell_id_e":null,"helios_do_not_verify_nom_fic_unicity":null,"descr_mail_securise":"false","helios_use_passtrans":false,"helios_group_id":1,"actes_group_id":1}
+  {"id":2,"authority_type_id":null,"status":1,"name":"Saint-Andre de Corcy","email":"email","ext_siret":null,"siren":"999999999","agreement":null,"address":null,"postal_code":null,"city":null,"telephone":null,"fax":null,"department":null,"district":null,"authority_group_id":1,"broadcast_email":"email","email_mail_securise":null,"default_broadcast_email":"email","helios_ftp_password":null,"helios_ftp_login":null,"helios_ftp_dest":null,"sae_wsdl":null,"sae_login":null,"sae_password":null,"sae_id_versant":null,"sae_id_archive":null,"sae_numero_aggrement":null,"sae_originating_agency":null,"new_notification":null,"pastell_url":"url_pastell","pastell_login":"pastell_login","pastell_password":"pastell_password","pastell_id_e":null,"helios_do_not_verify_nom_fic_unicity":null,"descr_mail_securise":null,"helios_use_passtrans":false,"helios_group_id":1,"actes_group_id":1}
+  {"id":3,"authority_type_id":null,"status":1,"name":"une nouvelle authority","email":"","ext_siret":null,"siren":"123456780","agreement":null,"address":null,"postal_code":null,"city":null,"telephone":null,"fax":null,"department":null,"district":null,"authority_group_id":1,"broadcast_email":null,"email_mail_securise":null,"default_broadcast_email":null,"helios_ftp_password":null,"helios_ftp_login":null,"helios_ftp_dest":null,"sae_wsdl":null,"sae_login":null,"sae_password":null,"sae_id_versant":null,"sae_id_archive":null,"sae_numero_aggrement":null,"sae_originating_agency":null,"new_notification":null,"pastell_url":"url_pastell","pastell_login":"pastell_login","pastell_password":"pastell_password","pastell_id_e":null,"helios_do_not_verify_nom_fic_unicity":null,"descr_mail_securise":null,"helios_use_passtrans":false,"helios_group_id":1,"actes_group_id":1}
