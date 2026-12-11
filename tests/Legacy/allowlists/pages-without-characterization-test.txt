@@ -1,12 +1,5 @@
-admin/ancien_systeme_notif.php
 admin/authorities/admin_authority_delete.php
 admin/authorities/admin_authority_sae_test_connexion.php
-admin/index.php
-admin/pas-de-sae.php
-admin/stats-sae-actes.php
-admin/stats-sae-helios.php
-admin/stats-sae.php
-admin/stats.php
 admin/users/admin_user_delete.php
 admin/users/admin_user_delete_certificat_rgs_2_etoiles.php
 admin/users/admin_user_download_cert.php

@@ -1,0 +1,59 @@
+admin/index.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/ancien_systeme_notif.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: export-csv
+    type: nominal
+    role: SADM
+    query: {csv: '1'}
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/pas-de-sae.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/stats.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/stats-sae.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/stats-sae-actes.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+admin/stats-sae-helios.php:
+  - id: aucune-collectivite-en-mode-automatique
+    type: nominal
+    role: SADM
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+  - id: collectivite-en-mode-automatique
+    type: nominal
+    role: SADM
+    given:
+      - "INSERT INTO authority_pastell_config(authority_id, module_id, is_auto, id_flux, action) VALUES (1, 2, true, 'helios-automatique', 'send-archive')"
+      - "INSERT INTO helios_transactions(user_id, authority_id, filename, last_status_id) VALUES (13, 1, 'pes-en-attente.xml', 19), (13, 1, 'pes-envoye.xml', 9), (13, 1, 'pes-envoye-bis.xml', 9)"

@@ -1,0 +1,130 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        S2low
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="{WEBSITE_SSL}/javascript/utils.js" type="text/javascript">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+    <body>
+      <div class="container" id="bandeau_s2low">
+        <a href="{WEBSITE_SSL}/">
+          <img alt="Bandeau S2low" src="/custom/images/bandeau_s2low.jpg">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-3" id="sidebar" role="navigation">
+            <div class="well sidebar-nav">
+              <div id="menu-header">
+                <div class="menu-identity">
+                  <span aria-hidden="true" class="menu-identity-initials">
+                    EP
+                  <span class="menu-identity-civility">
+                    <span class="menu-identity-name">
+                      Eric2 Pommateau2
+                    <span class="menu-identity-role">
+                      Super Administrateur
+              <ul class="text-menu nav">
+                <li class="menu-list-title">
+                  Administration
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/modules/admin_modules.php">
+                    Gestion des modules
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/groups/admin_groups.php">
+                    Gestion des groupes
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/authorities/admin_authorities.php">
+                    Gestion des collectivités
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/users/admin_users.php">
+                    Gestion des utilisateurs
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/services/admin_services.php">
+                    Gestion des services
+                <li>
+                  <a href="{WEBSITE_SSL}/admin/utilities/index.php">
+                    Utilitaires système
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/admin/index.php">
+                    Utilitaires module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/admin/index.php">
+                    Utilitaires module helios
+                <li class="menu-list-title">
+                  Modules
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/index.php">
+                    Transactions Actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/index.php">
+                    Transactions Helios
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/mail/index.php">
+                    MailSec
+                <li class="menu-list-title">
+                  Export des informations
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_export.php">
+                    Exports module actes
+                <li class="menu-list-title">
+                  Suivi du site
+                <li>
+                  <a href="{WEBSITE_SSL}/common/logs_view.php">
+                    Journal des événements
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/actes/actes_stats.php">
+                    Statistiques module actes
+                <li>
+                  <a href="{WEBSITE_SSL}/modules/helios/helios_stats.php">
+                    Statistiques module helios
+          <div class="col-md-9" id="content" role="main">
+            <h1>
+              Statistiques d'envoi au SAE - Helios
+            <p id="back-transaction-btn">
+              <a class="btn btn-default" href="/admin/stats-sae.php">
+                Retour statistiques globale SAE
+            <h2 id="detail_coll_desc">
+              Détail par collectivité
+            <table aria-describedby="detail_coll_desc" class="data-table table table-striped ">
+              <tbody>
+                <tr>
+                  <th scope="col">
+                    Collectivités
+                  <th scope="col">
+                    En attente de transmission au SAE
+                  <th scope="col">
+                    Envoyé au SAE
+                  <th scope="col">
+                    Erreur lors de l'envoi au SAE
+                <tr>
+                  <th scope="col">
+                    <a href="/admin/authorities/admin_authority_sae_statistiques.php?id=1">
+                      Bourg-en-Bresse
+                  <td>
+                    <span class="label label-danger">
+                      1
+                  <td>
+                    <span class="label label-danger">
+                      2
+                  <td>
+                    <span class="label label-success">
+                      0
+      <footer class="bs-footer">
+        <div class="container">
+          <a class="link-white" href="https://www.adullact.org">
+            Webmaster
+          - Offre S²LOW -
+          <a href="{WEBSITE_SSL}/common/release_notes.php">
+            Version %VERSION% - Révision %CI_BUILD_ID% - %BUILD_DATE%

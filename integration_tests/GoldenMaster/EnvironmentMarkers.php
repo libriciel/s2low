@@ -12,6 +12,10 @@ final class EnvironmentMarkers
     private const array CONSTANTS = ['WEBSITE_SSL', 'WEBSITE_MAIL', 'WEBSITE', 'EMAIL_ADMIN_TECHNIQUE'];
     private const string TIMESTAMP = '/\b%s \d{2}:\d{2}:\d{2}(\.\d+)?([+-]\d{2}(:?\d{2})?)?/';
     private const string TIMESTAMP_MARKER = '{HORODATAGE_DU_JOUR}';
+    private const string ACTES_INDEX_SUBMISSION_DATE = '/\b\d{4}-\d{2}-\d{2}[A-Z]{3,5}\d{2}:\d{2}:\d{2}\b/';
+    private const string ACTES_INDEX_SUBMISSION_DATE_MARKER = '{IL_Y_A_4_HEURES}';
+    private const string DATE = '/\b%s\b/';
+    private const string DATE_MARKER = '{DATE_DU_JOUR}';
 
     public static function apply(string $record): string
     {
@@ -21,14 +25,19 @@ final class EnvironmentMarkers
         }
         uksort($markers, static fn(string $left, string $right): int => strlen($right) <=> strlen($left));
 
-        return self::markTodaysTimestamps(strtr($record, $markers));
+        $today = date('Y-m-d');
+        $record = strtr($record, $markers);
+        // Horodatage de l'exécution écrit par la base ou par date() (colonne logs.date).
+        $record = self::replace(sprintf(self::TIMESTAMP, $today), self::TIMESTAMP_MARKER, $record);
+        // Lien de admin/index.php calculé à « maintenant - 4 heures » au format Y-m-dTh:m:s.
+        $record = self::replace(self::ACTES_INDEX_SUBMISSION_DATE, self::ACTES_INDEX_SUBMISSION_DATE_MARKER, $record);
+
+        return self::replace(sprintf(self::DATE, $today), self::DATE_MARKER, $record);
     }
 
-    // Une écriture horodatée par la base ou par date() prend l'heure de l'exécution (colonne logs.date).
-    private static function markTodaysTimestamps(string $record): string
+    private static function replace(string $pattern, string $marker, string $record): string
     {
-        $pattern = sprintf(self::TIMESTAMP, date('Y-m-d'));
-        $result = preg_replace($pattern, self::TIMESTAMP_MARKER, $record);
+        $result = preg_replace($pattern, $marker, $record);
         if ($result === null) {
             throw new RuntimeException("Échec de l'expression $pattern : " . preg_last_error_msg());
         }

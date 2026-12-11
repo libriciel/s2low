@@ -85,6 +85,9 @@ Environnement :
 - `EMAIL_ADMIN_TECHNIQUE` devient `{EMAIL_ADMIN_TECHNIQUE}` : `noreply@libriciel.invalid` dans la stack, la valeur
   par défaut de `docker/app/generate-config.sh` en CI (message de `send-critical-message.php`).
 - Un horodatage du jour (`2026-12-11 11:18:52+01`) devient `{HORODATAGE_DU_JOUR}` (colonne `logs.date`).
+- La date du jour seule devient `{DATE_DU_JOUR}` (« Transmise avant le … » de `admin/index.php`).
+- Le lien « Actes transmis depuis plus de 4 heures » de `admin/index.php` porte `maintenant - 4 heures` au format
+  `Y-m-dTh:m:s` (`2026-12-11CET07:12:59`) : il devient `{IL_Y_A_4_HEURES}`.
 - La graine de `mt_rand` est fixée avant chaque scénario : la valeur tirée reste comparée, mais elle est la même à
   chaque exécution (exemple de SIRET de `admin_authority_siret.php`). `random_int` et `random_bytes` ne se fixent
   pas : une valeur qui en vient demanderait un marqueur.
