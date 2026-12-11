@@ -1,0 +1,18 @@
+statut: 200
+en-têtes:
+  Content-Type: text/csv;charset=UTF-8
+  Content-Disposition: attachment; filename=s2low-log-100.csv
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  texte
+  date;gravite;module;message
+  2025-03-10 10:00:00;1;actes;Transaction creee
+  2025-03-11 11:00:00;2;helios;Fichier PES envoye
+
+fichier envoyé:
+  122 octets sha256 6359e1245117550caed95ccfc0a2bc4affd8defacbd67815bc75f3c643728f6d
+stockage:
+  (aucun changement)

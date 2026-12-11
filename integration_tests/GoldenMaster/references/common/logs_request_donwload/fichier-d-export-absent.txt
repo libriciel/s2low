@@ -1,0 +1,15 @@
+statut: 200
+en-têtes:
+  Content-Type: text/csv;charset=UTF-8
+  Content-Disposition: attachment; filename=s2low-log-100.csv
+session:
+  id_login: 13
+exceptions interceptées:
+  readfile(/data/tdt-workspace/logs-export//100.csv): Failed to open stream: No such file or directory
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+fichier envoyé:
+  0 octets sha256 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+stockage:
+  (aucun changement)
