@@ -1,0 +1,55 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Applet de signature
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <link href="/custom/styles/style.css" rel="stylesheet" type="text/css">
+    <body>
+      <div id="content" style="margin-left: 0px">
+        <h2>
+          Génération de signatures de fichiers
+        <p>
+          Cette page va procéder à la génération des fichiers de signature des fichiers contenus dans la liste ci-dessous.
+          <br>
+          <br>
+          Procédure de création des fichiers de signatures
+        <ul>
+          <li>
+            Choisissez le certificat qui sera utilisé pour signer (utilisez le bouton « Choisir un certificat ») ;
+          <li>
+            Saisissez le mot passe de ce certificat dans le champ « Mot de passe certificat » (laissez vide si le certificat n'a pas de mot de passe) ;
+          <li>
+            Lancer la génération des signatures en utilisant le bouton « Signer ».
+        <p>
+          Les fichiers de signature seront générés au même emplacement que les fichiers originaux et porteront le même nom avec l'ajout d'une extension « .sig ».
+          <br>
+          Une fois l'opération completée avec succès, fermez cette fenêtre puis ajoutez les fichiers de signature (.sig) dans le formulaire de création de transaction.
+        <object archive="applet.jar, bcmail-jdk15-133.jar, bcprov-jdk15-133.jar" classid="java:signature.AppletSignature" height="280" type="application/x-java-applet;version=1.5" width="770">
+          <param name="archive" value="applet.jar, bcmail-jdk15-133.jar, bcprov-jdk15-133.jar">
+          <param name="CODEBASE" value="./">
+          <param name="fichier1" value="deliberation.pdf">
+          <param name="fichier2" value="annexe.pdf">
+          <object classid="clsid:8AD9C840-044E-11D1-B3E9-00805F499D93" codebase="http://java.sun.com/update/1.5.0/jinstall-1_5_0-windows-i586.cab" height="280" width="770">
+            <param name="code" value="signature.AppletSignature">
+            <param name="CODEBASE" value="./">
+            <param name="archive" value="applet.jar,bcmail-jdk15-133.jar,bcprov-jdk15-133.jar">
+            <param name="fichier1" value="deliberation.pdf">
+            <param name="fichier2" value="annexe.pdf">
+            <strong>
+              Votre navigateur ne comporte pas le support de Java.
+              <br>
+              <a href="http://java.sun.com/javase/downloads/index.jsp">
+                Obtenir le dernier plugin Java.
+        <p>
+          <a href="http://java.sun.com/javase/downloads/index.jsp">
+            Plugin Java en version 1.6
+          minimum requis pour le fonctionnement correct de cette page.

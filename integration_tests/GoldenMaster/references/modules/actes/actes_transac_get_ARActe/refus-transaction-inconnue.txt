@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Erreur d'initialisation de la transaction."
+exceptions interceptées:
+  Message : Erreur d&#039;initialisation de la transaction.
+diagnostics PHP: (aucun)
+corps:
+  (vide)

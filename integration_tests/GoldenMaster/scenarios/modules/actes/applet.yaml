@@ -1,0 +1,11 @@
+modules/actes/applet/index.php:
+  - id: signature-de-deux-fichiers
+    type: nominal
+    role: USER
+    method: POST
+    form: {files: ['deliberation.pdf', 'annexe.pdf']}
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {files: ['deliberation.pdf']}
