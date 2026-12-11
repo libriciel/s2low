@@ -18,6 +18,17 @@ modules/helios/api/helios_transac_get_status.php:
         INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES
         (100, '123456789', 'PESRETOUR_20260312_001.xml', '2026-03-12 08:00:00+01', 0, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024),
         (101, '987654321', 'PESRETOUR_20260313_002.xml', '2026-03-13 08:30:00+01', 0, 2, '98765432100012', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 2048)
+  - id: transmise-sans-fichier-acquittement-nomme
+    type: nominal
+    role: USER
+    query: {transaction: '100'}
+    given:
+      - "INSERT INTO helios_status(id, name) VALUES (2, 'En attente'), (3, 'Transmis')"
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id)
+        VALUES (100, 13, 'PESALR2_000000000_20260310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2026-03-10 10:00:00+01', 'PESALR2_000000000_20260310_001', 3, 1)
+      - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (100, 3, '2026-03-10 10:05:00+01', 'Transmis')"
+    note: acquit_filename absent, la page s'arrête sur une erreur de type
   - id: transaction-d-une-autre-collectivite
     type: refus
     role: USER

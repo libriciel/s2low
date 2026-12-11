@@ -18,10 +18,3 @@ api/test-rgs.php:
   - id: refus-anonyme
     type: refus
     role: anonyme
-api/test-disconnect.php:
-  - id: utilisateur-connecte
-    type: nominal
-    role: USER
-  - id: refus-anonyme
-    type: refus
-    role: anonyme

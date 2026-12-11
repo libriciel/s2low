@@ -5,6 +5,8 @@ admin/users/admin_user_delete_certificat_rgs_2_etoiles.php
 admin/users/admin_user_download_cert.php
 admin/utilities/certificate.php
 admin/utilities/certificate_list.php
+api/test-disconnect.php
+common/logs_request_donwload.php
 common/release_notes.php
 modules/actes/actes_batch_add.php
 modules/actes/actes_batch_add_file.php

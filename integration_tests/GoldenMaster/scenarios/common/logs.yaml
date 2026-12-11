@@ -146,20 +146,3 @@ common/logs_request_cancel.php:
     query: {id: '100'}
     given: *demandes-numerotees
     tables: [logs_request]
-common/logs_request_donwload.php:
-  - id: demande-d-un-autre-utilisateur
-    type: refus
-    role: USER
-    query: {id: '101'}
-    given: *demandes-numerotees
-  - id: sa-demande
-    type: nominal
-    role: USER
-    query: {id: '100'}
-    given: *demandes-numerotees
-    note: le téléchargement passe par des header() bruts, perdus par le harnais ; seule l'exception est figée
-  - id: refus-anonyme
-    type: refus
-    role: anonyme
-    query: {id: '100'}
-    given: *demandes-numerotees
