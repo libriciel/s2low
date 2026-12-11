@@ -5,8 +5,12 @@ modules/helios/index.php:
     type: nominal
     role: USER
     query: &periode {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31'}
+    # helios_status est lu sans ORDER BY : « Posté » (id 1, jeu de test) est récrit par la même requête que les autres
+    # statuts pour que tous prennent des emplacements croissants dans la table, quel que soit l'état du nettoyage de PostgreSQL.
     given: &donnees
-      - &d-statuts "INSERT INTO helios_status(id, name) VALUES (2, 'En attente'), (3, 'Transmis'), (4, 'Acquitté'), (14, 'En attente de postage')"
+      - &d-statuts >-
+        INSERT INTO helios_status(id, name) VALUES (1, 'Posté'), (2, 'En attente'), (3, 'Transmis'), (4, 'Acquitté'), (14, 'En attente de postage')
+        ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name
       - &d-transactions >-
         INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id, acquit_filename) VALUES
         (100, 13, 'PESALR2_000000000_20200310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2020-03-10 10:00:00+01', 'PESALR2_000000000_20200310_001', 3, 1, NULL),
