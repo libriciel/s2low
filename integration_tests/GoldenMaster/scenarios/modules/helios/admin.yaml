@@ -194,3 +194,30 @@ modules/helios/admin/responses-helios-error.php:
     type: refus
     role: ADM
     stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+modules/helios/admin/download-response.php:
+  - id: fichier-en-erreur
+    type: nominal
+    role: SADM
+    query: {file: PES_ACQUIT_illisible.xml}
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+  - id: fichier-absent
+    type: nominal
+    role: SADM
+    query: {file: PES_ACQUIT_absent.xml}
+    stockage: {}
+  - id: fichier-vide
+    type: nominal
+    role: SADM
+    query: {file: PES_ACQUIT_vide.xml}
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_vide.xml': integration_tests/GoldenMaster/fixtures/stockage/fichier-vide.xml}
+  - id: fichier-hors-du-repertoire-d-erreurs
+    type: nominal
+    role: SADM
+    query: {file: ../response/ACQUIT_104.xml}
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response/ACQUIT_104.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+    note: la remontée de répertoire est refusée
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {file: PES_ACQUIT_illisible.xml}
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}

@@ -485,3 +485,101 @@ modules/helios/helios_download_acquit.php:
     role: anonyme
     query: {id: '104'}
     given: *donnees
+modules/helios/helios_download_file.php:
+  - id: pes-aller-de-sa-transaction
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/sending/0123456789abcdef0123456789abcdef01234567': integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml}
+    note: le fichier est rangé sous le sha1 de la transaction, le nom envoyé est helios_transactions.filename
+  - id: pes-aller-absent-du-stockage
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees
+    stockage: {}
+  - id: transaction-inconnue
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *donnees
+    stockage: {}
+  - id: sans-identifiant
+    type: nominal
+    role: USER
+    given: *donnees
+    stockage: {}
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *donnees
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/sending/fedcba9876543210fedcba9876543210fedcba98': integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml}
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *donnees
+modules/helios/helios_download_response.php:
+  - id: pes-retour-de-sa-collectivite
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response/PESRETOUR_20200312_001.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-retour.xml}
+  - id: pes-retour-d-un-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '101'}
+    given: *donnees
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response/PESRETOUR_20200313_002.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-retour.xml}
+  - id: pes-retour-absent-du-stockage
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees
+    stockage: {}
+  - id: retour-inconnu-pour-un-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '999'}
+    given: *donnees
+    stockage: {}
+  - id: refus-retour-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *donnees
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response/PESRETOUR_20200313_002.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-retour.xml}
+  - id: refus-retour-inconnu-pour-un-utilisateur
+    type: refus
+    role: USER
+    query: {id: '999'}
+    given: *donnees
+    stockage: {}
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *donnees
+modules/helios/helios_transac_validate_pes_aller.php:
+  - id: pes-aller-non-signe
+    type: nominal
+    role: SADM
+    query: {id: '100'}
+    given: *donnees
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/sending/0123456789abcdef0123456789abcdef01234567': integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml}
+    note: pas de signature, donc le magasin de certificats (/data/certificates/_validca) n'est pas lu ; la signature n'est pas figée
+  - id: pes-aller-absent-du-stockage
+    type: nominal
+    role: SADM
+    query: {id: '100'}
+    given: *donnees
+    stockage: {}
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {id: '100'}
+    given: *donnees
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/sending/0123456789abcdef0123456789abcdef01234567': integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml}

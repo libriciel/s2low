@@ -1,0 +1,13 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Pas d'identifiant de transaction spécifié"
+exceptions interceptées:
+  Cannot modify header information - headers already sent by (output started at {SORTIE_PHPUNIT})
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+stockage:
+  (aucun changement)

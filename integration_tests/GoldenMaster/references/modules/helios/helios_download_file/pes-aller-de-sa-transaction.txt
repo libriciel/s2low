@@ -1,0 +1,15 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="PESALR2_000000000_20200310_001.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <n:PES_Aller xmlns:n="http://www.minefi.gouv.fr/cp/helios/pes_v2/Rev0/aller"><EnTetePES><DteStr V="2020-03-10"></DteStr><IdPost V="0123456"></IdPost><IdColl V="12345678900012"></IdColl><CodCol V="001"></CodCol><CodBud V="01"></CodBud></EnTetePES></n:PES_Aller>
+fichier envoyé:
+  292 octets sha256 66aabd238ac326f183147481891e6e310401090c16d435cf48171adf9905fac1
+stockage:
+  (aucun changement)

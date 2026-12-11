@@ -1,0 +1,11 @@
+statut: 500
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  page d'erreur : Call to undefined method S2low\Controller\LegacyController::getObjectInstancier() (500 Internal Server Error)
+stockage:
+  (aucun changement)

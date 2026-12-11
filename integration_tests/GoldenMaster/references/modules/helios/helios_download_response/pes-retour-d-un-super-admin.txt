@@ -1,0 +1,19 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="PESRETOUR_20200313_002.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Creation of dynamic property HeliosRetour::$siren is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property HeliosRetour::$filename is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property HeliosRetour::$date is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property HeliosRetour::$status is deprecated in /app/class/DataObject.php
+corps:
+  xml
+  <PES_Retour><EnTetePES><IdColl V="12345678900012"></IdColl><DteStr V="2026-03-12"></DteStr></EnTetePES><PES_RetourInfo><NomFic V="PESRETOUR_20260312_001"></NomFic></PES_RetourInfo></PES_Retour>
+fichier envoyé:
+  242 octets sha256 1f01c8cd8e674e3406bfa02ba4775753b9af126674621d3b956c20b574b85f2b
+stockage:
+  (aucun changement)
