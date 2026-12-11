@@ -1,0 +1,216 @@
+# Enveloppes 100 (utilisateur 13, collectivité 1) et 101 (utilisateur 51, collectivité 2), de mars et avril 2020.
+# Transactions 100 (statut 20, erreur d'envoi au SAE), 101 (statut 12, envoyé au SAE), 102 (statut 3, transmis, sans transition possible)
+# de la collectivité 1 ; 103 (statut 20) de la collectivité 2 ; 104 (statut 20) de la collectivité 1.
+modules/actes/actes_export.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+    query: &periode {date_debut: '2020-01-01', date_fin: '2020-12-31'}
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    query: *periode
+  - id: administrateur-de-groupe
+    type: nominal
+    role: GADM
+    query: *periode
+    given: ["UPDATE authorities SET actes_group_id = 1 WHERE id = 1"]
+  - id: administrateur-de-groupe-sans-groupe-actes
+    type: refus
+    role: GADM
+    query: *periode
+    given: ["UPDATE authorities SET actes_group_id = NULL"]
+  - id: super-admin-collectivite-preselectionnee
+    type: nominal
+    role: SADM
+    query: {date_debut: '2020-01-01', date_fin: '2020-12-31', authority_id: '2'}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: *periode
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: *periode
+modules/actes/actes_export_handler.php:
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    query: &envelopes {date_debut: '2020-01-01', date_fin: '2020-12-31'}
+    given: &donnees-envelopes
+      - &d-enveloppes >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district, name, telephone, email, file_path, file_size) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1', 'Dupont', '0102030405', 'dupont@collectivite.invalid', 'EACT--123456789--20200310-1.tar.gz', 2048),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2', 'Durand', '0607080910', 'durand@collectivite.invalid', 'EACT--999999999--20200411-1.tar.gz', 4096)
+      - &d-fichiers >-
+        INSERT INTO actes_included_files(id, envelope_id, filename, filetype, filesize) VALUES
+        (100, 100, '001-123456789-20200309-2020-001-DE-1-1_1.xml', 'text/xml', 1024),
+        (101, 100, '001-123456789-20200309-2020-001-DE-1-1_2.pdf', 'application/pdf', 2048),
+        (102, 101, '034-999999999-20200410-2020-002-AI-1-1_1.xml', 'text/xml', 512)
+  - id: super-admin-toutes-collectivites
+    type: nominal
+    role: SADM
+    query: {date_debut: '2020-03-01', date_fin: '2020-03-31'}
+    given: *donnees-envelopes
+  - id: super-admin-une-collectivite
+    type: nominal
+    role: SADM
+    query: {date_debut: '2020-01-01', date_fin: '2020-12-31', authority_id: '2'}
+    given: *donnees-envelopes
+  - id: aucune-enveloppe-sur-la-periode
+    type: nominal
+    role: SADM
+    query: {date_debut: '2019-01-01', date_fin: '2019-12-31'}
+    given: *donnees-envelopes
+  - id: administrateur-de-groupe-toutes-collectivites
+    type: nominal
+    role: GADM
+    query: *envelopes
+    given:
+      - "UPDATE authorities SET actes_group_id = 1 WHERE id = 1"
+      - "UPDATE authorities SET actes_group_id = NULL WHERE id = 2"
+      - *d-enveloppes
+      - *d-fichiers
+  - id: administrateur-de-groupe-collectivite-administree
+    type: nominal
+    role: GADM
+    query: {date_debut: '2020-01-01', date_fin: '2020-12-31', authority_id: '1'}
+    given:
+      - "UPDATE authorities SET actes_group_id = 1 WHERE id = 1"
+      - *d-enveloppes
+      - *d-fichiers
+  - id: administrateur-de-groupe-collectivite-non-administree
+    type: refus
+    role: GADM
+    query: {date_debut: '2020-01-01', date_fin: '2020-12-31', authority_id: '2'}
+    given:
+      - "UPDATE authorities SET actes_group_id = 1 WHERE id = 1"
+      - "UPDATE authorities SET actes_group_id = NULL WHERE id = 2"
+      - *d-enveloppes
+      - *d-fichiers
+  - id: intervalle-trop-long
+    type: refus
+    role: SADM
+    query: {date_debut: '2018-01-01', date_fin: '2020-12-31'}
+    given: *donnees-envelopes
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: *envelopes
+    given: *donnees-envelopes
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: *envelopes
+modules/actes/actes_transac_change_status_sae.php:
+  - id: relance-apres-erreur-d-envoi
+    type: nominal
+    role: SADM
+    method: POST
+    form: {transaction_id: '100', status_id: '19'}
+    given: &donnees-sae
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 20, 13, 1),
+        (101, 100, '1', '1', 'Délibérations', 'Travaux de voirie', '2020-002', '001-123456789-20200312-2020-002-DE', 12, 13, 1),
+        (102, 100, '1', '1', 'Délibérations', 'Marché', '2020-003', '001-123456789-20200315-2020-003-DE', 3, 13, 1),
+        (103, 101, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '034-999999999-20200410-2020-004-AI', 20, 51, 2),
+        (104, 100, '1', '1', 'Délibérations', 'Voirie', '2020-005', '001-123456789-20200320-2020-005-DE', 20, 13, 1)
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message) VALUES
+        (900, 100, 3, '2020-03-10 10:05:00+01', 'Transmis'), (901, 100, 20, '2020-03-11 10:05:00+01', 'Erreur'),
+        (902, 101, 12, '2020-03-12 10:05:00+01', 'Envoyé'),
+        (903, 102, 3, '2020-03-15 10:05:00+01', 'Transmis'),
+        (904, 103, 20, '2020-04-12 10:05:00+01', 'Erreur'),
+        (905, 104, 20, '2020-03-21 10:05:00+01', 'Erreur')
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: archivage-d-une-transaction-envoyee
+    type: nominal
+    role: SADM
+    method: POST
+    form: {transaction_id: '101', status_id: '13'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: transition-impossible
+    type: refus
+    role: SADM
+    method: POST
+    form: {transaction_id: '102', status_id: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: transaction-inconnue
+    type: nominal
+    role: SADM
+    method: POST
+    form: {transaction_id: '999', status_id: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: transaction-d-une-autre-collectivite
+    type: nominal
+    role: SADM
+    method: POST
+    form: {transaction_id: '103', status_id: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+    note: le super administrateur agit sur toutes les collectivités
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {transaction_id: '100', status_id: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {transaction_id: '100', status_id: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {transaction_id: '100', status_id: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+modules/actes/actes_transac_change_status_sae_bulk.php:
+  - id: relance-de-toutes-les-erreurs-d-envoi
+    type: nominal
+    role: SADM
+    method: POST
+    form: {authority_id: '1', status_id_from: '20', status_id_to: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: transition-impossible
+    type: refus
+    role: SADM
+    method: POST
+    form: {authority_id: '1', status_id_from: '3', status_id_to: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: aucune-transaction-au-statut
+    type: nominal
+    role: SADM
+    method: POST
+    form: {authority_id: '1', status_id_from: '14', status_id_to: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {authority_id: '1', status_id_from: '20', status_id_to: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {authority_id: '1', status_id_from: '20', status_id_to: '19'}
+    given: *donnees-sae
+    tables: [actes_transactions, actes_transactions_workflow]

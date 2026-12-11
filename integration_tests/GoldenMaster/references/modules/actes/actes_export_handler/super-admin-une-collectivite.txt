@@ -1,0 +1,13 @@
+statut: 200
+en-têtes:
+  Content-Type: text/csv; charset=iso-8859-1
+  Content-Disposition: attachment; filename=actes.csv
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: fputcsv(): the $escape parameter must be provided as its default value will change in /app/class/CSVOutput.php
+corps:
+  texte
+  101,"2020-04-11 12:00:00+02",EACT--999999999--20200411-1.tar.gz,034-999999999-20200410-2020-002-AI-1-1_1.xml,999999999,034,2,Durand,0607080910,durand@collectivite.invalid
+

@@ -1,0 +1,11 @@
+statut: 302
+en-têtes:
+  Location: /modules/actes/actes_export.php?date_debut=2018-01-01&date_fin=2020-12-31&authority_id=
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "La récupération est limitée à un intervalle de 400 jours"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)

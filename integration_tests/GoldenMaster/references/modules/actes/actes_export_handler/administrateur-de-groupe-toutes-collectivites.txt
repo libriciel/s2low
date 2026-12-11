@@ -1,0 +1,14 @@
+statut: 200
+en-têtes:
+  Content-Type: text/csv; charset=iso-8859-1
+  Content-Disposition: attachment; filename=actes.csv
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: fputcsv(): the $escape parameter must be provided as its default value will change in /app/class/CSVOutput.php
+corps:
+  texte
+  100,"2020-03-10 10:00:00+01",EACT--123456789--20200310-1.tar.gz,"001-123456789-20200309-2020-001-DE-1-1_1.xml
+  001-123456789-20200309-2020-001-DE-1-1_2.pdf",123456789,001,1,Dupont,0102030405,dupont@collectivite.invalid
+
