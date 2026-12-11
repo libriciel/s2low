@@ -1,0 +1,36 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  temp: {"type":"classification"}
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <!DOCTYPE html>
+  <html xml:lang="fr" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>
+        Tedetis : sélection attribut
+      <meta content="text/html; charset=utf-8" http-equiv="content-type">
+      <meta content="noindex" name="robots">
+      <link href="/custom/styles/bootstrap5.min.css" rel="stylesheet" type="text/css">
+      <link href="/custom/styles/style_bs.css" rel="stylesheet" type="text/css">
+      <script src="/custom/js/bootstrap.bundle.min.js" type="text/javascript">
+      <script src="{WEBSITE_SSL}/jsmodules/jquery.js" type="text/javascript">
+      <script type="text/javascript">
+        function return_choice(text) { args = return_choice.arguments; for (i = 1; i <= 5; i++) { zeVar = 'classif' + i; elt = window.opener.document.getElementById(zeVar); if (args[i]) { elt.value = args[i]; } else { elt.value = ''; } } window.opener.document.getElementById('classification_text').innerHTML = text; window.opener.$("#classification_text").trigger('change'); window.close(); }
+    <body>
+      <div id="attribute_list">
+        <a class="tree_level_1" href="#tedetis" onclick="javascript:return_choice('1 - Commande publique', 1);">
+          1 - Commande publique
+        <br>
+        <a class="tree_level_2" href="#tedetis" onclick="javascript:return_choice('1.1 - Marchés publics', 1,1);">
+          1.1 - Marchés publics
+        <br>
+        <a class="tree_level_1" href="#tedetis" onclick="javascript:return_choice('2 - Urbanisme', 2);">
+          2 - Urbanisme
+        <br>
+      <a href="#tedetis" onclick="javascript:window.close();">
+        Fermer la fenêtre

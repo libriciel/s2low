@@ -1,0 +1,10 @@
+statut: 302
+en-têtes:
+  Location: /connexion-status/
+  Content-Type: text/html; charset=utf-8
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+table logs_request: (aucun)

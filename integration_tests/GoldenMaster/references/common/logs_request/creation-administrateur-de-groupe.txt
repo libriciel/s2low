@@ -1,0 +1,13 @@
+statut: 302
+en-têtes:
+  Location: /common/logs_request_view.php
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Votre demande a été enregistrée."
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+table logs_request:
+  {"id":100,"state":1,"date_demande":"{HORODATAGE_DU_JOUR}","date_traitement":null,"user_id_demandeur":13,"user_id":null,"authority_id":null,"authority_group_id":1,"date_debut":"2025-01-01","date_fin":"2025-12-31"}

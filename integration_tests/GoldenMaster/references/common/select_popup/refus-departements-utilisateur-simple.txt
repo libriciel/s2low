@@ -1,0 +1,12 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  temp: {"type":"department"}
+  error: "Accès refusé"
+exceptions interceptées:
+  Cannot modify header information - headers already sent by (output started at {SORTIE_PHPUNIT})
+diagnostics PHP: (aucun)
+corps:
+  (vide)

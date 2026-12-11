@@ -1,0 +1,33 @@
+common/select_popup.php:
+  - id: types-de-collectivite
+    type: nominal
+    role: ADM
+    query: {type: authority_type}
+  - id: departements
+    type: nominal
+    role: SADM
+    query: {type: department}
+  - id: classification-vide
+    type: nominal
+    role: USER
+    query: {type: classification}
+  - id: classification-de-la-collectivite
+    type: nominal
+    role: USER
+    query: {type: classification}
+    given:
+      - >-
+        INSERT INTO actes_classification_codes(id, authority_id, level, code, parent_id, description) VALUES
+        (100, 1, 1, 1, NULL, 'Commande publique'), (101, 1, 2, 1, 100, 'Marchés publics'), (102, 1, 1, 2, NULL, 'Urbanisme')
+  - id: refus-types-utilisateur-simple
+    type: refus
+    role: USER
+    query: {type: authority_type}
+  - id: refus-departements-utilisateur-simple
+    type: refus
+    role: USER
+    query: {type: department}
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {type: authority_type}

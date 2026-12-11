@@ -1,0 +1,165 @@
+# Journal : entrées de dates fixes (un utilisateur simple, un administrateur, une autre collectivité) ; la période est toujours
+# passée en paramètre, sinon la date de fin par défaut est celle du jour.
+common/logs_view.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+    query: &periode {date_debut: '2026-01-01', date_fin: '2026-12-31'}
+    given: &journal
+      - >-
+        INSERT INTO logs(date, severity, module, issuer, user_id, visibility, message, authority_id, authority_group_id) VALUES
+        ('2026-03-10 10:00:00+01', 1, 'actes', 'actes_transac_create', 13, 'USER', 'Transaction créée', 1, 1),
+        ('2026-03-11 11:00:00+01', 2, 'helios', 'helios_transac_submit', 2, 'ADM', 'Fichier PES envoyé', 1, 1),
+        ('2026-03-12 12:00:00+01', 3, 'admin', 'admin_users', 7, 'GADM', 'Groupe modifié', 2, 1),
+        ('2026-03-13 13:00:00+01', 1, 'actes', 'actes_transac_create', 51, 'USER', 'Transaction créée dans une autre collectivité', 2, 1),
+        ('2026-03-14 14:00:00+01', 1, 'admin', 'admin_authorities', 1, NULL, 'Réservé au super administrateur', 1, 1)
+  - id: super-admin-filtre-module-et-gravite
+    type: nominal
+    role: SADM
+    query: {date_debut: '2026-01-01', date_fin: '2026-12-31', module: actes, severity: '1'}
+    given: *journal
+  - id: super-admin-filtre-collectivite-et-message
+    type: nominal
+    role: SADM
+    query: {date_debut: '2026-01-01', date_fin: '2026-12-31', authority: '2', message: 'Transaction', count: '1', page: '2'}
+    given: *journal
+  - id: administrateur-de-groupe
+    type: nominal
+    role: GADM
+    query: *periode
+    given: *journal
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    query: *periode
+    given: *journal
+  - id: utilisateur-simple
+    type: nominal
+    role: USER
+    query: *periode
+    given: *journal
+  - id: periode-anterieure-a-lhistorique
+    type: nominal
+    role: SADM
+    query: {date_debut: '2025-01-01', date_fin: '2026-12-31'}
+    given:
+      - >-
+        INSERT INTO logs_historique(id, date, severity, module, issuer, user_id, visibility, message, authority_id, authority_group_id) VALUES
+        (1, '2026-02-01 09:00:00+01', 1, 'actes', 'actes_transac_create', 13, 'USER', 'Entrée archivée', 1, 1)
+    note: la période démarre avant la dernière entrée de l'historique, la page propose de créer une demande d'export
+  - id: periode-anterieure-avec-demande-en-cours
+    type: nominal
+    role: USER
+    query: {date_debut: '2025-01-01', date_fin: '2026-12-31'}
+    given:
+      - >-
+        INSERT INTO logs_historique(id, date, severity, module, issuer, user_id, visibility, message, authority_id, authority_group_id) VALUES
+        (1, '2026-02-01 09:00:00+01', 1, 'actes', 'actes_transac_create', 13, 'USER', 'Entrée archivée', 1, 1)
+      - >-
+        INSERT INTO logs_request(state, date_demande, user_id_demandeur, user_id, date_debut, date_fin)
+        VALUES (1, '2026-03-01 08:00:00+01', 13, 13, '2025-01-01', '2025-12-31')
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: *periode
+common/logs_request_view.php:
+  - id: demandes-de-l-utilisateur
+    type: nominal
+    role: USER
+    given: &demandes
+      - >-
+        INSERT INTO logs_request(state, date_demande, date_traitement, user_id_demandeur, user_id, date_debut, date_fin) VALUES
+        (1, '2026-03-01 08:00:00+01', NULL, 13, 13, '2025-01-01', '2025-12-31'),
+        (3, '2026-02-01 08:00:00+01', '2026-02-01 09:00:00+01', 13, 13, '2024-01-01', '2024-12-31'),
+        (1, '2026-03-02 08:00:00+01', NULL, 2, NULL, '2025-01-01', '2025-12-31')
+  - id: aucune-demande
+    type: nominal
+    role: ADM
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+common/logs_request.php:
+  - id: creation-utilisateur-simple
+    type: nominal
+    role: USER
+    method: POST
+    form: &periode-demandee {date_debut: '2025-01-01', date_fin: '2025-12-31'}
+    tables: [logs_request]
+  - id: creation-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: *periode-demandee
+    tables: [logs_request]
+  - id: creation-administrateur-de-groupe
+    type: nominal
+    role: GADM
+    method: POST
+    form: *periode-demandee
+    tables: [logs_request]
+  - id: creation-administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: *periode-demandee
+    tables: [logs_request]
+  - id: demande-deja-en-cours
+    type: nominal
+    role: USER
+    method: POST
+    form: *periode-demandee
+    given: *demandes
+    tables: [logs_request]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: *periode-demandee
+    tables: [logs_request]
+common/logs_request_cancel.php:
+  - id: suppression-de-sa-demande
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: &demandes-numerotees
+      - >-
+        INSERT INTO logs_request(id, state, date_demande, date_traitement, user_id_demandeur, user_id, date_debut, date_fin) VALUES
+        (100, 1, '2026-03-01 08:00:00+01', NULL, 13, 13, '2025-01-01', '2025-12-31'),
+        (101, 1, '2026-03-02 08:00:00+01', NULL, 2, NULL, '2025-01-01', '2025-12-31')
+    tables: [logs_request]
+  - id: demande-d-un-autre-utilisateur
+    type: nominal
+    role: USER
+    query: {id: '101'}
+    given: *demandes-numerotees
+    tables: [logs_request]
+    note: la suppression est filtrée par demandeur, la demande de l'autre utilisateur reste
+  - id: demande-inconnue
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *demandes-numerotees
+    tables: [logs_request]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *demandes-numerotees
+    tables: [logs_request]
+common/logs_request_donwload.php:
+  - id: demande-d-un-autre-utilisateur
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *demandes-numerotees
+  - id: sa-demande
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *demandes-numerotees
+    note: le téléchargement passe par des header() bruts, perdus par le harnais ; seule l'exception est figée
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *demandes-numerotees
