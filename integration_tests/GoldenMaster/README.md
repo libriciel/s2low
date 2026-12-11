@@ -95,6 +95,8 @@ modules/actes/admin/delete-response.php:
   PHP enverrait), avec `Content-Type: text/html; charset=UTF-8` sauf en-tête contraire, comme PHP ; session, tables et
   stockage sont relevés au même moment, puis le stockage est remis en état.
 - Les règles d'en-têtes et de statut sont celles du reste du harnais (un `Location` sans statut de redirection donne 302).
+- L'enfant range les sessions natives (`session_start()`) dans des fichiers et non dans le Redis de l'image : la CI
+  n'a pas de Redis, et la page doit y voir un stockage de session qui répond, comme en production.
 - Le coût est d'environ une demi-seconde par scénario (démarrage de PHPUnit et du noyau) ; l'enfant tourne sans mesure
   de couverture.
 - Ne s'en servir que pour une page dont un chemin passe par `header()` ou `exit` bruts : le harnais en processus unique

@@ -53,7 +53,7 @@ final class SeparateProcess
         }
         try {
             $process = new Process(
-                [PHP_BINARY, 'vendor/bin/phpunit', '--stderr', '--do-not-cache-result', '--no-coverage', '--filter', self::filter($scenario), self::TEST_FILE],
+                [PHP_BINARY, ...self::localSessionStore(), 'vendor/bin/phpunit', '--stderr', '--do-not-cache-result', '--no-coverage', '--filter', self::filter($scenario), self::TEST_FILE],
                 $projectDir,
                 [self::RECORD_FILE_VARIABLE => $recordPath],
                 null,
@@ -72,6 +72,13 @@ final class SeparateProcess
         } finally {
             unlink($recordPath);
         }
+    }
+
+    // L'image range les sessions natives dans Redis, absent du job de CI : session_start() y échoue. L'enfant range les
+    // siennes dans des fichiers, et la page voit un stockage de session qui répond, qu'il y ait un Redis ou non.
+    private static function localSessionStore(): array
+    {
+        return ['-d', 'session.save_handler=files', '-d', 'session.save_path=' . sys_get_temp_dir()];
     }
 
     private static function filter(Scenario $scenario): string
