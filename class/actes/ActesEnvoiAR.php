@@ -36,6 +36,12 @@ class ActesEnvoiAR
         ActesEnvelopeSerialSQL $actesEnvelopeSerialSQL,
         ActesFileSender $actesFileSender,
         ActesScriptHelper $actesScriptHelper,
+        #[Autowire('%app.actes_appli_trigramme%')]
+        private readonly string $actesAppliTrigramme,
+        #[Autowire('%app.actes_appli_quadrigramme%')]
+        private readonly string $actesAppliQuadrigramme,
+        #[Autowire('%app.actes_tdt_mail_address%')]
+        private readonly string $actesTdtMailAddress,
     ) {
         $this->actesTransactionsSQL = $actesTransactionsSQL;
         $this->logger = $logger;
@@ -126,8 +132,8 @@ class ActesEnvoiAR
         $archiveDataReponse = new ArchiveData();
         $archiveDataReponse->date_generation = date("Ymd");
         $archiveDataReponse->numero_sequentiel = $this->actesEnvelopeSerialSQL->getNext($transaction_info['authority_id']);
-        $archiveDataReponse->id_tdt = ACTES_APPLI_TRIGRAMME;
-        $archiveDataReponse->id_application = ACTES_APPLI_QUADRIGRAMME;
+        $archiveDataReponse->id_tdt = $this->actesAppliTrigramme;
+        $archiveDataReponse->id_application = $this->actesAppliQuadrigramme;
         $archiveDataReponse->siren = $envelope_info['siren'];
         $archiveDataReponse->departement = $envelope_info['department'];
         $archiveDataReponse->arrondissement = $envelope_info['district'];
@@ -136,7 +142,7 @@ class ActesEnvoiAR
         $archiveDataReponse->email_referent = $envelope_info['email'];
         $archiveDataReponse->nom_referent = $envelope_info['name'];
 
-        $archiveDataReponse->adresses_retour = array(ACTES_TDT_MAIL_ADDRESS);
+        $archiveDataReponse->adresses_retour = array($this->actesTdtMailAddress);
 
         $archiveDataReponse->fichierXML = array($messageMetierAR);
         $archive_path = $archive->generateZip($archiveDataReponse, $tmp_folder);

@@ -41,9 +41,17 @@ class HeliosController extends Controller
         private readonly AuthoritySQL $authoritySQL,
         private readonly ModuleSQL $moduleSQL,
         private readonly AuthoritySiretSQL $authoritySiretSQL,
+        #[Autowire('%app.website_ssl_url%')]
+        private readonly string $websiteSslUrl,
+        #[Autowire('%app.helios_file_root%')]
+        private readonly string $heliosFilesRoot,
+        #[Autowire('%app.log_issuer_name%')]
+        private readonly string $logIssuerName,
+        #[Autowire('%app.helios_max_upload_size%')]
+        int $heliosMaxUploadSizeBytes,
     ) {
         parent::__construct($objectInstancier);
-        $this->setHeliosMaxUploadSize(HELIOS_MAX_UPLOAD_SIZE);
+        $this->setHeliosMaxUploadSize($heliosMaxUploadSizeBytes);
     }
 
     public function setHeliosMaxUploadSize($helios_max_upload_size)
@@ -55,7 +63,7 @@ class HeliosController extends Controller
     {
         $module = new Module();
         if (!$module->initByName(self::MODULE_NAME)) {
-            $this->redirectSSL(WEBSITE_SSL, "Erreur d'initialisation du module");
+            $this->redirectSSL($this->websiteSslUrl, "Erreur d'initialisation du module");
         }
 
         $me = new User();
@@ -66,7 +74,7 @@ class HeliosController extends Controller
         $userId = $me->getId();
 
         if (!$module->isActive() || !$me->checkDroit(self::MODULE_NAME, 'CS')) {
-            $this->redirectSSL(WEBSITE_SSL, "Accès refusé");
+            $this->redirectSSL($this->websiteSslUrl, "Accès refusé");
         }
 
         $id_transaction = false;
@@ -168,7 +176,7 @@ class HeliosController extends Controller
         $heliosTransactionSQL->updateStatus($id_transaction, $state, $message);
 
         $msg = "Création de la transation n°" . $id_transaction . ". Résultat ok.";
-        Log :: newEntry(LOG_ISSUER_NAME, $msg, 1, false, 'USER', self::MODULE_NAME, false, $user_id);
+        Log :: newEntry($this->logIssuerName, $msg, 1, false, 'USER', self::MODULE_NAME, false, $user_id);
 
         $workerScript = $this->getObjectInstancier()->get(WorkerScript::class);
         $workerScript->putJobByClassName(HeliosStorePESAllerWorker::class, $id_transaction);
@@ -225,7 +233,7 @@ class HeliosController extends Controller
             $messageElement->appendChild($doc->createTextNode($e->getMessage()));
         }
 
-        $xmlFile = HELIOS_FILES_ROOT . "/temp/import-" . date('YmdHis') . mt_rand(0, mt_getrandmax()) . ".xml";
+        $xmlFile = $this->heliosFilesRoot . "/temp/import-" . date('YmdHis') . mt_rand(0, mt_getrandmax()) . ".xml";
 
 
         $doc->save($xmlFile);

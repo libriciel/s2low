@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class;
 
 use S2lowLegacy\Lib\RgsCertificate;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class RgsConnexion
 {
@@ -11,10 +12,14 @@ class RgsConnexion
     private $rgs_validca_path;
     private $server_global;
 
-    public function __construct()
-    {
-        $this->setOpenSSLPath(OPENSSL_PATH);
-        $this->setRgsValidCaPath(RGS_VALIDCA_PATH);
+    public function __construct(
+        #[Autowire('%app.openssl_path%')]
+        string $opensslPath,
+        #[Autowire('%app.rgs_validca_path%')]
+        string $rgsValidCaPath,
+    ) {
+        $this->setOpenSSLPath($opensslPath);
+        $this->setRgsValidCaPath($rgsValidCaPath);
         $this->setServerGlobal($_SERVER);
     }
 

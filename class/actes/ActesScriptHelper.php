@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class\actes;
 
 use S2lowLegacy\Class\Log;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class ActesScriptHelper
 {
@@ -14,6 +15,8 @@ class ActesScriptHelper
         ActesTransactionsSQL $actesTransactionsSQL,
         ActesEnvelopeSQL $actesEnvelopeSQL,
         $actes_appli_trigramme,
+        #[Autowire('%app.log_issuer_name%')]
+        private readonly string $logIssuerName,
     ) {
         $this->actesTransactionsSQL = $actesTransactionsSQL;
         $this->actesEnvelopeSQL = $actesEnvelopeSQL;
@@ -60,7 +63,7 @@ class ActesScriptHelper
                     $info['type']
                 );
 
-            Log::newEntry(LOG_ISSUER_NAME, $message_log, 1, false, "USER", "actes", false, $info['user_id']);
+            Log::newEntry($this->logIssuerName, $message_log, 1, false, "USER", "actes", false, $info['user_id']);
         }
     }
 

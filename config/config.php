@@ -105,9 +105,6 @@ if (! defined("KEEP_NB_MONTHS_IN_LOGS")) {
 if (!defined("WORKSPACE_DIRECTORY")) {
     define("WORKSPACE_DIRECTORY", "/data/tdt-workspace/");
 }
-if (!defined("EXPORT_LOGS_DIRECTORY")) {
-    define("EXPORT_LOGS_DIRECTORY", WORKSPACE_DIRECTORY . "logs-export/");
-}
 
 
 ///////////////////////////////////
@@ -196,10 +193,6 @@ if (!defined('HELIOS_RESPONSES_ERROR_PATH')) {
 
 if (!defined('HELIOS_FTP_RESPONSE_TMP_LOCAL_PATH')) {
     define('HELIOS_FTP_RESPONSE_TMP_LOCAL_PATH', HELIOS_FILES_ROOT . 'response_tmp/');
-}
-
-if (!defined('HELIOS_MAX_UPLOAD_SIZE')) {
-    define('HELIOS_MAX_UPLOAD_SIZE', 128 * 1024 * 1024);
 }
 
 if (!defined("HELIOS_OCRE_FILE_PATH")) {

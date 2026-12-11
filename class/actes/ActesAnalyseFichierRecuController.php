@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class\actes;
 
 use Exception;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use finfo;
 use Libriciel\LibActes\ActesXML;
 use Libriciel\LibActes\ArchiveData;
@@ -47,7 +48,9 @@ class ActesAnalyseFichierRecuController
         ActesEnvelopeSQL $actesEnvelopeSQL,
         ActesIncludedFileSQL $actesIncludedFileSQL,
         $actes_files_upload_root,
-        $actes_ministere_acronyme
+        $actes_ministere_acronyme,
+        #[Autowire('%app.actes_appli_trigramme%')]
+        private readonly string $actesAppliTrigramme,
     ) {
         $this->s2lowLogger = $s2lowLogger;
         $this->actes_response_tmp_local_path = $actes_response_tmp_local_path;
@@ -287,7 +290,7 @@ class ActesAnalyseFichierRecuController
             mkdir($archive_folder, 0755, true);
         }
 
-        $archiveData->id_tdt = ACTES_APPLI_TRIGRAMME;
+        $archiveData->id_tdt = $this->actesAppliTrigramme;
 
         $archive_path = $this->generateZip($rep_path, $archiveData, $archive_folder);
 

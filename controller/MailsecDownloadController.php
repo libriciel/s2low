@@ -24,6 +24,8 @@ class MailsecDownloadController extends Controller
         private readonly LocalFileResolver $localMailSecResolver,
         #[Autowire(service: 'app.store.file.mailsec')]
         private readonly CloudFileStorageInterface $cloudStoreMailSec,
+        #[Autowire('%app.website_url%')]
+        private readonly string $websiteUrl,
     ) {
         parent::__construct($objectInstancier);
     }
@@ -112,7 +114,7 @@ class MailsecDownloadController extends Controller
      */
     private function redirectToErrorPage()
     {
-        $this->redirect(WEBSITE . "/modules/mail/?command=show&mail_emis_id=");
+        $this->redirect($this->websiteUrl . "/modules/mail/?command=show&mail_emis_id=");
     }
 
     private function fileExists($fn_download, $filename)

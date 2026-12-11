@@ -23,7 +23,6 @@ define('ACTES_MAIL_BACKUP', "${ACTES_MAIL_BACKUP:-}");
 define('ACTES_COMMON_BROADCAST_EMAILS', "${ACTES_COMMON_BROADCAST_EMAILS:-}");
 
 define('HELIOS_OCRE_FILE_PATH','/data/tdt-workspace/helios/ocre/');
-define('EXPORT_LOGS_DIRECTORY','/data/tdt-workspace/logs-export/');
 
 define('EMAIL_ADMIN_TECHNIQUE',"${EMAIL_ADMIN_TECHNIQUE:-noreply@locahost}");
 

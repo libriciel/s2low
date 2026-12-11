@@ -225,7 +225,8 @@ class MailsecDownloadControllerTest extends S2lowTestCase
         return new MailsecDownloadController(
             self::getContainer()->get(ObjectInstancier::class),
             $localMailResolver,
-            $cloudStoreMailSec
+            $cloudStoreMailSec,
+            self::getContainer()->getParameter('app.website_url'),
         );
     }
 }

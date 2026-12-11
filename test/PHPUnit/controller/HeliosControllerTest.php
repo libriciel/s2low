@@ -299,7 +299,11 @@ class HeliosControllerTest extends S2lowIntegrationTestCase
             self::getContainer()->get(UserSQL::class),
             self::getContainer()->get(AuthoritySQL::class),
             self::getContainer()->get(ModuleSQL::class),
-            self::getContainer()->get(AuthoritySiretSQL::class)
+            self::getContainer()->get(AuthoritySiretSQL::class),
+            self::getContainer()->getParameter('app.website_ssl_url'),
+            self::getContainer()->getParameter('app.helios_file_root'),
+            self::getContainer()->getParameter('app.log_issuer_name'),
+            self::getContainer()->getParameter('app.helios_max_upload_size'),
         );
     }
 }

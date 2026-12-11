@@ -16,6 +16,7 @@ use S2lowLegacy\Model\LogsRequestSQL;
 use S2lowLegacy\Model\LogsSQL;
 use S2lowLegacy\Model\ModuleSQL;
 use S2lowLegacy\Model\UserSQL;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class LogsController extends Controller
 {
@@ -49,6 +50,8 @@ class LogsController extends Controller
         private readonly LogsSQL $logsSQL,
         private readonly GroupSQL $groupSQL,
         public UserSQL $userSQL,
+        #[Autowire('%app.export_logs_directory%')]
+        private readonly string $exportLogsDirectory,
     ) {
         parent::__construct($objectInstancier);
     }
@@ -267,7 +270,7 @@ class LogsController extends Controller
         header("Content-type: text/csv");
         header("Content-disposition: attachment; filename=$filename");
 
-        readfile(EXPORT_LOGS_DIRECTORY . "/{$id}.csv");
+        readfile($this->exportLogsDirectory . "/{$id}.csv");
         exit;
     }
 }

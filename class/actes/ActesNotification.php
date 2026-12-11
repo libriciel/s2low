@@ -53,7 +53,9 @@ class ActesNotification
         string $actes_appli_trigramme,
         BordereauPdfGenerator $bordereauPdfGenerator,
         Environment $twigEnvironment,
-        bool $use_prod_notifications
+        bool $use_prod_notifications,
+        #[Autowire('%app.log_issuer_name%')]
+        private readonly string $logIssuerName,
     ) {
         $this->actesTransactionsSQL = $actesTransactionsSQL;
         $this->acteTamponne = $acteTamponne;
@@ -206,7 +208,7 @@ class ActesNotification
                 $authority_info['siren'],
                 $transactionInfo['type']
             );
-        Log::newEntry(LOG_ISSUER_NAME, $message_log, 1, false, "USER", "actes", false, $transactionInfo['user_id']);
+        Log::newEntry($this->logIssuerName, $message_log, 1, false, "USER", "actes", false, $transactionInfo['user_id']);
     }
 
     /**

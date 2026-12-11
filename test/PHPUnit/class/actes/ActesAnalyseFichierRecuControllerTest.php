@@ -82,6 +82,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
             $actesIncludedFileSQL,
             $actes_files_upload_root,
             $actes_ministere_acronyme,
+            self::getContainer()->getParameter('app.actes_appli_trigramme'),
         );
     }
 

@@ -142,6 +142,7 @@ class ActesNotificationsTest extends S2lowTestCase
             self::getContainer()->get(BordereauPdfGenerator::class),
             self::getContainer()->get(Environment::class),
             self::getContainer()->getParameter('app.use_prod_notifications'),
+            self::getContainer()->getParameter('app.log_issuer_name'),
         );
     }
 

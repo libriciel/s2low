@@ -12,8 +12,10 @@ use S2lowLegacy\Class\ModulePermission;
 use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Lib\JSONoutput;
+use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\RedirectException;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 class HeliosSAEController extends Controller
@@ -37,6 +39,14 @@ class HeliosSAEController extends Controller
             HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE
         ]
     ];
+
+    public function __construct(
+        ObjectInstancier $objectInstancier,
+        #[Autowire('%app.website_ssl_url%')]
+        private readonly string $websiteSslUrl,
+    ) {
+        parent::__construct($objectInstancier);
+    }
 
     /**
      * @throws RedirectException
@@ -111,13 +121,13 @@ class HeliosSAEController extends Controller
         try {
             $failed = true;
             if (!$this->me->isAnyAdmin() && !$this->me->isArchivist()) {
-                throw new FailedControllerActionException('Accès refusé', WEBSITE_SSL);
+                throw new FailedControllerActionException('Accès refusé', $this->websiteSslUrl);
             }
             $transaction_id = $this->getRecuperateurPost()->getInt('transaction_id');
             $status_id = $this->getRecuperateurPost()->getInt('status_id');
 
             if ($transaction_id === 0) {
-                throw new FailedControllerActionException('transaction_id incorrect', WEBSITE_SSL);
+                throw new FailedControllerActionException('transaction_id incorrect', $this->websiteSslUrl);
             }
 
         /** @var HeliosTransactionsSQL $heliosTransactionSQL */
@@ -126,10 +136,10 @@ class HeliosSAEController extends Controller
             $transaction_info = $heliosTransactionSQL->getInfo($transaction_id);
 
             if ($this->me->isArchivist() && !$this->me->archivistCanAccess($transaction_info)) {
-                throw new FailedControllerActionException('Accès refusé', WEBSITE_SSL);
+                throw new FailedControllerActionException('Accès refusé', $this->websiteSslUrl);
             }
             if (!$this->me->isArchivist() && $transaction_info && !$this->canViewTransaction($transaction_info)) {
-                throw new FailedControllerActionException('Accès refusé', WEBSITE_SSL);
+                throw new FailedControllerActionException('Accès refusé', $this->websiteSslUrl);
             }
 
             $status_info = $heliosTransactionSQL->getLastStatusInfo($transaction_id);
@@ -152,7 +162,7 @@ class HeliosSAEController extends Controller
             $redirection_url = $e->getUrl();
             $message = $e->getMessage();
         } catch (Exception $e) {
-            $redirection_url = WEBSITE_SSL;
+            $redirection_url = $this->websiteSslUrl;
             $message = $e->getMessage();
         }
 

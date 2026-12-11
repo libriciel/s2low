@@ -15,11 +15,16 @@ use S2lowLegacy\Lib\Recuperateur;
 use S2lowLegacy\Lib\RedirectException;
 use S2lowLegacy\Lib\X509Certificate;
 use S2lowLegacy\Model\UserSQL;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 class AdminUserController extends Controller
 {
-    public function __construct(ObjectInstancier $objectInstancier, private readonly UserSQL $userSQL)
-    {
+    public function __construct(
+        ObjectInstancier $objectInstancier,
+        private readonly UserSQL $userSQL,
+        #[Autowire('%app.log_issuer_name%')]
+        private readonly string $logIssuerName,
+    ) {
         parent::__construct($objectInstancier);
     }
 
@@ -327,7 +332,7 @@ class AdminUserController extends Controller
 
         if (! $him->save()) {
             $msg = "Erreur lors de l'enregistrement de l'utilisateur :\n" . $him->getErrorMsg();
-            if (! Log::newEntry(LOG_ISSUER_NAME, $msg, 3, false, $me->get("role"), false, $me)) {
+            if (! Log::newEntry($this->logIssuerName, $msg, 3, false, $me->get("role"), false, $me)) {
                 $msg .= "\nErreur de journalisation.";
             }
 
@@ -348,7 +353,7 @@ class AdminUserController extends Controller
 
         $userSQL = $this->userSQL;
 
-        if (! Log::newEntry(LOG_ISSUER_NAME, $msg, 1, false, $me->get("role"), false, $me)) {
+        if (! Log::newEntry($this->logIssuerName, $msg, 1, false, $me->get("role"), false, $me)) {
             $msg .= "\nErreur de journalisation.";
         }
 
