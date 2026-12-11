@@ -35,7 +35,7 @@ if ($droit->isSuperAdmin($initData->userInfo)) {
     $actesStatistiques->setAuthority($initData->userInfo['authority_id']);
 } else {
     $title .= " pour l'utilisateur " . $initData->userInfo['pretty_name'];
-    $actesStatistiques->setUser($initData->connexion->getId());
+    $actesStatistiques->setUser($initData->userId);
 }
 
 $statInfo = $actesStatistiques->getInfo();

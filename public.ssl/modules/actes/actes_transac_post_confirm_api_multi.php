@@ -4,7 +4,6 @@ use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
-use S2lowLegacy\Class\Connexion;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Initialisation;
@@ -48,7 +47,6 @@ if (!$module->initByName('actes')) {
     return_error_api_api_multi("Erreur d'intialisation du module");
 }
 
-$connexion = new Connexion();
 $me = new User();
 
 if (!$me->authenticate()) {
@@ -110,7 +108,7 @@ foreach ($id_list as $id) {
 
     $msg4journal = $actesScriptHelper->getMessage($id, $msg);
 
-    Log::newEntry(LOG_ISSUER_NAME, $msg4journal, 1, false, 'USER', "actes", false, $connexion->getId());
+    Log::newEntry(LOG_ISSUER_NAME, $msg4journal, 1, false, 'USER', "actes", false, $me->getId());
 }
 
 $return_ok = Helpers :: getVarFromGet('url_return');

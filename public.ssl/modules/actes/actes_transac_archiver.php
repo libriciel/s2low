@@ -18,7 +18,7 @@ $initialisation->initModule($initData, Initialisation::MODULENAMEACTES, Initiali
 $recuperateur = new Recuperateur($_POST);
 $id = $recuperateur->getInt('id');
 
-$result = $actesPrepareEnvoiSAE->setArchiveEnAttenteEnvoiSEA($initData->connexion->getId(), $id);
+$result = $actesPrepareEnvoiSAE->setArchiveEnAttenteEnvoiSEA($initData->userId, $id);
 
 if (! $result) {
     $_SESSION['error'] = 'Erreur: ' . $actesPrepareEnvoiSAE->getLastError();
@@ -30,7 +30,7 @@ $msg = "Programmation de l'envoi de la transaction $id à Pastell";
 
 $_SESSION['error'] = $msg;
 
-if (! Log::newEntry(LOG_ISSUER_NAME, $msg, 1, false, 'USER', "actes", false, $initData->connexion->getId())) {
+if (! Log::newEntry(LOG_ISSUER_NAME, $msg, 1, false, 'USER', "actes", false, $initData->userId)) {
     $_SESSION['error'] .= "\nErreur de journalisation.\n";
 }
 

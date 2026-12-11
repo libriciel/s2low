@@ -4,7 +4,6 @@ use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
-use S2lowLegacy\Class\Connexion;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Initialisation;
@@ -44,7 +43,6 @@ if (!$module->initByName('actes')) {
     exit();
 }
 
-$connexion = new Connexion();
 
 $me = new User();
 
@@ -125,7 +123,7 @@ if (
         'USER',
         "actes",
         false,
-        $connexion->getId()
+        $me->getId()
     )
 ) {
     $msg .= "\nErreur de journalisation.\n";

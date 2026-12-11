@@ -10,10 +10,8 @@ use PHPUnit\Framework\TestCase;
 use S2low\Controller\HeliosAdminController;
 use S2low\Services\MailActesNotifications\MailerSymfony;
 use S2low\Services\MailActesNotifications\MailerSymfonyFactory;
-use S2lowLegacy\Class\Connexion;
 use S2lowLegacy\Class\InitData;
 use S2lowLegacy\Class\Initialisation;
-use S2lowLegacy\Class\User;
 use S2lowLegacy\Lib\HeliosNamesGenerator;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
@@ -33,8 +31,7 @@ class HeliosAdminControllerTest extends TestCase
         $mailerSymfonyFactoryMock->method('getInstance')->willReturn($this->mailerSymfony);
 
         $initData = new InitData(
-            $this->getMockBuilder(Connexion::class)->disableOriginalConstructor()->getMock(),
-            $this->getMockBuilder(User::class)->disableOriginalConstructor()->getMock(),
+            13,
             ['role' => 'SADM','email' => 'em@a.il'],
             [],
             []

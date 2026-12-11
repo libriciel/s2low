@@ -68,8 +68,8 @@ if ($droit->isSuperAdmin($initData->userInfo)) {
     $heliosTransactionsListe->setAuthority($initData->userInfo['authority_id']);
 } else {
     $serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
-    $collegues = $serviceUser->getMesCollegues($initData->connexion->getId());
-    $collegue[] = $initData->connexion->getId();
+    $collegues = $serviceUser->getMesCollegues($initData->userId);
+    $collegue[] = $initData->userId;
     foreach ($collegues as $info) {
         $collegue[] =  $info['id_user'];
     }

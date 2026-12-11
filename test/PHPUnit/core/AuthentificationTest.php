@@ -89,4 +89,28 @@ class AuthentificationTest extends S2lowTestCase
             $this->getContainer()->get(CredentialsExtractor::class)->extract($request)
         );
     }
+
+    public function testRemembersNoUserWhenTheSessionHoldsNone(): void
+    {
+        $session = [];
+        $authentification = $this->authentificationOverSession($session);
+
+        static::assertNull($authentification->getUserIdRememberedInSession());
+    }
+
+    public function testRemembersTheUserWrittenInTheSessionByTheLastAuthentication(): void
+    {
+        $session = ['id_login' => 42];
+        $authentification = $this->authentificationOverSession($session);
+
+        static::assertSame(42, $authentification->getUserIdRememberedInSession());
+    }
+
+    private function authentificationOverSession(array &$session): Authentification
+    {
+        $environnement = $this->createMock(Environnement::class);
+        $environnement->method('session')->willReturn(new SessionWrapper($session));
+
+        return new Authentification($environnement, null);
+    }
 }

@@ -17,7 +17,7 @@ $initialisation->initModule($initData, Initialisation::MODULENAMEHELIOS);
 $recuperateur = new Recuperateur($_POST);
 $id = $recuperateur->getInt('id');
 
-$id_d = $heliosArchiveControler->setArchiveEnAttenteEnvoiSEA($initData->connexion->getId(), $id);
+$id_d = $heliosArchiveControler->setArchiveEnAttenteEnvoiSEA($initData->userId, $id);
 
 if (! $id_d) {
     $_SESSION['error'] = 'Erreur: ' . $heliosArchiveControler->getLastError();
@@ -38,7 +38,7 @@ if (
         'USER',
         'helios',
         false,
-        $initData->connexion->getId()
+        $initData->userId
     )
 ) {
     $_SESSION['error'] .= "\nErreur de journalisation.\n";

@@ -20,7 +20,7 @@ $liste_id = Helpers::getVarFromPost('liste_id');
 $msg = '';
 
 foreach ($liste_id as $id) {
-    $id_d = $heliosArchiveControler->setArchiveEnAttenteEnvoiSEA($initData->connexion->getId(), $id);
+    $id_d = $heliosArchiveControler->setArchiveEnAttenteEnvoiSEA($initData->userId, $id);
     if ($id_d) {
         $msg = "Programmation de l'envoi de la transaction $id à Pastell";
     } else {
@@ -36,7 +36,7 @@ foreach ($liste_id as $id) {
             'USER',
             'helios',
             false,
-            $initData->connexion->getId()
+            $initData->userId
         )
     ) {
         $msg .= "Erreur de journalisation.\n";

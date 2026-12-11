@@ -4,7 +4,6 @@ use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
-use S2lowLegacy\Class\Connexion;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -19,10 +18,9 @@ use S2lowLegacy\Class\WorkerScript;
 /** @var WorkerScript $workerScript */
 /** @var ActesTransactionsSQL $actesTransactionsSQL */
 /** @var ActesScriptHelper $actesScriptHelper */
-/** @var Connexion $connexion */
-list($workerScript, $actesTransactionsSQL, $actesScriptHelper, $connexion ) = LegacyObjectsManager::getLegacyObjectInstancier()
+list($workerScript, $actesTransactionsSQL, $actesScriptHelper) = LegacyObjectsManager::getLegacyObjectInstancier()
     ->getArray(
-        [WorkerScript::class, ActesTransactionsSQL::class, ActesScriptHelper::class,Connexion::class]
+        [WorkerScript::class, ActesTransactionsSQL::class, ActesScriptHelper::class]
     );
 
 $actionHtml = '';
@@ -98,7 +96,7 @@ $workerScript->putJobByClassName(ActesAntivirusWorker::class, $id);
 
 $msg4journal = $actesScriptHelper->getMessage($id, $msg);
 
-Log::newEntry(LOG_ISSUER_NAME, $msg4journal, 1, false, 'USER', 'actes', false, $connexion->getId());
+Log::newEntry(LOG_ISSUER_NAME, $msg4journal, 1, false, 'USER', 'actes', false, $me->getId());
 
 $return_ok = Helpers :: getVarFromGet('url_return');
 $return_ok = str_replace('%%ERROR%%', 0, $return_ok);

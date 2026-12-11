@@ -8,6 +8,8 @@ use S2lowLegacy\Lib\Environnement;
 
 class Authentification
 {
+    private const string SESSION_USER_ID = 'id_login';
+
     private Environnement $environnement;
     private ?LegacyAuthenticationBridge $authBridge;
 
@@ -30,10 +32,17 @@ class Authentification
         if ($this->authBridge && $this->authBridge->isAuthenticated()) {
             $userId = $this->authBridge->getAuthenticatedUserId();
             // Synchroniser avec la session legacy pour compatibilité avec le code existant
-            $this->environnement->session()->set('id_login', $userId);
+            $this->environnement->session()->set(self::SESSION_USER_ID, $userId);
             return $userId;
         }
 
         throw new Exception("La connexion n'a pas pu être établie");
+    }
+
+    public function getUserIdRememberedInSession(): ?int
+    {
+        $userId = $this->environnement->session()->get(self::SESSION_USER_ID);
+
+        return empty($userId) ? null : (int)$userId;
     }
 }

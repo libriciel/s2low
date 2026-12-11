@@ -24,7 +24,8 @@ class Initialisation
         private readonly AuthoritySQL $authoritySQL,
         private readonly GroupSQL $groupSQL,
         private readonly Droit $droit,
-        private readonly S2lowRedirect $s2lowRedirect
+        private readonly S2lowRedirect $s2lowRedirect,
+        private readonly Authentification $authentification,
     ) {
     }
 
@@ -33,9 +34,8 @@ class Initialisation
      */
     public function doInit(): InitData
     {
-        $connexion = new Connexion();
-        $me = null;
-        if (!$connexion->isConnected()) {
+        $userId = $this->authentification->getUserIdRememberedInSession();
+        if ($userId === null) {
             $me = new User();
 
             if (!$me->authenticate()) {
@@ -43,9 +43,10 @@ class Initialisation
                 header('Location: ' . Helpers::getLink('connexion-status'));
                 exit();
             }
+            $userId = (int)$me->getId();
         }
 
-        $userInfo = $this->userSQL->getInfo($connexion->getId());
+        $userInfo = $this->userSQL->getInfo($userId);
 
         $authorityInfo = $this->authoritySQL->getInfo($userInfo['authority_id']);
 
@@ -56,8 +57,7 @@ class Initialisation
         }
 
         return new InitData(
-            $connexion,
-            $me,
+            $userId,
             $userInfo,
             $authorityInfo,
             $groupeInfo,
@@ -71,7 +71,7 @@ class Initialisation
             $moduleInfo['id'],
             $initData->userInfo['authority_id']
         );
-        $permUser = $this->moduleSQL->getInfoPerms($moduleInfo['id'], $initData->connexion->getId());
+        $permUser = $this->moduleSQL->getInfoPerms($moduleInfo['id'], $initData->userId);
         $modulesInfo = $this->moduleSQL->getModulesForUser($initData->userInfo);
 
         if (
