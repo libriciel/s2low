@@ -1,7 +1,6 @@
 admin/authorities/admin_authority_delete.php
 admin/authorities/admin_authority_sae_test_connexion.php
 admin/users/admin_user_delete.php
-admin/users/admin_user_delete_certificat_rgs_2_etoiles.php
 admin/utilities/certificate.php
 admin/utilities/certificate_list.php
 api/test-disconnect.php

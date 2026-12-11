@@ -178,3 +178,60 @@ admin/users/admin_user_download_cert.php:
     role: anonyme
     query: {id: '50'}
     processus: séparé
+admin/users/admin_user_delete_certificat_rgs_2_etoiles.php:
+  - id: suppression-d-un-utilisateur-de-sa-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '50'}
+    processus: séparé
+    tables: [logs]
+    note: UserSQL::deleteCertificateRGS2Etoiles() n'existe pas, la page s'arrête en erreur 500 (page cassée en production)
+  - id: suppression-en-mode-api
+    type: nominal
+    role: ADM
+    query: {id: '50'}
+    method: POST
+    form: {api: '1'}
+    processus: séparé
+    tables: [logs]
+  - id: utilisateur-inconnu
+    type: nominal
+    role: ADM
+    query: {id: '999'}
+    processus: séparé
+  - id: utilisateur-inconnu-en-mode-api
+    type: nominal
+    role: ADM
+    query: {id: '999'}
+    method: POST
+    form: {api: '1'}
+    processus: séparé
+  - id: refus-utilisateur-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    query: {id: '51'}
+    processus: séparé
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {id: '50'}
+    processus: séparé
+  - id: refus-utilisateur-simple-en-mode-api
+    type: refus
+    role: USER
+    query: {id: '50'}
+    method: POST
+    form: {api: '1'}
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '50'}
+    processus: séparé
+  - id: refus-anonyme-en-mode-api
+    type: refus
+    role: anonyme
+    query: {id: '50'}
+    method: POST
+    form: {api: '1'}
+    processus: séparé
