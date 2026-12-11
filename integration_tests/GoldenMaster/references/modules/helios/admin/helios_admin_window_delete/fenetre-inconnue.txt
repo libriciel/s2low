@@ -1,0 +1,20 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Suppression de la fenêtre de transmission 999. Résultat ok."
+exceptions interceptées:
+  Cannot modify header information - headers already sent by (output started at {SORTIE_PHPUNIT})
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table helios_transmission_windows:
+  {"id":90,"rate_limit":50}
+  {"id":91,"rate_limit":10}
+table helios_transmission_window_hours:
+  {"id":900,"transmission_window_id":90,"window_begin":"2030-03-01 08:00:00+01","window_end":"2030-03-01 09:00:00+01","consumed":0}
+  {"id":901,"transmission_window_id":90,"window_begin":"2030-03-01 09:00:00+01","window_end":"2030-03-01 10:00:00+01","consumed":2}
+  {"id":902,"transmission_window_id":91,"window_begin":"2030-04-02 14:00:00+02","window_end":"2030-04-02 15:00:00+02","consumed":0}
+table logs:
+  {"id":100,"date":"{HORODATAGE_DU_JOUR}","severity":1,"module":"helios","issuer":"Interface Web","user_id":13,"visibility":"SADM","message":"Suppression de la fenêtre de transmission 999. Résultat ok.","authority_id":1,"authority_group_id":null}

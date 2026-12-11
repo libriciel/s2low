@@ -69,15 +69,7 @@ modules/actes/index.php
 modules/helios/admin/analyse-response.php
 modules/helios/admin/delete-response.php
 modules/helios/admin/download-response.php
-modules/helios/admin/helios_admin_transac_export.php
-modules/helios/admin/helios_admin_transac_retour_export.php
-modules/helios/admin/helios_admin_window_delete.php
-modules/helios/admin/helios_admin_window_edit.php
-modules/helios/admin/helios_admin_window_edit_handler.php
-modules/helios/admin/helios_admin_windows.php
-modules/helios/admin/index.php
 modules/helios/admin/responses-helios-error.php
-modules/helios/admin/transmis-non-acquitte.php
 modules/helios/api/helios_change_status.php
 modules/helios/api/helios_get_list.php
 modules/helios/api/helios_get_retour.php

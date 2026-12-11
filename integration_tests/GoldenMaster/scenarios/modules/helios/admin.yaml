@@ -1,0 +1,182 @@
+# Réservé au super administrateur ; l'utilisateur 13 a le module helios en lecture-écriture.
+modules/helios/admin/index.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-module-inactif
+    type: refus
+    role: SADM
+    given: ["UPDATE modules SET status = 0 WHERE name = 'helios'"]
+modules/helios/admin/helios_admin_windows.php:
+  - id: aucune-fenetre
+    type: nominal
+    role: SADM
+  - id: fenetres-definies
+    type: nominal
+    role: SADM
+    given: &fenetres
+      - "INSERT INTO helios_transmission_windows(id, rate_limit) VALUES (90, 50), (91, 10)"
+      - >-
+        INSERT INTO helios_transmission_window_hours(id, transmission_window_id, window_begin, window_end, consumed) VALUES
+        (900, 90, '2030-03-01 08:00:00+01', '2030-03-01 09:00:00+01', 0),
+        (901, 90, '2030-03-01 09:00:00+01', '2030-03-01 10:00:00+01', 2),
+        (902, 91, '2030-04-02 14:00:00+02', '2030-04-02 15:00:00+02', 0)
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    given: *fenetres
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    given: *fenetres
+modules/helios/admin/helios_admin_window_edit.php:
+  - id: ajout
+    type: nominal
+    role: SADM
+  - id: modification
+    type: nominal
+    role: SADM
+    query: {id: '90'}
+    given: *fenetres
+  - id: fenetre-inconnue
+    type: nominal
+    role: SADM
+    query: {id: '999'}
+    given: *fenetres
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {id: '90'}
+    given: *fenetres
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+modules/helios/admin/helios_admin_window_edit_handler.php:
+  - id: creation
+    type: nominal
+    role: SADM
+    method: POST
+    form: &nouvelle-fenetre {window_start_date: '2030-05-01', window_start_hour: '08:00:00', window_end_date: '2030-05-01', window_end_hour: '10:00:00', rate_limit: '25'}
+    given: *fenetres
+    tables: [helios_transmission_windows, helios_transmission_window_hours, logs]
+  - id: modification
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '90', window_start_date: '2030-03-01', window_start_hour: '08:00:00', window_end_date: '2030-03-01', window_end_hour: '12:00:00', rate_limit: '5'}
+    given: *fenetres
+    tables: [helios_transmission_windows, helios_transmission_window_hours, logs]
+  - id: fin-anterieure-au-debut
+    type: nominal
+    role: SADM
+    method: POST
+    form: {window_start_date: '2030-05-01', window_start_hour: '10:00:00', window_end_date: '2030-05-01', window_end_hour: '08:00:00', rate_limit: '25'}
+    given: *fenetres
+    tables: [helios_transmission_windows, helios_transmission_window_hours]
+  - id: fenetre-en-collision
+    type: nominal
+    role: SADM
+    method: POST
+    form: {window_start_date: '2030-03-01', window_start_hour: '09:00:00', window_end_date: '2030-03-01', window_end_hour: '11:00:00', rate_limit: '25'}
+    given: *fenetres
+    tables: [helios_transmission_windows, helios_transmission_window_hours]
+  - id: fenetre-inconnue
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '999', window_start_date: '2030-05-01', window_start_hour: '08:00:00', window_end_date: '2030-05-01', window_end_hour: '10:00:00', rate_limit: '25'}
+    given: *fenetres
+    tables: [helios_transmission_windows, helios_transmission_window_hours]
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: *nouvelle-fenetre
+    given: *fenetres
+    tables: [helios_transmission_windows, helios_transmission_window_hours]
+modules/helios/admin/helios_admin_window_delete.php:
+  - id: suppression
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '90'}
+    given: *fenetres
+    tables: [helios_transmission_windows, helios_transmission_window_hours, logs]
+  - id: fenetre-inconnue
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '999'}
+    given: *fenetres
+    tables: [helios_transmission_windows, helios_transmission_window_hours, logs]
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+    method: POST
+    given: *fenetres
+    tables: [helios_transmission_windows]
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '90'}
+    given: *fenetres
+    tables: [helios_transmission_windows, helios_transmission_window_hours]
+modules/helios/admin/helios_admin_transac_export.php:
+  - id: historique-des-transmissions
+    type: nominal
+    role: SADM
+    given: &transactions-helios
+      - "INSERT INTO helios_status(id, name) VALUES (2, 'En attente'), (3, 'Transmis')"
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id, xml_cod_col, xml_id_post, xml_cod_bud) VALUES
+        (100, 13, 'PESALR2_000000000_20260310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2026-03-10 10:00:00+01', 'PESALR2_000000000_20260310_001', 3, 1, '001', '0123456', '01'),
+        (101, 13, 'PESALR2_000000000_20260311_002.xml', 4096, '123456789', 'fedcba9876543210fedcba9876543210fedcba98', '2026-03-11 11:00:00+01', 'PESALR2_000000000_20260311_002', 2, 1, '001', '0123456', '01')
+      - >-
+        INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES
+        (100, 1, '2026-03-10 09:59:00+01', 'Posté'), (100, 3, '2026-03-10 10:05:00+01', 'Transmis'),
+        (101, 1, '2026-03-11 10:59:00+01', 'Posté')
+  - id: aucune-transaction
+    type: nominal
+    role: SADM
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    given: *transactions-helios
+modules/helios/admin/helios_admin_transac_retour_export.php:
+  - id: historique-des-retours
+    type: nominal
+    role: SADM
+    given: &retours
+      - >-
+        INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES
+        (100, '123456789', 'PESRETOUR_20260312_001.xml', '2026-03-12 08:00:00+01', 1, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024),
+        (101, '123456789', 'PESRETOUR_20260313_002.xml', '2026-03-13 08:30:00+01', 1, 1, '12345678900012', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 2048)
+  - id: aucun-retour
+    type: nominal
+    role: SADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    given: *retours
+modules/helios/admin/transmis-non-acquitte.php:
+  - id: transmis-non-acquittes
+    type: nominal
+    role: SADM
+    given: *transactions-helios
+  - id: aucun-transmis-non-acquitte
+    type: nominal
+    role: SADM
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    given: *transactions-helios
