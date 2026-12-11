@@ -1,0 +1,12 @@
+statut: 302
+en-têtes:
+  Location: https://s2low.docker.libriciel.fr/
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Accès refusé"
+exceptions interceptées:
+  exit() called with status 1
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)

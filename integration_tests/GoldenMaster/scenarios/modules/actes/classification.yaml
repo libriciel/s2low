@@ -1,0 +1,47 @@
+# Les demandes de 2030 sont les plus récentes ; celle du jeu de test (2025) est ignorée.
+# Demandes de classification : 100 et 101 de l'utilisateur 13 (collectivité 1, la plus récente porte la classification 2020-02),
+# 102 de l'utilisateur 51 (collectivité 2, plus récente encore), 103 de l'utilisateur 13 sans données.
+modules/actes/actes_classification_fetch.php:
+  - id: derniere-classification-de-la-collectivite
+    type: nominal
+    role: USER
+    given: &demandes
+      - >-
+        INSERT INTO actes_classification_requests(id, request_date, requested_by, version_date, xml_data) VALUES
+        (100, '2030-01-10 10:00:00+01', 13, '2020-01-09 00:00:00+01', '<Classification><Version>2020-01</Version></Classification>'),
+        (101, '2030-02-10 10:00:00+01', 13, '2020-02-09 00:00:00+01', '<Classification><Version>2020-02</Version></Classification>'),
+        (102, '2030-03-10 10:00:00+01', 51, '2020-03-09 00:00:00+01', '<Classification><Version>autre-collectivite</Version></Classification>'),
+        (103, '2030-04-10 10:00:00+01', 13, '2020-04-09 00:00:00+01', NULL)
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    given: *demandes
+  - id: aucune-classification
+    type: refus
+    role: USER
+    given: &sans-demande ["DELETE FROM actes_classification_requests"]
+  - id: mode-api-aucune-classification
+    type: refus
+    role: USER
+    query: {api: '1'}
+    given: *sans-demande
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    given: *demandes
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    given: *demandes
+  - id: refus-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    given: *demandes

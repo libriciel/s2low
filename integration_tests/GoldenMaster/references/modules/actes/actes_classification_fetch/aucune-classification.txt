@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Erreur de récupération de la dernière classification."
+exceptions interceptées:
+  Message : Erreur de récupération de la dernière classification.
+diagnostics PHP: (aucun)
+corps:
+  (vide)

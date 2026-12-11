@@ -14,7 +14,6 @@ modules/actes/actes_batch_create.php
 modules/actes/actes_batch_delete.php
 modules/actes/actes_batch_handle.php
 modules/actes/actes_batch_show.php
-modules/actes/actes_classification_fetch.php
 modules/actes/actes_classification_request.php
 modules/actes/actes_create_pdf.php
 modules/actes/actes_download_file.php
@@ -45,16 +44,12 @@ modules/actes/actes_transac_show.php
 modules/actes/actes_transac_submit.php
 modules/actes/actes_transac_validate.php
 modules/actes/actes_transac_verif_sae.php
-modules/actes/admin/actes_admin_transac_export.php
 modules/actes/admin/actes_admin_window_delete.php
-modules/actes/admin/actes_admin_window_edit.php
 modules/actes/admin/actes_admin_window_edit_handler.php
-modules/actes/admin/actes_admin_windows.php
 modules/actes/admin/actes_force_classifiction.php
 modules/actes/admin/analyse-response.php
 modules/actes/admin/delete-response.php
 modules/actes/admin/download-response.php
-modules/actes/admin/index.php
 modules/actes/admin/responses-actes-error.php
 modules/actes/applet/index.php
 modules/actes/index.php

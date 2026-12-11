@@ -1,0 +1,98 @@
+# Réservé au super administrateur ; l'utilisateur 13 a le module actes en lecture-écriture.
+modules/actes/admin/index.php:
+  - id: super-admin
+    type: nominal
+    role: SADM
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-module-inactif
+    type: refus
+    role: SADM
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+modules/actes/admin/actes_admin_windows.php:
+  - id: aucune-fenetre
+    type: nominal
+    role: SADM
+  - id: fenetres-definies
+    type: nominal
+    role: SADM
+    given: &fenetres
+      - "INSERT INTO actes_transmission_windows(id, rate_limit) VALUES (90, 50), (91, 10)"
+      - >-
+        INSERT INTO actes_transmission_window_hours(id, transmission_window_id, window_begin, window_end, consumed) VALUES
+        (900, 90, '2030-03-01 08:00:00+01', '2030-03-01 09:00:00+01', 0),
+        (901, 90, '2030-03-01 09:00:00+01', '2030-03-01 10:00:00+01', 2),
+        (902, 91, '2030-04-02 14:00:00+02', '2030-04-02 15:00:00+02', 0)
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    given: *fenetres
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    given: *fenetres
+modules/actes/admin/actes_admin_window_edit.php:
+  - id: ajout
+    type: nominal
+    role: SADM
+  - id: modification
+    type: nominal
+    role: SADM
+    query: {id: '90'}
+    given: *fenetres
+  - id: fenetre-inconnue
+    type: nominal
+    role: SADM
+    query: {id: '999'}
+    given: *fenetres
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {id: '90'}
+    given: *fenetres
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+modules/actes/admin/actes_admin_transac_export.php:
+  - id: historique-des-transmissions
+    type: nominal
+    role: SADM
+    given: &transmissions
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district, file_path, file_size) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1', 'EACT--123456789--20200310-1.tar.gz', 2048),
+        (101, 13, '2020-04-11 11:00:00+01', '123456789', '001', '1', 'EACT--123456789--20200411-1.tar.gz', 4096)
+      - >-
+        INSERT INTO actes_included_files(id, envelope_id, filename, filetype, filesize) VALUES
+        (100, 100, '001-123456789-20200309-2020-001-DE-1-1_1.xml', 'text/xml', 1024),
+        (101, 100, '001-123456789-20200309-2020-001-DE-1-1_2.pdf', 'application/pdf', 2048),
+        (102, 101, '001-123456789-20200410-2020-002-AI-1-1_1.xml', 'text/xml', 512)
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 3, 13, 1),
+        (101, 101, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-002', '001-123456789-20200410-2020-002-AI', 3, 13, 1)
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message) VALUES
+        (900, 100, 3, '2020-03-10 10:05:00+01', 'Transmis'), (901, 101, 3, '2020-04-11 11:05:00+01', 'Transmis')
+  - id: aucune-transmission
+    type: nominal
+    role: SADM
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    given: *transmissions
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    given: *transmissions
+  - id: refus-module-inactif
+    type: refus
+    role: SADM
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]

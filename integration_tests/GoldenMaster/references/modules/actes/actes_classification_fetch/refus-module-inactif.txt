@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Accès refusé"
+exceptions interceptées:
+  Message : Accès refusé
+diagnostics PHP: (aucun)
+corps:
+  (vide)

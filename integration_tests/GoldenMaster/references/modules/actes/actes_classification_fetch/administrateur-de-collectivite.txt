@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml;charset=iso-8859-1
+  Content-Disposition: attachment; filename="classification.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <Classification><Version>2020-02</Version></Classification>

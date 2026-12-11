@@ -1,0 +1,14 @@
+statut: 200
+en-têtes:
+  Content-Type: text/csv;charset=iso-8859-1;header=present
+  Content-Disposition: attachment; filename="transactions.csv"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  texte
+  Date de transmission;Heure de transmission;Fuseau horaire;Nom du fichier (.tar.gz.) transmis;Nom des fichiers contenus dans le fichier .tar.gz. transmis;SIREN de la collectivité émettrice;Département de la collectivité;Arrondissement de la collectivité
+  11-04-2020;12:05:00;Europe/Paris;EACT--123456789--20200411-1.tar.gz;"001-123456789-20200410-2020-002-AI-1-1_1.xml";123456789;"001";"1"
+  10-03-2020;10:05:00;Europe/Paris;EACT--123456789--20200310-1.tar.gz;"001-123456789-20200309-2020-001-DE-1-1_1.xml|001-123456789-20200309-2020-001-DE-1-1_2.pdf";123456789;"001";"1"
+
