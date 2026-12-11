@@ -1,0 +1,13 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <html>
+    <head>
+    <body>
+      {"result":"ok","message":"","authority_group_id":1,"min_date":"2020-4-01","max_date":"2020-04-30","nbTransactionPerAuthorities":[{"authority_id":1,"name":"Bourg-en-Bresse","nb_transactions":0},{"authority_id":2,"name":"Saint-Andre de Corcy","nb_transactions":1},{"authority_id":3,"name":"une nouvelle authority","nb_transactions":0}]}

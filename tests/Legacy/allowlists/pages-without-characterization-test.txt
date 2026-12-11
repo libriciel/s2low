@@ -60,12 +60,6 @@ modules/actes/admin/delete-response.php
 modules/actes/admin/download-response.php
 modules/actes/admin/index.php
 modules/actes/admin/responses-actes-error.php
-modules/actes/api/actes_status.php
-modules/actes/api/document_prefecture_mark_as_read.php
-modules/actes/api/list_actes.php
-modules/actes/api/list_document_prefecture.php
-modules/actes/api/nb_actes_by_authorities_and_date.php
-modules/actes/api/number_actes.php
 modules/actes/applet/index.php
 modules/actes/index.php
 modules/helios/admin/analyse-response.php

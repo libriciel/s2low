@@ -1,0 +1,13 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <html>
+    <head>
+    <body>
+      {"-1":"Erreur","0":"Annul\u00e9","1":"Post\u00e9","2":"En attente de transmission","3":"Transmis","4":"Acquittement re\u00e7u","5":"Valid\u00e9","6":"Refus\u00e9","7":"Document re\u00e7u","8":"Acquittement envoy\u00e9","9":"Document envoy\u00e9","10":"Refus d'envoie","11":"Acquittement de document re\u00e7u","12":"Envoy\u00e9 au SAE","13":"Archiv\u00e9 par le SAE","14":"Erreur lors de l'archivage","15":"Re\u00e7u par le SAE","16":"D\u00e9truite","17":"En attente d'\u00eatre post\u00e9e","18":"En attente d'\u00eatre sign\u00e9","19":"En attente de transmission au SAE","20":"Erreur lors de l'envoi au SAE","21":"Document re\u00e7u (pas d'AR)","22":"Impossible d'envoyer au SAE (documents indisponibles)"}

@@ -1,0 +1,13 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <html>
+    <head>
+    <body>
+      {"status_id":"3","authority_id":"1","offset":"0","limit":"100","transactions":[{"id":"100","subject":"Vote du budget","number":"2020-001","date":"2020-03-09","nature_descr":"D\u00e9lib\u00e9rations","classification":"1.1.1","type":"1"}]}

@@ -1,0 +1,13 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <html>
+    <head>
+    <body>
+      {"error":"Code 42 invalide, les valeurs possibles sont : TransmissionActe : 1, CourrierSimple : 2, DemandePieceComplementaire : 3, LettreDObservation : 4, DefereAuTribunalAdministratif : 5, Annulation : 6, DemandeDeClassification : 7"}

@@ -1,0 +1,172 @@
+# Enveloppes 100 (collectivité 1) et 101 (collectivité 2). Transactions 100 et 101 : actes transmis de 2020 (statut 3) ;
+# 102 : acte de la collectivité 1 au statut 4 ; 103 et 104 : réponses de la préfecture (types 2 et 3) non lues, 105 déjà lue, 106 de la collectivité 2.
+modules/actes/api/actes_status.php:
+  - id: liste-des-statuts
+    type: nominal
+    role: USER
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+modules/actes/api/number_actes.php:
+  - id: nombre-d-actes-transmis
+    type: nominal
+    role: USER
+    query: {status_id: '3'}
+    given: &donnees-actes
+      - &d-env >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district, name, email) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1', 'Dupont', 'dupont@collectivite.invalid'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '001', '1', 'Durand', 'durand@collectivite.invalid')
+      - &d-actes >-
+        INSERT INTO actes_transactions(id, envelope_id, type, related_transaction_id, nature_code, nature_descr, title, subject, number, classification, decision_date, unique_id, last_status_id, user_id, authority_id, type_reponse, lu) VALUES
+        (100, 100, '1', NULL, '1', 'Délibérations', 'Budget', 'Vote du budget', '2020-001', '1.1.1', '2020-03-09 00:00:00+01', '001-123456789-20200309-2020-001-DE', 3, 13, 1, NULL, false),
+        (101, 101, '1', NULL, '3', 'Arrêtés individuels', 'Nomination', 'Nomination d''un agent', '2020-002', '1.1.1', '2020-04-10 00:00:00+01', '001-999999999-20200410-2020-002-AI', 3, 51, 2, NULL, false),
+        (102, 100, '1', NULL, '1', 'Délibérations', 'Voirie', 'Travaux de voirie', '2020-003', '1.2.1', '2020-03-12 00:00:00+01', '001-123456789-20200312-2020-003-DE', 4, 13, 1, NULL, false)
+      - &d-reponses >-
+        INSERT INTO actes_transactions(id, envelope_id, type, related_transaction_id, number, unique_id, last_status_id, user_id, authority_id, type_reponse, lu) VALUES
+        (103, 100, '2', 100, '2020-001', '001-123456789-20200309-2020-001-DE', 7, 13, 1, NULL, false),
+        (104, 100, '3', 102, '2020-003', '001-123456789-20200312-2020-003-DE', 7, 13, 1, NULL, false),
+        (105, 100, '4', 100, '2020-001', '001-123456789-20200309-2020-001-DE', 7, 13, 1, NULL, true),
+        (106, 101, '2', 101, '2020-002', '001-999999999-20200410-2020-002-AI', 7, 51, 2, NULL, false)
+  - id: aucun-acte-au-statut
+    type: nominal
+    role: USER
+    query: {status_id: '5'}
+    given: *donnees-actes
+  - id: sans-statut
+    type: nominal
+    role: USER
+    given: *donnees-actes
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {status_id: '3'}
+    given: *donnees-actes
+modules/actes/api/list_actes.php:
+  - id: actes-transmis
+    type: nominal
+    role: USER
+    query: {status_id: '3'}
+    given: *donnees-actes
+  - id: filtre-par-type
+    type: nominal
+    role: USER
+    query: {status_id: '7', type_acte: '2'}
+    given: *donnees-actes
+  - id: filtre-par-date-d-envoi
+    type: nominal
+    role: USER
+    query: {status_id: '3', min_date: '2020-03-01', max_date: '2020-03-31'}
+    given: *donnees-actes
+  - id: pagination
+    type: nominal
+    role: USER
+    query: {status_id: '7', offset: '1', limit: '1'}
+    given: *donnees-actes
+  - id: type-d-acte-inconnu
+    type: nominal
+    role: USER
+    query: {status_id: '3', type_acte: '42'}
+    given: *donnees-actes
+  - id: aucun-acte
+    type: nominal
+    role: USER
+    query: {status_id: '5'}
+    given: *donnees-actes
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {status_id: '3'}
+    given: *donnees-actes
+modules/actes/api/list_document_prefecture.php:
+  - id: documents-non-lus
+    type: nominal
+    role: USER
+    given: *donnees-actes
+  - id: aucun-document
+    type: nominal
+    role: USER
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    given: *donnees-actes
+modules/actes/api/document_prefecture_mark_as_read.php:
+  - id: marque-un-document-lu
+    type: nominal
+    role: USER
+    query: {transaction_id: '103'}
+    given: *donnees-actes
+    tables: [actes_transactions]
+  - id: transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {transaction_id: '106'}
+    given: *donnees-actes
+    tables: [actes_transactions]
+    note: la page répond ok sans rien modifier
+  - id: transaction-inconnue
+    type: nominal
+    role: USER
+    query: {transaction_id: '999'}
+    given: *donnees-actes
+    tables: [actes_transactions]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {transaction_id: '103'}
+    given: *donnees-actes
+    tables: [actes_transactions]
+modules/actes/api/nb_actes_by_authorities_and_date.php:
+  - id: administrateur-de-groupe
+    type: nominal
+    role: GADM
+    query: {month: '3', year: '2020'}
+    given:
+      - "UPDATE authorities SET actes_group_id = 1 WHERE id IN (1, 2)"
+      - *d-env
+      - *d-actes
+      - *d-reponses
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {month: '3', year: '2020'}
+    given: *donnees-actes
+  - id: super-admin-avec-groupe-demande
+    type: nominal
+    role: SADM
+    query: {month: '4', year: '2020', authority_group_id: '1'}
+    given:
+      - "UPDATE users SET authority_group_id = NULL WHERE id = 13"
+      - "UPDATE authorities SET actes_group_id = 1 WHERE id IN (1, 2)"
+      - *d-env
+      - *d-actes
+      - *d-reponses
+  - id: administrateur-de-groupe-ignore-le-groupe-demande
+    type: nominal
+    role: GADM
+    query: {month: '4', year: '2020', authority_group_id: '2'}
+    given:
+      - "UPDATE authorities SET actes_group_id = 1 WHERE id IN (1, 2)"
+      - *d-env
+      - *d-actes
+      - *d-reponses
+  - id: administrateur-de-groupe-sans-groupe
+    type: nominal
+    role: GADM
+    query: {month: '3', year: '2020'}
+    given:
+      - "UPDATE users SET authority_group_id = NULL WHERE id = 13"
+  - id: super-admin-sans-groupe
+    type: nominal
+    role: SADM
+    query: {month: '3', year: '2020'}
+    given:
+      - "UPDATE users SET authority_group_id = NULL WHERE id = 13"
+  - id: administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {month: '3', year: '2020'}
+    given: *donnees-actes
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
