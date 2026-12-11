@@ -10,4 +10,4 @@ corps:
   <html>
     <head>
     <body>
-      1:test@groupemail.fr: 100:service-rh@exemple.invalid:Ressources humaines:Direction:Elus
+      1:test@groupemail.fr:Contact de test:Direction

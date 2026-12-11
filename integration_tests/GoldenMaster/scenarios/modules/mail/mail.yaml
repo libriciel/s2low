@@ -75,14 +75,13 @@ modules/mail/api/user-mail.php:
   - id: annuaire-de-la-collectivite
     type: nominal
     role: USER
-    given: &annuaire
+    given:
       - *activer-module
-      - >-
-        INSERT INTO mail_annuaire(id, authority_id, mail_address, description) VALUES
-        (100, 1, 'service-rh@exemple.invalid', 'Ressources humaines'),
-        (101, 2, 'autre-collectivite@exemple.invalid', 'Autre collectivité')
-      - "INSERT INTO mail_groupe(id, authority_id, name) VALUES (100, 1, 'Direction'), (101, 1, 'Elus')"
-      - "INSERT INTO mail_user_groupe(id_user, id_groupe) VALUES (100, 100), (100, 101)"
+      - "UPDATE mail_annuaire SET description = 'Contact de test' WHERE id = 1"
+      - "INSERT INTO mail_annuaire(id, authority_id, mail_address, description) VALUES (101, 2, 'autre-collectivite@exemple.invalid', 'Autre collectivité')"
+      - "INSERT INTO mail_groupe(id, authority_id, name) VALUES (100, 1, 'Direction')"
+      - "INSERT INTO mail_user_groupe(id_user, id_groupe) VALUES (1, 100)"
+    note: une seule entrée pour la collectivité, la requête n'a pas d'ordre
   - id: annuaire-par-defaut
     type: nominal
     role: ADM
@@ -90,7 +89,7 @@ modules/mail/api/user-mail.php:
   - id: refus-administrateur-de-groupe
     type: refus
     role: GADM
-    given: *annuaire
+    given: [*activer-module]
 modules/mail/api/delete-mail.php:
   - id: suppression-d-une-transaction
     type: nominal
@@ -118,7 +117,14 @@ modules/mail/liste-mail.php:
     type: nominal
     role: USER
     query: {term: service}
-    given: *annuaire
+    given: &annuaire
+      - *activer-module
+      - >-
+        INSERT INTO mail_annuaire(id, authority_id, mail_address, description) VALUES
+        (100, 1, 'service-rh@exemple.invalid', 'Ressources humaines'),
+        (101, 2, 'autre-collectivite@exemple.invalid', 'Autre collectivité')
+      - "INSERT INTO mail_groupe(id, authority_id, name) VALUES (100, 1, 'Direction'), (101, 1, 'Elus')"
+      - "INSERT INTO mail_user_groupe(id_user, id_groupe) VALUES (100, 100), (100, 101)"
   - id: recherche-par-groupe
     type: nominal
     role: USER
