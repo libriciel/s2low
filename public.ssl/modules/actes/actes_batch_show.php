@@ -16,6 +16,8 @@
  */
 
 // Instanciation du module courant
+use S2low\Security\Voter\BatchAttribute;
+use S2low\Security\Voter\BatchScope;
 use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Helpers;
@@ -77,12 +79,10 @@ if (isset($id) && ! empty($id)) {
 }
 
 // Vérification des permissions
-if (! $me->isSuper()) {
-    if (! ($me->isAuthorityAdmin() && $me->get("authority_id") == $owner->get("authority_id")) && ($me->getId() != $owner->getId())) {
-        $_SESSION["error"] = "Accès refusé";
-        header("Location: " . Helpers::getLink("/modules/actes/index.php"));
-        exit();
-    }
+if (! $authorizationChecker->isGranted(BatchAttribute::Manage, new BatchScope($owner->getId(), $owner->get("authority_id")))) {
+    $_SESSION["error"] = "Accès refusé";
+    header("Location: " . Helpers::getLink("/modules/actes/index.php"));
+    exit();
 }
 
 $doc = new HTMLLayout();
