@@ -6,10 +6,16 @@ dépendances transitives.
 
 ## [5.1.23] - 2026-12-14
 
+### Corrections
+
+- Un document de préfecture reçu avant l'accusé de réception de l'acte, comme la demande de pièce complémentaire du
+  multi-canal, porte l'identifiant unique de l'acte au lieu de rester sans identifiant. #1643
+
 ### Sécurité
 
 - Faille d'injection de commande
   (CVSS 8.8 - criticité HAUTE - CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H) #1633
+
 
 ## [5.1.22] - 2026-11-30
 
