@@ -5,10 +5,6 @@ admin/utilities/certificate_list.php
 common/release_notes.php
 modules/actes/actes_batch_add_file.php
 modules/actes/actes_create_pdf.php
-modules/actes/actes_transac_archiver.php
 modules/actes/actes_transac_force_send_sae.php
 modules/actes/actes_transac_validate.php
-modules/actes/actes_transac_verif_sae.php
-modules/helios/helios_transac_send_sae.php
-modules/helios/helios_transac_verif_sae.php
 test/connexion2.php

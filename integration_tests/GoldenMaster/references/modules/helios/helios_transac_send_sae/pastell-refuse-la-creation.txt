@@ -1,0 +1,24 @@
+statut: 302
+en-têtes:
+  Location: /modules/helios/helios_transac_show.php?id=100
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Message de Pastell [create-document.php?id_e=12&type=helios-generique ] : Identifiants refusés"
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Function curl_close() is deprecated since 8.5, as it has no effect since PHP 8.0 in /app/class/CurlWrapper.php
+corps:
+  (redirection, corps non comparé)
+appels externes:
+  HTTP GET https://pastell.example.invalid/create-document.php?id_e=12&type=helios-generique
+stockage:
+  (aucun changement)
+table helios_transactions:
+  {"id":100,"user_id":13,"filename":"PESALR2_000000000_20200310_001.xml","file_size":292,"siren":"123456789","sha1":"0123456789abcdef0123456789abcdef01234567","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-10 10:00:00+01","xml_nomfic":"PESALR2_000000000_20200310_001","acquit_filename":"ACQUIT_100.xml","complete_name":null,"sae_transfer_identifier":null,"last_status_id":19,"archive_url":null,"authority_id":1,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+  {"id":101,"user_id":13,"filename":"PESALR2_000000000_20200311_002.xml","file_size":292,"siren":"123456789","sha1":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-11 10:00:00+01","xml_nomfic":"PESALR2_000000000_20200311_002","acquit_filename":"ACQUIT_101.xml","complete_name":null,"sae_transfer_identifier":null,"last_status_id":19,"archive_url":null,"authority_id":1,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+  {"id":103,"user_id":51,"filename":"PESALR2_000000000_20200312_003.xml","file_size":292,"siren":"987654321","sha1":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-12 11:00:00+01","xml_nomfic":"PESALR2_000000000_20200312_003","acquit_filename":"ACQUIT_103.xml","complete_name":null,"sae_transfer_identifier":null,"last_status_id":19,"archive_url":null,"authority_id":2,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+table helios_transactions_workflow:
+  {"id":100,"transaction_id":100,"status_id":19,"date":"2020-03-10 10:05:00+01","message":"En attente de transmission au SAE"}
+  {"id":101,"transaction_id":101,"status_id":19,"date":"2020-03-11 10:05:00+01","message":"En attente de transmission au SAE"}
+  {"id":102,"transaction_id":103,"status_id":19,"date":"2020-03-12 11:05:00+01","message":"En attente de transmission au SAE"}
