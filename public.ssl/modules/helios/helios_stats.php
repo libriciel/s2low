@@ -2,6 +2,7 @@
 
 // Instanciation du module courant
 use S2low\Enum\AdministeredModule;
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Group;
 use S2lowLegacy\Class\Helpers;
@@ -12,6 +13,7 @@ use S2lowLegacy\Class\S2lowRedirect;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Model\GroupSQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var HeliosTransactionsSQL $heliosTransactionsSQL */
 $heliosTransactionsSQL = LegacyObjectsManager::getObject(HeliosTransactionsSQL::class);
@@ -33,7 +35,8 @@ if (! $me->authenticate()) {
     exit();
 }
 
-if (! $module->isActive() || ! $me->canAccess($module->get("name"))) {
+$moduleRights = $me->getModuleRights('helios');
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(ModuleAttribute::Access, $moduleRights)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();
