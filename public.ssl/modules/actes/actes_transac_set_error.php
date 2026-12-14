@@ -1,23 +1,23 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
-use S2lowLegacy\Class\Droit;
 use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Lib\Recuperateur;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
-/** @var Droit $droit */
 /** @var ActesScriptHelper $actesScriptHelper */
 
-[$initialisation,$droit ,$actesScriptHelper] = LegacyObjectsManager::getLegacyObjectInstancier()
-    ->getArray([Initialisation::class, Droit::class,ActesScriptHelper::class]);
+[$initialisation,$actesScriptHelper] = LegacyObjectsManager::getLegacyObjectInstancier()
+    ->getArray([Initialisation::class, ActesScriptHelper::class]);
 
 $initData = $initialisation->doInit();
-$initialisation->initModule($initData, Initialisation::MODULENAMEACTES, Initialisation::DROITSACTES);
+$initialisation->initModule($initData, Initialisation::MODULENAMEACTES);
 
-if (! $droit->isSuperAdmin($initData->userInfo)) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     header('Location: index.php');
     exit;
 }

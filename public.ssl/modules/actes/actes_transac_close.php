@@ -1,5 +1,9 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesPrepareEnvoiSAE;
 use S2lowLegacy\Class\actes\TypeTransaction;
 use S2lowLegacy\Class\Authority;
@@ -9,6 +13,7 @@ use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
 /** @var ActesPrepareEnvoiSAE $actesPrepareEnvoiSAE */
@@ -29,7 +34,12 @@ if (!$me->authenticate()) {
     Helpers::returnAndExit(1, "Échec de l'authentification", Helpers::getLink('connexion-status'));
 }
 
-if (! $me->isGroupAdminOrSuper() && (!$module->isActive() || !$me->checkDroit($module->get('name'), 'CS'))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (
+    ! $authorizationChecker->isGranted(AdministrationAttribute::GroupOrSuperAdmin)
+    && ! $authorizationChecker->isGranted(ModuleAttribute::Create, $moduleRights)
+) {
     Helpers::returnAndExit(1, 'Accès refusé', WEBSITE_SSL);
 }
 
@@ -58,7 +68,7 @@ if ($status == 'valid') {
 }
 
 
-if ($status != 'sae' && $me->isGroupAdminOrSuper()) {
+if ($status != 'sae' && $authorizationChecker->isGranted(AdministrationAttribute::GroupOrSuperAdmin)) {
     Helpers::returnAndExit(1, 'Accès refusé', WEBSITE_SSL);
 }
 
@@ -102,7 +112,8 @@ foreach ($liste_id as $id) {
     $envelope->init();
 
     // Vérification des permissions
-    if ($status != 'sae' && (!($me->isAnyAdmin() && $me->get('authority_id') == $owner->get('authority_id')) && !($me->getId() == $envelope->get('user_id') && $me->checkDroit($module->get('name'), 'CS')))) {
+    $transaction = new TransactionScope($envelope->get('user_id'), $owner->get('authority_id'), $moduleRights);
+    if ($status != 'sae' && ! $authorizationChecker->isGranted(TransactionAttribute::Close, $transaction)) {
         Helpers::returnAndExit(1, 'Accès refusé.', Helpers::getLink('/modules/actes/index.php'));
     }
 

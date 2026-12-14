@@ -1,27 +1,27 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
 use S2lowLegacy\Class\actes\ActesAnalyseFichierAEnvoyerWorker;
 use S2lowLegacy\Class\actes\ActesEnvoiFichierWorker;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
-use S2lowLegacy\Class\Droit;
 use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\WorkerScript;
 use S2lowLegacy\Lib\Recuperateur;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
-/** @var Droit $droit */
 /** @var ActesTransactionsSQL $actesTransactionSQL */
 /** @var WorkerScript $workerScript */
 
-[$initialisation,$droit,$actesTransactionSQL,$workerScript] = LegacyObjectsManager::getLegacyObjectInstancier()
-    ->getArray([Initialisation::class, Droit::class,ActesTransactionsSQL::class,WorkerScript::class]);
+[$initialisation,$actesTransactionSQL,$workerScript] = LegacyObjectsManager::getLegacyObjectInstancier()
+    ->getArray([Initialisation::class, ActesTransactionsSQL::class,WorkerScript::class]);
 
 $initData = $initialisation->doInit();
-$initialisation->initModule($initData, Initialisation::MODULENAMEACTES, Initialisation::DROITSACTES);
+$initialisation->initModule($initData, Initialisation::MODULENAMEACTES);
 
-if (! $droit->isSuperAdmin($initData->userInfo)) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     header("Location: index.php");
     exit;
 }
