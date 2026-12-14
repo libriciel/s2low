@@ -2,6 +2,7 @@
 
 use S2low\Enum\IncomingFileHandlingStatus;
 use S2low\ProcessingResults\MoveFileToErrorDirectoryFactory;
+use S2low\Security\Voter\AdministrationAttribute;
 use S2lowLegacy\Class\helios\IncomingFileProcessor;
 use S2lowLegacy\Class\helios\HeliosResponsesError;
 use S2lowLegacy\Class\Initialisation;
@@ -12,6 +13,7 @@ use S2lowLegacy\Model\AuthoritySiretSQL;
 use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\HeliosRetourSQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
 /** @var SQLQuery $sqlQuery */
@@ -25,7 +27,7 @@ use S2lowLegacy\Model\HeliosTransactionsSQL;
 $initData = $initialisation->doInit();
 $initialisation->initModule($initData, Initialisation::MODULENAMEHELIOS);
 
-if ($initData->userInfo['role'] != 'SADM') {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     $_SESSION['error'] = 'Super admin only !';
     header('Location: ' . WEBSITE);
     exit();
