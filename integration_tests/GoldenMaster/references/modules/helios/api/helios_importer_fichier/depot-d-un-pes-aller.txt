@@ -1,0 +1,24 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="import.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <import><id>100</id><resultat>OK</resultat><message>Téléchargement du fichier réussi.</message></import>
+fichier envoyé:
+  157 octets sha256 c357a97daa4d432fe1a4533f3d66dd7aaea2fa44dd8e4eac714978178ff7b59c
+appels externes:
+  beanstalkd file helios-store-pes-aller données [100] délai 0 ttr 60
+  beanstalkd file helios-analyse-fichier-a-envoyer données [100] délai 0 ttr 60
+stockage:
+  écrit {WORKSPACE_DIRECTORY}/helios/sending/759f0a0021237a1a232f17bf8412578dbe5ffc33 292 octets sha256 66aabd238ac326f183147481891e6e310401090c16d435cf48171adf9905fac1
+table helios_transactions:
+  {"id":100,"user_id":13,"filename":"pes-aller.xml","file_size":292,"siren":"123456789","sha1":"759f0a0021237a1a232f17bf8412578dbe5ffc33","warning_sent":null,"url_archivage":null,"submission_date":"{HORODATAGE_DU_JOUR}","xml_nomfic":null,"acquit_filename":null,"complete_name":null,"sae_transfer_identifier":null,"last_status_id":1,"archive_url":null,"authority_id":1,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+table helios_transactions_workflow:
+  {"id":100,"transaction_id":100,"status_id":1,"date":"{HORODATAGE_DU_JOUR}","message":"Fichier bien reçu par la plate-forme S2low"}
+table logs:
+  {"id":100,"date":"{HORODATAGE_DU_JOUR}","severity":1,"module":"helios","issuer":"Interface Web","user_id":13,"visibility":"USER","message":"Création de la transation n°100. Résultat ok.","authority_id":1,"authority_group_id":null}

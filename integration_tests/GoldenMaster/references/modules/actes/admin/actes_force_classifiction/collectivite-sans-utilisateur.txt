@@ -1,0 +1,17 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "La collectivité ne contient pas d'utilisateur"
+exceptions interceptées:
+  Message : La collectivité ne contient pas d&#039;utilisateur
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+appels externes:
+  (aucun appel)
+stockage:
+  (aucun changement)
+table actes_envelopes: (aucun)
+table actes_transactions: (aucun)

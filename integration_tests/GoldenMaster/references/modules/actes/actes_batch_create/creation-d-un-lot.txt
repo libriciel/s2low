@@ -1,0 +1,14 @@
+statut: 200
+en-têtes:
+  Content-Type: application/json
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  json
+  {
+      "id": 100
+  }
+table actes_batches:
+  {"id":100,"user_id":13,"submission_date":"{HORODATAGE_DU_JOUR}","storage_dir":"123456789/100","description":"Délibérations de mars","num_prefix":"DE","next_suffix":null}

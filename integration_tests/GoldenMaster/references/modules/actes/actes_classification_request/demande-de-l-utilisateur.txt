@@ -1,0 +1,34 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Création de l'enveloppe n°100 contenant une demande de classification. Résultat OK."
+exceptions interceptées:
+  Message : Création de l&#039;enveloppe n°100 contenant une demande de classification. Résultat OK.
+diagnostics PHP:
+  Deprecated: Creation of dynamic property ActesTransaction::$authority_id is deprecated in /app/class/DataObject.php
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/class/XMLHelper.php
+corps:
+  (vide)
+appels externes:
+  beanstalkd file actes-antivirus données [100] délai 0 ttr 300
+stockage:
+  écrit {WORKSPACE_DIRECTORY}/actes/uploads/123456789/abc-TACT--123456789--{DATE_DU_JOUR_AAAAMMJJ}-1.tar.gz archive tar.gz datée, entrées :
+  001-123456789----7-1_0.xml
+    <actes:DemandeClassification xmlns:actes="http://www.interieur.gouv.fr/ACTES#v1.1-20040216" xmlns:insee="http://xml.insee.fr/schema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.interieur.gouv.fr/ACTES#v1.1-20040216 actesv1_1.xsd"><actes:DateClassification>2025-05-21</actes:DateClassification></actes:DemandeClassification>
+  TACT--123456789--{DATE_DU_JOUR_AAAAMMJJ}-1.xml
+    <actes:EnveloppeCLMISILL xmlns:actes="http://www.interieur.gouv.fr/ACTES#v1.1-20040216" xmlns:insee="http://xml.insee.fr/schema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.interieur.gouv.fr/ACTES#v1.1-20040216 actesv1_1.xsd"><actes:Emetteur><actes:IDCL actes:Arrondissement="1" actes:Departement="001" actes:Nature="1" insee:SIREN="123456789"></actes:IDCL><actes:Referent><actes:Nom>Eric2 Pommateau2</actes:Nom><actes:Telephone></actes:Telephone><actes:Email>eric+user@with-certif.com</actes:Email></actes:Referent></actes:Emetteur><actes:AdressesRetour><actes:Email>{ACTES_TDT_MAIL_ADDRESS}</actes:Email><actes:Email>eric+user@with-certif.com</actes:Email></actes:AdressesRetour><actes:FormulairesEnvoyes><actes:Formulaire><actes:NomFichier>001-123456789----7-1_0.xml</actes:NomFichier></actes:Formulaire></actes:FormulairesEnvoyes></actes:EnveloppeCLMISILL>
+table actes_envelopes:
+  {"id":100,"user_id":13,"submission_date":"{HORODATAGE_DU_JOUR}","siren":"123456789","department":"001","district":"1","authority_type_code":1,"name":"Eric2 Pommateau2","telephone":null,"email":"eric+user@with-certif.com","file_path":"123456789/abc-TACT--123456789--{DATE_DU_JOUR_AAAAMMJJ}-1.tar.gz","file_size":"{TAILLE_ARCHIVE_DATEE}","return_mail":"{ACTES_TDT_MAIL_ADDRESS}|eric+user@with-certif.com","warning_sent":null,"is_in_cloud":false,"not_available":false}
+table actes_transactions:
+  {"id":100,"envelope_id":100,"type":"7","related_transaction_id":null,"nature_code":null,"nature_descr":null,"title":null,"subject":null,"number":null,"classification":null,"classification_date":null,"decision_date":null,"unique_id":null,"auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":1,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+table actes_transactions_workflow:
+  {"id":100,"transaction_id":100,"status_id":1,"date":"{HORODATAGE_DU_JOUR}","message":"Dépôt initial","flux_retour":null,"flux_retour_texte":null}
+table actes_envelope_serials:
+  {"id":100,"authority_id":1,"reset_date":"{HORODATAGE_DU_JOUR}","serial":2}
+table actes_included_files:
+  {"id":100,"envelope_id":100,"transaction_id":null,"filename":"TACT--123456789--{DATE_DU_JOUR_AAAAMMJJ}-1.xml","filetype":"text/xml","filesize":992,"signature":null,"posted_filename":null,"sha1":"","code_pj":null}
+  {"id":101,"envelope_id":100,"transaction_id":100,"filename":"001-123456789----7-1_0.xml","filetype":"text/xml","filesize":414,"signature":"","posted_filename":"","sha1":"","code_pj":""}
+table logs:
+  {"id":100,"date":"{HORODATAGE_DU_JOUR}","severity":1,"module":"actes","issuer":"Interface Web","user_id":13,"visibility":"USER","message":"Création de l'enveloppe n°100 contenant une demande de classification. Résultat OK.","authority_id":1,"authority_group_id":null}

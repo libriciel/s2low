@@ -1,0 +1,20 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="import.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <import><id></id><resultat>KO</resultat><message>Aucune enveloppe trouvée : la taille de l'enveloppe dépasse probablement la taille maximum</message></import>
+fichier envoyé:
+  206 octets sha256 7ae1f49f8e2369ba47d4554a2a560e2955244c53fc2cd75bb64e3d424d4e501b
+appels externes:
+  (aucun appel)
+stockage:
+  (aucun changement)
+table helios_transactions: (aucun)
+table helios_transactions_workflow: (aucun)
+table logs: (aucun)

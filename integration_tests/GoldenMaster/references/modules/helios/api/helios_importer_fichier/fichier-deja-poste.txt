@@ -1,0 +1,19 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="import.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <import><id></id><resultat>KO</resultat><message>doublon détecté. Ce fichier a déjà été posté.</message></import>
+fichier envoyé:
+  166 octets sha256 7b71629758e4ee728927abb1f847b14e742ec96a104921251f5b4b8fe9388b00
+appels externes:
+  (aucun appel)
+stockage:
+  (aucun changement)
+table helios_transactions:
+  {"id":900,"user_id":13,"filename":"pes-aller.xml","file_size":292,"siren":"123456789","sha1":"759f0a0021237a1a232f17bf8412578dbe5ffc33","warning_sent":null,"url_archivage":null,"submission_date":"2026-03-10 10:00:00+01","xml_nomfic":null,"acquit_filename":null,"complete_name":null,"sae_transfer_identifier":null,"last_status_id":1,"archive_url":null,"authority_id":1,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}

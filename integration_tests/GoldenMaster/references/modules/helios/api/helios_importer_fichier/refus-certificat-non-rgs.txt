@@ -1,0 +1,18 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="import.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <import><id></id><resultat>KO</resultat><message>Votre certificat n'est pas RGS et ne vous permet donc pas de télétransmettre</message></import>
+fichier envoyé:
+  192 octets sha256 ded5b66c1e846435747a4aedb1d3888ad7b934e4867a264bc61131d15446846c
+appels externes:
+  (aucun appel)
+stockage:
+  (aucun changement)
+table helios_transactions: (aucun)
