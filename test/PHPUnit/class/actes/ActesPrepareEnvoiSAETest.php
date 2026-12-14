@@ -3,7 +3,10 @@
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2lowLegacy\Class\actes\ActesPrepareEnvoiSAE;
+use S2lowLegacy\Class\actes\ActesPrepareSaeWorker;
+use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
+use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\PastellProperties;
 
@@ -73,6 +76,43 @@ class ActesPrepareEnvoiSAETest extends S2lowIntegrationTestCase
         $result = $this->getActesPrepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA(53, $transaction_id);
         $this->assertFalse($result);
         $this->assertEquals("Accès interdit", $this->getActesPrepareEnvoiSAE()->getLastError());
+    }
+
+    public function testWorkerPreparesTheTransactionOfItsAuthorWithoutAConnectedUser(): void
+    {
+        $this->configurePastell();
+        $transaction_id = $this->createTransaction(4);
+        self::getContainer()->get('security.token_storage')->setToken(null);
+
+        self::getContainer()->get(ActesPrepareSaeWorker::class)->work($transaction_id);
+
+        $this->assertSame(
+            ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            $this->getActesTransactionsSQL()->getInfo($transaction_id)['last_status_id']
+        );
+    }
+
+    public function testAllowsTheAuthorWhoseRoleIsNotRecognised(): void
+    {
+        $this->configurePastell();
+        $transaction_id = $this->createTransaction(4);
+        self::getContainer()->get(SQLQuery::class)->query("UPDATE users SET role = 'XXX' WHERE id = 13");
+
+        $result = $this->getActesPrepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA(13, $transaction_id);
+
+        $this->assertNotFalse($result);
+    }
+
+    public function testRefusesAnotherUserWithoutAConnectedUser(): void
+    {
+        $this->configurePastell();
+        $transaction_id = $this->createTransaction(4);
+        self::getContainer()->get('security.token_storage')->setToken(null);
+
+        $result = $this->getActesPrepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA(53, $transaction_id);
+
+        $this->assertFalse($result);
+        $this->assertSame("Accès interdit", $this->getActesPrepareEnvoiSAE()->getLastError());
     }
 
     public function getActesTransactionsSQL(): \S2lowLegacy\Class\actes\ActesTransactionsSQL

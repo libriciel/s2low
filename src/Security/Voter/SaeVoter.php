@@ -10,21 +10,36 @@ use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
 
 final readonly class SaeVoter implements VoterInterface
 {
-    public function __construct(private TransactionVoter $transactionVoter)
-    {
+    public function __construct(
+        private TransactionVoter $transactionVoter,
+        private ArchiveSendingRule $archiveSendingRule,
+    ) {
     }
 
     public function vote(TokenInterface $token, mixed $subject, array $attributes): int
     {
-        if (! in_array(SaeAttribute::ChangeStatus, $attributes, true)) {
-            return self::ACCESS_ABSTAIN;
-        }
-        $user = $token->getUser();
-        if (! $user instanceof SecurityUser || ! $subject instanceof SaeStatusChange) {
-            return self::ACCESS_DENIED;
+        $vote = self::ACCESS_ABSTAIN;
+        foreach ($attributes as $attribute) {
+            if (! $attribute instanceof SaeAttribute) {
+                continue;
+            }
+            $user = $token->getUser();
+            if ($user instanceof SecurityUser && $this->isGranted($token, $user, $subject, $attribute)) {
+                return self::ACCESS_GRANTED;
+            }
+            $vote = self::ACCESS_DENIED;
         }
 
-        return $this->canChangeStatus($token, $user, $subject) ? self::ACCESS_GRANTED : self::ACCESS_DENIED;
+        return $vote;
+    }
+
+    private function isGranted(TokenInterface $token, SecurityUser $user, mixed $subject, SaeAttribute $attribute): bool
+    {
+        return match ($attribute) {
+            SaeAttribute::ChangeStatus => $subject instanceof SaeStatusChange && $this->canChangeStatus($token, $user, $subject),
+            SaeAttribute::SendToArchive => $subject instanceof TransactionToArchive
+                && $this->archiveSendingRule->allows(new ArchiveRequester($user->getId(), $user->getRoleEnum(), $user->getAuthorityId()), $subject),
+        };
     }
 
     private function canChangeStatus(TokenInterface $token, SecurityUser $user, SaeStatusChange $change): bool

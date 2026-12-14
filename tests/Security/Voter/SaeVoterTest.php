@@ -7,12 +7,14 @@ namespace S2low\Tests\Security\Voter;
 use PHPUnit\Framework\TestCase;
 use S2low\Enum\Module;
 use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ArchiveSendingRule;
 use S2low\Security\Voter\Colleagues;
 use S2low\Security\Voter\ModuleRights;
 use S2low\Security\Voter\SaeAttribute;
 use S2low\Security\Voter\SaeStatusChange;
 use S2low\Security\Voter\SaeVoter;
 use S2low\Security\Voter\TransactionScope;
+use S2low\Security\Voter\TransactionToArchive;
 use S2low\Security\Voter\TransactionVoter;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
@@ -83,6 +85,44 @@ final class SaeVoterTest extends TestCase
         }
     }
 
+    /**
+     * @dataProvider rolesFacingTransactionsToArchive
+     */
+    public function testAllowsTheAuthorASuperAdministratorOrAnAdministratorOfTheAuthorityToSendATransactionToArchive(
+        TokenInterface $token,
+        TransactionToArchive $transaction,
+        int $expectedVote,
+    ): void {
+        $vote = $this->voter()->vote($token, $transaction, [SaeAttribute::SendToArchive]);
+
+        static::assertSame($expectedVote, $vote);
+    }
+
+    public static function rolesFacingTransactionsToArchive(): iterable
+    {
+        $expectations = ['SADM' => '1111', 'GADM' => '1001', 'ADM' => '1101', 'USER' => '1001', 'ARCH' => '1001', 'XXX' => '1001'];
+        $transactions = [
+            'sa transaction' => new TransactionToArchive(self::CONNECTED_USER, ConnectedUser::OWN_AUTHORITY),
+            "une transaction d'un collègue" => new TransactionToArchive(20, ConnectedUser::OWN_AUTHORITY),
+            "une transaction d'une autre collectivité" => new TransactionToArchive(self::USER_OF_ANOTHER_AUTHORITY, self::OTHER_AUTHORITY),
+            "sa transaction rattachée à une autre collectivité" => new TransactionToArchive(self::CONNECTED_USER, self::OTHER_AUTHORITY),
+        ];
+        foreach ($expectations as $role => $votes) {
+            $index = 0;
+            foreach ($transactions as $transactionName => $transaction) {
+                $expectedVote = $votes[$index++] === '1' ? VoterInterface::ACCESS_GRANTED : VoterInterface::ACCESS_DENIED;
+                yield "$role, $transactionName" => [ConnectedUser::token($role, ConnectedUser::OWN_GROUP), $transaction, $expectedVote];
+            }
+        }
+    }
+
+    public function testDeniesASubjectThatIsNotATransactionToArchive(): void
+    {
+        $vote = $this->voter()->vote(ConnectedUser::token('SADM'), SaeStatusChange::ofUnknownTransaction(), [SaeAttribute::SendToArchive]);
+
+        static::assertSame(VoterInterface::ACCESS_DENIED, $vote);
+    }
+
     public function testDeniesAnAnonymousUser(): void
     {
         $vote = $this->voter()->vote(ConnectedUser::anonymous(), SaeStatusChange::ofUnknownTransaction(), [SaeAttribute::ChangeStatus]);
@@ -111,6 +151,6 @@ final class SaeVoterTest extends TestCase
             {
                 return false;
             }
-        }));
+        }), new ArchiveSendingRule());
     }
 }
