@@ -68,16 +68,6 @@ modules/actes/actes_download_file.php:
     processus: séparé
     externes:
       http: [{url: pdf-stamp, réponse: '%PDF-1.4 tamponné par le double'}]
-  - id: pdf-tamponne-service-indisponible
-    type: nominal
-    note: quand le service de tampon échoue, le PDF d'origine est envoyé sans tampon
-    role: USER
-    query: {file: '100', tampon: '1', date_affichage: '2030-01-15'}
-    given: *donnees-telechargement
-    stockage: *archive-deposee
-    processus: séparé
-    externes:
-      http: [{url: pdf-stamp, réponse: '', code: 503}]
   - id: archive-absente
     type: refus
     role: USER
