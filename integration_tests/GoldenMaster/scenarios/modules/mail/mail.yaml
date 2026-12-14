@@ -206,6 +206,14 @@ modules/mail/export_contacts.php:
     role: SADM
     given: *annuaire
     processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    processus: "séparé"
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    processus: "séparé"
 modules/mail/template/download.php:
   - id: archive-complete
     type: nominal

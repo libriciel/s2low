@@ -44,6 +44,14 @@ admin/authorities/admin_authorities_siren.php:
   - id: refus-admin-collectivite
     type: refus
     role: ADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"authority_group_id": "1"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"authority_group_id": "1"}
 admin/authorities/admin_authorities_add_siren.php:
   - id: ajout-super-admin
     type: nominal
@@ -65,6 +73,14 @@ admin/authorities/admin_authorities_add_siren.php:
     role: ADM
     query: {authority_group_id: '1', siren: '552100554'}
     tables: [authority_group_siren]
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"authority_group_id": "1", "siren": "552100554"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"authority_group_id": "1", "siren": "552100554"}
 admin/authorities/admin_authority_types.php:
   - id: types-admin-groupe
     type: nominal
@@ -72,6 +88,12 @@ admin/authorities/admin_authority_types.php:
   - id: refus-admin-collectivite
     type: refus
     role: ADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 admin/authorities/admin_authority_detail.php:
   - id: detail-super-admin
     type: nominal
@@ -98,6 +120,10 @@ admin/authorities/admin_authority_detail.php:
     role: GADM
     query: {id: '1'}
     given: ["UPDATE users SET authority_group_id = 2 WHERE id = 13"]
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"id": "1"}
 admin/authorities/admin_authority_edit.php:
   - id: modification-super-admin
     type: nominal
@@ -125,6 +151,10 @@ admin/authorities/admin_authority_edit.php:
     type: refus
     role: ADM
     query: {id: '2'}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"id": "1"}
 admin/authorities/admin_authority_edit_handler.php:
   - id: modification-super-admin
     type: nominal
@@ -156,6 +186,11 @@ admin/authorities/admin_authority_edit_handler.php:
     method: POST
     form: {id: '2', name: 'Nouveau nom', siren: '999999999', agreement: '', email: 'collectivite@example.invalid', default_broadcast_email: 'diffusion@example.invalid', broadcast_email: 'diffusion@example.invalid', status: '1', authority_type_id: '1', address: '1 rue de la Mairie', postal_code: '01000', city: 'Bourg-en-Bresse', department: '001', district: '1', telephone: '0400000000', fax: '0400000001', helios_ftp_dest: 'dest', email_mail_securise: 'mailsec@example.invalid', descr_mail_securise: 'Mail sécurisé'}
     tables: [authorities]
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "1", "name": "Nouveau nom", "siren": "123456789", "agreement": "", "email": "collectivite@example.invalid", "default_broadcast_email": "diffusion@example.invalid", "broadcast_email": "diffusion@example.invalid", "status": "1", "authority_type_id": "1", "address": "1 rue de la Mairie", "postal_code": "01000", "city": "Bourg-en-Bresse", "department": "001", "district": "1", "telephone": "0400000000", "fax": "0400000001", "helios_ftp_dest": "dest", "email_mail_securise": "mailsec@example.invalid", "descr_mail_securise": "Mail sécurisé"}
 admin/authorities/admin_authority_download_convention.php:
   - id: convention-absente-super-admin
     type: nominal
