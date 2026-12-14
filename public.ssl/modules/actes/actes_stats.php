@@ -17,7 +17,7 @@ use S2lowLegacy\Model\GroupSQL;
     ->getArray([Initialisation::class,ActesStatistiques::class, Droit::class, GroupSQL::class, S2lowRedirect::class]);
 
 $initData = $initialisation->doInit();
-$moduleData = $initialisation->initModule($initData, Initialisation::MODULENAMEACTES, Initialisation::DROITSACTES);
+$moduleData = $initialisation->initModule($initData, Initialisation::MODULENAMEACTES);
 
 
 $title = 'Statistiques de transmission des enveloppes ';

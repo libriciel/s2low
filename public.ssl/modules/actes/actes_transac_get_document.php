@@ -1,13 +1,15 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\TypeTransaction;
 use S2lowLegacy\Class\LegacyObjectsManager;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 header_wrapper("Content-type: text/plain");
 
@@ -23,7 +25,12 @@ if (!$me->authenticate()) {
     Helpers::returnAndExit(1, "Échec de l'authentification", Helpers::getLink("connexion-status"));
 }
 
-if ($me->isSuper() || !$module->isActive() || !$me->canAccess($module->get("name"))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (
+    $authorizationChecker->isGranted(AdministrationAttribute::SuperAdmin)
+    || ! $authorizationChecker->isGranted(ModuleAttribute::Access, $moduleRights)
+) {
     Helpers::returnAndExit(1, "Accès refusé", WEBSITE_SSL);
 }
 
@@ -50,8 +57,8 @@ if ($zeTrans->init()) {
     exit_wrapper();
 }
 
-$permission = new ModulePermission(new ServiceUser(LegacyObjectsManager::getObject(Database::class)), "actes");
-if (!$permission->canView($me, $owner)) {
+$transaction = new TransactionScope($owner->getId(), $owner->get('authority_id'), $moduleRights);
+if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)) {
     echo "KO\nAccès refusé";
     exit_wrapper();
 }

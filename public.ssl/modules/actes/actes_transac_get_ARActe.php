@@ -1,16 +1,17 @@
 <?php
 
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Lib\Recuperateur;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
 /** @var ActesTransactionsSQL $actesTransactionSQL */
@@ -19,7 +20,7 @@ use S2lowLegacy\Lib\Recuperateur;
     ->getArray([Initialisation::class, ActesTransactionsSQL::class]);
 
 $initData = $initialisation->doInit();
-$initialisation->initModule($initData, Initialisation::MODULENAMEACTES, Initialisation::DROITSACTES);
+$initialisation->initModule($initData, Initialisation::MODULENAMEACTES);
 
 $recuperateur = new Recuperateur($_GET);
 
@@ -38,7 +39,9 @@ if (!$me->authenticate()) {
 }
 
 // TODO : vérifier si ce n'est pas redondant avec ce qui se passe dans doInit
-if (!$module->isActive() || !$me->canAccess($module->get('name'))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::Access, $moduleRights)) {
     Helpers::returnAndExit(1, 'Accès refusé', WEBSITE_SSL);
 }
 
@@ -58,10 +61,8 @@ $envelope->init();
 $owner = new User($envelope->get('user_id'));
 $owner->init();
 
-$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
-$permission = new ModulePermission($serviceUser, 'actes');
-
-if (!$permission->canView($me, $owner)) {
+$transaction = new TransactionScope($owner->getId(), $owner->get('authority_id'), $moduleRights);
+if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)) {
     Helpers::returnAndExit(1, 'Accès refusé', Helpers::getLink('/modules/actes/index.php'));
 }
 

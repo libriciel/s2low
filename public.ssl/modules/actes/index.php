@@ -24,7 +24,7 @@ use S2lowLegacy\Model\AuthoritySQL;
     ->getArray([Initialisation::class, Droit::class, TransactionSQL::class, AuthoritySQL::class]);
 
 $initData = $initialisation->doInit();
-$moduleData = $initialisation->initModule($initData, Initialisation::MODULENAMEACTES, Initialisation::DROITSACTES);
+$moduleData = $initialisation->initModule($initData, Initialisation::MODULENAMEACTES);
 
 $recuperateur = new Recuperateur($_GET);
 
