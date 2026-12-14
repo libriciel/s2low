@@ -1,0 +1,16 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Votre certificat n'est pas RGS et ne vous permet donc pas de télétransmettre"
+exceptions interceptées:
+  Message : Votre certificat n&#039;est pas RGS et ne vous permet donc pas de télétransmettre
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+appels externes:
+  (aucun appel)
+stockage:
+  (aucun changement)
+table helios_transactions: (aucun)

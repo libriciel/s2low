@@ -33,9 +33,31 @@ final readonly class StoredFileState
         return $this->content === $other->content && $this->modifiedAt === $other->modifiedAt;
     }
 
+    // Une archive tar.gz date ses entrées et son en-tête gzip : ses octets, et parfois sa taille compressée, changent à
+    // chaque exécution. Elle est décrite entrée par entrée.
     public function fingerprint(): string
     {
+        $archive = $this->storedArchive();
+        if ($archive !== null) {
+            return "archive tar.gz datée, entrées :\n" . $archive;
+        }
+
         return BodyNormalizer::fingerprint($this->content);
+    }
+
+    public function isDatedArchive(): bool
+    {
+        return $this->storedArchive() !== null;
+    }
+
+    public function sizeBytes(): int
+    {
+        return strlen($this->content);
+    }
+
+    private function storedArchive(): ?string
+    {
+        return (new BodyNormalizer())->storedArchive($this->content);
     }
 
     public function writeTo(string $path): void

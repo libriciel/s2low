@@ -22,6 +22,8 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private const int RANDOM_SEED = 1642;
     private const string PAGE_SAVEPOINT = 'golden_master_page';
     private const string ABORTED_TRANSACTION_STATE = '25P02';
+    private const string DATED_ARCHIVE_SIZE = '"file_size":%d';
+    private const string DATED_ARCHIVE_SIZE_MARKER = '"file_size":"{TAILLE_ARCHIVE_DATEE}"';
     private const string UNOBSERVABLE_TABLE = '(état non observable : une requête de la page a échoué et annulé la transaction du test)';
     private const string RESET_SEQUENCES = <<<'SQL'
         DO $$
@@ -38,11 +40,15 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private ?StorageObserver $storage = null;
     private bool $isRecorded = false;
     private ?ExternalCalls $externalCalls = null;
+    private UploadedFiles $uploadedFiles;
+    private string $workingDirectory;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->outputBufferLevel = ob_get_level();
+        $this->uploadedFiles = new UploadedFiles($this->projectDir);
+        $this->workingDirectory = (string)getcwd();
     }
 
     protected function tearDown(): void
@@ -52,6 +58,8 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             ob_end_clean();
         }
         $_FILES = [];
+        $this->uploadedFiles->remove();
+        $this->returnToTheWorkingDirectory();
         ClientCertificate::withdraw();
         $this->storage?->restore();
         parent::tearDown();
@@ -119,6 +127,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         }
         SeparateProcess::deliver($this->recordOf($scenario, $frontController, PageResponse::afterExit($output)));
         $this->storage?->restore();
+        $this->uploadedFiles->remove();
     }
 
     private function startFromTheBaseState(Scenario $scenario): void
@@ -172,7 +181,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     {
         $_GET = $scenario->query;
         $_POST = $scenario->form;
-        $_FILES = array_map($this->uploadedFile(...), $scenario->files);
+        $_FILES = $this->uploadedFiles->post($scenario->files);
         $this->sqlQuery->query('SAVEPOINT ' . self::PAGE_SAVEPOINT);
 
         $this->withTheErrorHandlersOfAGoldenMasterRunAlone(
@@ -201,11 +210,13 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         }
     }
 
-    private function uploadedFile(string $fixture): array
+    // L'enveloppe Actes construit son archive après chdir() dans son dossier de travail : les tests suivants du même
+    // processus résolvent leurs chemins relatifs depuis la racine du projet.
+    private function returnToTheWorkingDirectory(): void
     {
-        $path = "$this->projectDir/$fixture";
-
-        return ['name' => basename($path), 'type' => 'application/octet-stream', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => filesize($path)];
+        if (getcwd() !== $this->workingDirectory && !chdir($this->workingDirectory)) {
+            throw new RuntimeException("Retour au dossier $this->workingDirectory impossible");
+        }
     }
 
     private function recordOf(Scenario $scenario, RedirectRecordingFrontController $frontController, PageResponse $response): string
@@ -225,7 +236,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             $output->interceptedErrors,
             $output->diagnostics,
             $this->body($statusCode, $headers, $output),
-            $this->tables($scenario),
+            $this->withoutDatedArchiveSizes($this->tables($scenario)),
             $observations,
         );
 
@@ -326,6 +337,22 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         }
 
         return $tables;
+    }
+
+    // La taille compressée d'une archive tar.gz que la page vient d'écrire dépend de l'heure inscrite dans ses entrées.
+    /**
+     * @param array<string, list<string>> $tables
+     * @return array<string, list<string>>
+     */
+    private function withoutDatedArchiveSizes(array $tables): array
+    {
+        $markers = [];
+        foreach ($this->storage?->sizesOfWrittenDatedArchives() ?? [] as $sizeBytes) {
+            $markers[sprintf(self::DATED_ARCHIVE_SIZE, $sizeBytes) . ','] = self::DATED_ARCHIVE_SIZE_MARKER . ',';
+            $markers[sprintf(self::DATED_ARCHIVE_SIZE, $sizeBytes) . '}'] = self::DATED_ARCHIVE_SIZE_MARKER . '}';
+        }
+
+        return array_map(static fn(array $rows): array => array_map(static fn(string $row): string => strtr($row, $markers), $rows), $tables);
     }
 
     // Hors test, chaque requête est validée seule ; ici, une requête en échec annule la transaction qui isole le test.

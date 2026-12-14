@@ -55,6 +55,11 @@ final readonly class Scenario
                 throw new InvalidArgumentException("$page#$id : « stockage » associe chaque destination au fichier d'origine");
             }
         }
+        foreach ($files as $fixtures) {
+            if (!is_string($fixtures) && !(is_array($fixtures) && array_is_list($fixtures) && array_filter($fixtures, is_string(...)) === $fixtures)) {
+                throw new InvalidArgumentException("$page#$id : « files » associe à chaque champ une fixture ou une liste de fixtures");
+            }
+        }
         foreach ([...$query, ...$form, ...$files] as $value) {
             if (!is_string($value) && !is_array($value)) {
                 throw new InvalidArgumentException("$page#$id : les paramètres sont des chaînes, reçu " . var_export($value, true));

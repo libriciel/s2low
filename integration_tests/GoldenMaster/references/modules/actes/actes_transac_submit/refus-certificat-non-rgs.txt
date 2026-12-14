@@ -1,0 +1,18 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "La télétransmission nécessite un certificat RGS<br/>Erreur : C=FR, O=Libriciel, CN=AC Libriciel Racine G1<br />\nerror 19 at 2 depth lookup: self-signed certificate in certificate chain<br />\nerror /tmp/tedetis_tmp_folder_182151380/s2low-lib-rgscertificate.pem: verification failed"
+exceptions interceptées:
+  Message : La télétransmission nécessite un certificat RGS&lt;br/&gt;Erreur : C=FR, O=Libriciel, CN=AC Libriciel Racine G1
+  error 19 at 2 depth lookup: self-signed certificate in certificate chain
+  error /tmp/tedetis_tmp_folder_182151380/s2low-lib-rgscertificate.pem: verification failed
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+appels externes:
+  (aucun appel)
+stockage:
+  (aucun changement)
+table actes_transactions: (aucun)

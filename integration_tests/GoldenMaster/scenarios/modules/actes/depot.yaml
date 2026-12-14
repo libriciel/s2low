@@ -1,0 +1,77 @@
+# Dépôt d'un acte : fichiers postés (clé « files »), certificat RGS, enveloppe écrite dans le stockage, travaux mis en
+# file.
+modules/actes/actes_transac_create.php:
+  - id: acte-et-deux-annexes
+    type: nominal
+    role: USER
+    method: POST
+    form: &formulaire-acte
+      nature_code: '1'
+      classif1: '1'
+      classif2: '1'
+      number: 'DE2020001'
+      decision_date: '2020-03-10'
+      subject: 'Vote du budget'
+      type_acte: '99_DE'
+      type_pj: ['99_AU', '99_AU']
+    files:
+      acte_pdf_file: test/PHPUnit/fixtures/vide.pdf
+      acte_attachments: [integration_tests/fixtures/PDFTest.pdf, test/PHPUnit/fixtures/vide.pdf]
+    certificat: rgs
+    stockage: {}
+    externes: {}
+    tables: [actes_envelopes, actes_transactions, actes_transactions_workflow, actes_included_files, logs]
+  - id: depuis-un-fichier-de-lot
+    type: nominal
+    role: USER
+    note: le fichier du lot est supprimé du stockage une fois l'acte créé
+    method: POST
+    form:
+      <<: *formulaire-acte
+      batchfile: '100'
+      type_pj: []
+    given:
+      - >-
+        INSERT INTO actes_batches(id, user_id, submission_date, storage_dir, description, num_prefix, next_suffix) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', 'lot_100', 'Délibérations de mars', 'DE', 3)
+      - >-
+        INSERT INTO actes_batch_files(id, batch_id, transaction_id, filename, filesize, status) VALUES
+        (100, 100, NULL, 'lot_100/deliberation_1.pdf', 1156, 'NEW')
+    certificat: rgs
+    stockage:
+      '{WORKSPACE_DIRECTORY}/actes/batchs/lot_100/deliberation_1.pdf': test/PHPUnit/fixtures/vide.pdf
+    externes: {}
+    tables: [actes_batches, actes_batch_files, actes_transactions, actes_included_files]
+  - id: refus-certificat-non-rgs
+    type: refus
+    role: USER
+    method: POST
+    form: *formulaire-acte
+    files:
+      acte_pdf_file: test/PHPUnit/fixtures/vide.pdf
+    certificat: non-rgs
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+modules/actes/actes_transac_submit.php:
+  - id: import-d-une-archive
+    type: nominal
+    role: USER
+    note: >-
+      chemin de l'enveloppe avec une double barre (import//) ; le nom posté de l'acte importé garde le dossier
+      d'extraction temporaire (__tmp__…)
+    method: POST
+    files: {enveloppe: integration_tests/GoldenMaster/fixtures/televersement/abc-TACT--123456789--20250313-1.tar.gz}
+    certificat: rgs
+    stockage: {}
+    externes: {}
+    tables: [actes_envelopes, actes_transactions, actes_transactions_workflow, actes_included_files, logs]
+  - id: refus-certificat-non-rgs
+    type: refus
+    role: USER
+    method: POST
+    files: {enveloppe: integration_tests/GoldenMaster/fixtures/televersement/abc-TACT--123456789--20250313-1.tar.gz}
+    certificat: non-rgs
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]

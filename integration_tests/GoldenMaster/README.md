@@ -18,7 +18,7 @@ requête, et sa réponse normalisée doit être identique à une référence enr
        method: POST                      # GET par défaut
        query: {id: '1'}                  # $_GET et chaîne de requête
        form: {name: "Groupe d'essai"}    # $_POST, valeurs en chaînes
-       files: {siren_file: integration_tests/GoldenMaster/fixtures/sirens.txt}  # $_FILES, chemin depuis la racine
+       files: {siren_file: integration_tests/GoldenMaster/fixtures/sirens.txt}  # $_FILES, voir « Page qui reçoit un fichier »
        given: ["UPDATE users SET authority_group_id = 2 WHERE id = 13"]          # SQL joué avant la requête
        tables: [authority_groups, logs]  # tables relevées après la requête (scénario qui écrit)
        note: pourquoi ce scénario existe (facultatif, documentaire)
@@ -139,6 +139,50 @@ modules/actes/actes_transac_rolback_attente.php:
   clé, rien n'est remplacé ni relevé : les références antérieures restent telles quelles.
 - Les doubles s'installent aussi dans le processus séparé.
 
+## Page qui reçoit un fichier téléversé
+
+`files` associe chaque champ du formulaire à une fixture (chemin depuis la racine du projet), ou à une liste de fixtures
+pour un champ multiple (`name="acte_attachments[]"`, rangé dans `$_FILES` comme le fait PHP) :
+
+```yaml
+modules/actes/actes_transac_create.php:
+  - id: acte-et-deux-annexes
+    type: nominal
+    role: USER
+    method: POST
+    form: {nature_code: '1', number: 'DE2020001', type_acte: '99_DE', type_pj: ['99_AU', '99_AU'], ...}
+    files:
+      acte_pdf_file: test/PHPUnit/fixtures/vide.pdf
+      acte_attachments: [integration_tests/fixtures/PDFTest.pdf, test/PHPUnit/fixtures/vide.pdf]
+    certificat: rgs          # les pages de dépôt exigent un certificat RGS
+    stockage: {}             # relève ce que la page écrit
+    externes: {}             # relève les travaux mis en file (antivirus, stockage objet, analyse)
+    tables: [actes_envelopes, actes_transactions, actes_included_files, logs]
+```
+
+- Le nom envoyé est celui de la fixture : une page qui contrôle le nom (archive Actes `abc-TACT--<siren>--…tar.gz`)
+  demande une fixture nommée en conséquence (`fixtures/televersement/`). Le type envoyé est toujours
+  `application/octet-stream` ; les pages déterminent le vrai type par `mime_content_type()`.
+- Chaque fichier posté est une copie, faite dans `golden-master-televersement/` du dossier temporaire et retirée après le
+  scénario : en test, `move_uploaded_file_wrapper()` renomme le fichier temporaire, et la page déplacerait sinon la
+  fixture hors du dépôt.
+- La référence relève ce que la page a gardé : `stockage` (fichier écrit, taille et empreinte), les lignes des
+  `tables`, les travaux mis en file (`externes`). L'antivirus ne tourne pas pendant la requête : la page met un travail
+  `actes-antivirus` en file, que le double relève.
+- Une archive tar.gz écrite par la page date ses entrées et son en-tête gzip : ses octets, et parfois sa taille
+  compressée, changent à chaque exécution. `stockage` la décrit entrée par entrée (XML sous forme canonique, autres
+  fichiers par taille et empreinte), et sa taille, reprise en base (`"file_size"`), devient `{TAILLE_ARCHIVE_DATEE}`.
+- L'enveloppe Actes construit son archive après un `chdir()` : le harnais revient au dossier de départ après chaque
+  scénario.
+- Une entrée XML d'une archive stockée est comparée sous forme canonique : un changement d'encodage (l'enveloppe Actes
+  est en ISO-8859-1) ou d'octets hors du sens XML ne s'y voit pas ; sa taille reste relevée en base
+  (`actes_included_files.filesize`).
+- Les doubles ne voient que `$_FILES` : une page qui teste ses fichiers par `is_uploaded_file()` ou
+  `move_uploaded_file()` natifs (et non leurs enveloppes `*_wrapper`) ne reçoit rien en CLI. C'est le cas de
+  `actes_batch_add_file.php` (`UploadHandler`, qui lit alors `php://input`) : page laissée en exception.
+- Fixtures sans donnée réelle : PDF neutres du dépôt, PES de `fixtures/stockage/`, archive Actes fictive (référent
+  « Agent d'essai », adresses en `.invalid`).
+
 ## Page qui exige un certificat client RGS
 
 Le serveur web transmet aux pages le certificat client et sa chaîne (`SSL_CLIENT_VERIFY`, `SSL_CLIENT_CERT`,
@@ -227,7 +271,11 @@ Environnement :
 - `WEBMASTER` devient `{WEBMASTER}` : lien du pied de page, `https://www.adullact.org` dans la stack, la valeur par
   défaut de `docker/app/generate-config.sh` en CI.
 - Un horodatage du jour (`2026-12-11 11:18:52+01`) devient `{HORODATAGE_DU_JOUR}` (colonne `logs.date`).
-- La date du jour seule devient `{DATE_DU_JOUR}` (« Transmise avant le … » de `admin/index.php`).
+- La date du jour seule devient `{DATE_DU_JOUR}` (« Transmise avant le … » de `admin/index.php`), et au format
+  `AAAAMMJJ` `{DATE_DU_JOUR_AAAAMMJJ}` (nom de l'enveloppe Actes générée par `actes_transac_create.php`).
+- `ACTES_TDT_MAIL_ADDRESS` devient `{ACTES_TDT_MAIL_ADDRESS}` : adresse de retour écrite dans l'enveloppe Actes,
+  `mail@s2low.docker.libriciel.net` par `compose.yaml` dans la stack, `s2low@s2low.docker.libriciel.fr` par défaut
+  de `docker/app/generate-config.sh` en CI.
 - Le lien « Actes transmis depuis plus de 4 heures » de `admin/index.php` porte `maintenant - 4 heures` au format
   `Y-m-dTh:m:s` (`2026-12-11CET07:12:59`) : il devient `{IL_Y_A_4_HEURES}`.
 - La graine de `mt_rand` est fixée avant chaque scénario : la valeur tirée reste comparée, mais elle est la même à

@@ -84,6 +84,23 @@ final class StorageObserver
         return $changes === [] ? ['(aucun changement)'] : $changes;
     }
 
+    /**
+     * @return list<int>
+     */
+    public function sizesOfWrittenDatedArchives(): array
+    {
+        [$filesAfter] = $this->inventory();
+        $sizes = [];
+        foreach ($filesAfter as $path => $state) {
+            $before = $this->filesBefore[$path] ?? null;
+            if ($state->isDatedArchive() && ($before === null || !$before->isUnchangedIn($state))) {
+                $sizes[] = $state->sizeBytes();
+            }
+        }
+
+        return $sizes;
+    }
+
     public function restore(): void
     {
         [$filesAfter, $directoriesAfter] = $this->inventory();

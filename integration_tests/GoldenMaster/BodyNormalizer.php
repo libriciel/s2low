@@ -15,6 +15,9 @@ final readonly class BodyNormalizer
     private const array TAR_GZ_MEDIA_TYPES = ['application/tar+gzip', 'application/x-gzip', 'application/gzip'];
     private const int TAR_BLOCK_BYTES = 512;
     private const string GZIP_MAGIC_BYTES = "\x1f\x8b";
+    private const int TAR_MAGIC_OFFSET = 257;
+    private const string TAR_MAGIC = 'ustar';
+    private const string INDENTATION = '  ';
 
     public function __construct(private HtmlCanonicalizer $htmlCanonicalizer = new HtmlCanonicalizer())
     {
@@ -120,6 +123,41 @@ final readonly class BodyNormalizer
             return 'archive illisible, ' . self::fingerprint($body);
         }
         $entries = [];
+        foreach (self::tarMembers($tar) as [$name, $content]) {
+            $entries[] = $name . ' ' . self::fingerprint($content);
+        }
+        sort($entries);
+
+        return implode("\n", $entries);
+    }
+
+    // Archive tar.gz écrite dans le stockage, ou null si le contenu n'en est pas une. Les entrées XML (enveloppe et
+    // formulaires Actes) sont rendues sous forme canonique : elles portent des valeurs de l'installation (adresse de
+    // retour du TdT) que les marqueurs remplacent ensuite, et leur diff se lit ; les autres, par taille et empreinte.
+    public function storedArchive(string $content): ?string
+    {
+        $tar = str_starts_with($content, self::GZIP_MAGIC_BYTES) ? gzdecode($content) : false;
+        if ($tar === false || substr($tar, self::TAR_MAGIC_OFFSET, strlen(self::TAR_MAGIC)) !== self::TAR_MAGIC) {
+            return null;
+        }
+        $members = self::tarMembers($tar);
+        usort($members, static fn(array $left, array $right): int => strcmp($left[0], $right[0]));
+        $entries = [];
+        foreach ($members as [$name, $memberContent]) {
+            $entries[] = str_ends_with($name, '.xml')
+                ? "$name\n" . self::INDENTATION . str_replace("\n", "\n" . self::INDENTATION, $this->xml($memberContent))
+                : $name . ' ' . self::fingerprint($memberContent);
+        }
+
+        return implode("\n", $entries);
+    }
+
+    /**
+     * @return list<array{string, string}> nom et contenu de chaque entrée, dans l'ordre de l'archive
+     */
+    private static function tarMembers(string $tar): array
+    {
+        $members = [];
         $offset = 0;
         while ($offset + self::TAR_BLOCK_BYTES <= strlen($tar)) {
             $header = substr($tar, $offset, self::TAR_BLOCK_BYTES);
@@ -128,12 +166,11 @@ final readonly class BodyNormalizer
             }
             $name = rtrim(substr($header, 345, 155), "\0") . rtrim(substr($header, 0, 100), "\0");
             $size = (int)octdec(trim(substr($header, 124, 12), "\0 "));
-            $entries[] = $name . ' ' . self::fingerprint(substr($tar, $offset + self::TAR_BLOCK_BYTES, $size));
+            $members[] = [$name, substr($tar, $offset + self::TAR_BLOCK_BYTES, $size)];
             $offset += self::TAR_BLOCK_BYTES * (1 + intdiv($size + self::TAR_BLOCK_BYTES - 1, self::TAR_BLOCK_BYTES));
         }
-        sort($entries);
 
-        return implode("\n", $entries);
+        return $members;
     }
 
     public static function fingerprint(string $body): string
