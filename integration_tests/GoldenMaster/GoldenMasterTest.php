@@ -52,6 +52,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             ob_end_clean();
         }
         $_FILES = [];
+        ClientCertificate::withdraw();
         $this->storage?->restore();
         parent::tearDown();
     }
@@ -133,6 +134,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             $this->sqlQuery->query($statement);
         }
         $this->externalCalls = $scenario->externalServices?->install(self::getContainer());
+        $scenario->clientCertificate?->present(self::getContainer(), $this->projectDir);
         if ($scenario->storedFiles !== null) {
             $this->storage = new StorageObserver(WORKSPACE_DIRECTORY, [
                 'WORKSPACE_DIRECTORY' => WORKSPACE_DIRECTORY,

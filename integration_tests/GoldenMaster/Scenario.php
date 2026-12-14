@@ -12,7 +12,7 @@ final readonly class Scenario
 {
     public const string ANONYMOUS = 'anonyme';
 
-    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'stockage', 'processus', 'externes', 'note'];
+    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'stockage', 'processus', 'externes', 'certificat', 'note'];
     private const string SEPARATE_PROCESS = 'séparé';
     private const array METHODS = ['GET', 'POST'];
     private const string ID_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
@@ -32,6 +32,7 @@ final readonly class Scenario
         public ?array $storedFiles,
         public bool $runsInSeparateProcess,
         public ?ExternalServices $externalServices,
+        public ?ClientCertificate $clientCertificate,
     ) {
         if (preg_match(self::ID_PATTERN, $id) !== 1) {
             throw new InvalidArgumentException("$page : identifiant de scénario « $id » invalide (minuscules, chiffres et tirets)");
@@ -90,6 +91,7 @@ final readonly class Scenario
             array_key_exists('externes', $declaration)
                 ? ExternalServices::fromDeclaration("$page#{$declaration['id']}", $declaration['externes'] ?? [])
                 : null,
+            self::clientCertificateFrom($page, $declaration),
         );
     }
 
@@ -121,6 +123,16 @@ final readonly class Scenario
         }
 
         return $process === self::SEPARATE_PROCESS;
+    }
+
+    private static function clientCertificateFrom(string $page, array $declaration): ?ClientCertificate
+    {
+        if (!array_key_exists('certificat', $declaration)) {
+            return null;
+        }
+
+        return ClientCertificate::tryFrom((string)$declaration['certificat'])
+            ?? throw new InvalidArgumentException("$page#{$declaration['id']} : « certificat » vaut « rgs » ou « non-rgs »");
     }
 
     private static function roleFrom(string $page, string $role): ?UserRole

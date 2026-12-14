@@ -139,6 +139,35 @@ modules/actes/actes_transac_rolback_attente.php:
   clé, rien n'est remplacé ni relevé : les références antérieures restent telles quelles.
 - Les doubles s'installent aussi dans le processus séparé.
 
+## Page qui exige un certificat client RGS
+
+Le serveur web transmet aux pages le certificat client et sa chaîne (`SSL_CLIENT_VERIFY`, `SSL_CLIENT_CERT`,
+`SSL_CLIENT_CERT_CHAIN_n`) ; le pare-feu identifie l'utilisateur par le certificat, et les pages de télétransmission
+(`RgsConnexion`) le font vérifier par `openssl verify` contre `/data/certificates/_validca/validca`. Ce dossier est
+téléchargé par chaque machine (entrypoint de l'image) : un scénario qui en dépend change de résultat selon l'endroit
+où il tourne. Un scénario qui déclare `certificat` rend ce contrôle indépendant de la machine :
+
+```yaml
+modules/actes/actes_transac_import.php:
+  - id: formulaire-avec-certificat-rgs
+    type: nominal
+    role: USER
+    certificat: rgs        # ou non-rgs
+    processus: séparé
+```
+
+- Le certificat reste celui de l'utilisateur 13 (`integration_tests/fixtures/charles S2low - ….pem`, émis par l'AC
+  Libriciel Personnel G2) : le pare-feu authentifie toujours le même utilisateur. Le harnais ajoute cette autorité
+  intermédiaire en `SSL_CLIENT_CERT_CHAIN_0`.
+- `RgsConnexion` est remplacé dans le conteneur par un vrai `RgsConnexion` dont le dossier d'autorités est pris dans le
+  dépôt : `test/PHPUnit/controller/fixtures/validcaLibriciel` (racine Libriciel G1) pour `rgs`,
+  `test/PHPUnit/controller/fixtures/validca` (autorités Adullact, qui n'ont pas émis le certificat) pour `non-rgs`. La
+  vérification OpenSSL est donc réellement jouée : retirer le contrôle d'une page fait échouer son scénario `non-rgs`.
+- Le refus `non-rgs` affiche la sortie d'OpenSSL, avec un dossier temporaire tiré par `mt_rand` : stable grâce à la
+  graine fixée avant chaque scénario.
+- Sans la clé, rien n'est remplacé : la page voit le magasin de la machine.
+- Aucun certificat n'a été créé pour le harnais ; aucun fichier `.p12` n'est lu.
+
 ## Enregistrer ou régénérer une référence
 
 Dans le conteneur `app` :
@@ -241,7 +270,7 @@ Corps, selon `Content-Type` :
 - Sans `externes`, une page qui appelle Pastell ou beanstalkd tente l'appel réel, qui échoue en test : la référence
   fige cet échec. Déclarer `externes` pour voir le chemin nominal.
 - Le contenu de `/data/certificates/_validca` dépend de la machine (téléchargé) : les pages qui le listent ou le lisent
-  restent en exception.
+  restent en exception, sauf le contrôle RGS des pages de télétransmission, rendu stable par la clé `certificat`.
 
 ## À ne pas faire
 

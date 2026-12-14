@@ -12,9 +12,11 @@ api/test-rgs.php:
   - id: super-admin
     type: nominal
     role: SADM
+    certificat: rgs
   - id: utilisateur-simple
     type: nominal
     role: USER
+    certificat: rgs
   - id: refus-anonyme
     type: refus
     role: anonyme
