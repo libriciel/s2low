@@ -4,6 +4,10 @@ namespace S2lowLegacy\Controller;
 
 use DOMDocument;
 use Exception;
+use S2low\DTO\AdministeringGroups;
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Model\HeliosRetourSQL;
@@ -60,13 +64,16 @@ class HeliosPESRetourChangeStatusController extends Controller
             throw new Exception("Échec de l'authentification");
         }
 
-        if (!$module->isActive() || !$me->canAccess($module->get("name")) || $me->isGroupAdminOrSuper()) {
+        if (! $this->isGranted(ModuleAttribute::AgentAccess, $me->getModuleRights('helios'))) {
             throw new Exception("Accès refusé");
         }
         $heliosRetourSQL = $this->getObjectInstancier()->get(HeliosRetourSQL::class);
         $info = $heliosRetourSQL->getInfo($transaction_id);
 
-        if (empty($info['authority_id']) || $info['authority_id'] != $me->get('authority_id')) {
+        $retourAuthority = empty($info['authority_id'])
+            ? AuthorityScope::unknown()
+            : AuthorityScope::existing((int)$info['authority_id'], AdministeringGroups::none());
+        if (! $this->isGranted(AuthorityAttribute::Own, $retourAuthority)) {
             throw new Exception("Accès refusé");
         }
 
