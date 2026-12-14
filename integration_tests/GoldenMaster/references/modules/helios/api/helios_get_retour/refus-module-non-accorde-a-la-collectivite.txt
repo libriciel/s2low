@@ -1,0 +1,15 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="retour.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  xml
+  <get_retour><id>100</id><resultat>KO</resultat><message>Accès refusé</message></get_retour>
+fichier envoyé:
+  134 octets sha256 405d077c0c31910f034d8bea1c84f3725bb05c227095b3aecb4dd7976763d40a
+stockage:
+  écrit {WORKSPACE_DIRECTORY}/helios/temp/retour.xml 134 octets sha256 405d077c0c31910f034d8bea1c84f3725bb05c227095b3aecb4dd7976763d40a

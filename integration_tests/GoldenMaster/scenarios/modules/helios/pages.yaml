@@ -62,6 +62,27 @@ modules/helios/index.php:
     type: refus
     role: anonyme
     query: *periode
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+    <<: &refus-index
+      query: *periode
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 2"]
+    <<: *refus-index
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-index
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM modules_authorities WHERE module_id = 2 AND authority_id = 1"]
+    <<: *refus-index
 modules/helios/helios_stats.php:
   - id: utilisateur-simple
     type: nominal
@@ -100,6 +121,12 @@ modules/helios/helios_stats_transaction.php:
     type: refus
     role: USER
     given: *donnees
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/helios/helios_retour.php:
   - id: retours-de-la-collectivite
     type: nominal
@@ -176,6 +203,21 @@ modules/helios/helios_transac_set_error.php:
     form: {id: '100', message: 'Erreur constatée'}
     given: *donnees
     tables: [helios_transactions, helios_transactions_workflow]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: "POST"
+    form: {"id": "100", "message": "Erreur constatée"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: "POST"
+    form: {"id": "100", "message": "Erreur constatée"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "100", "message": "Erreur constatée"}
 modules/helios/helios_transac_delete.php:
   - id: suppression
     type: nominal
@@ -191,6 +233,21 @@ modules/helios/helios_transac_delete.php:
     form: {id: '102'}
     given: *donnees
     tables: [helios_transactions, helios_transactions_workflow]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: "POST"
+    form: {"id": "102"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: "POST"
+    form: {"id": "102"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "102"}
 modules/helios/helios_transac_submit.php:
   - id: transaction-en-attente-de-postage
     type: nominal
@@ -239,6 +296,21 @@ modules/helios/helios_transac_rollback.php:
     form: {id: '100'}
     given: *donnees
     tables: [helios_transactions, helios_transactions_workflow]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: "POST"
+    form: {"id": "100"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: "POST"
+    form: {"id": "100"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "100"}
 modules/helios/helios_change_status_retour.php:
   - id: retour-lu
     type: nominal
@@ -263,6 +335,33 @@ modules/helios/helios_change_status_retour.php:
     query: {id: '100'}
     given: *donnees
     tables: [helios_retour]
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 2"]
+    <<: &refus-statut-retour
+      query: {id: '100'}
+      tables: [helios_retour]
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+    <<: *refus-statut-retour
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-statut-retour
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM modules_authorities WHERE module_id = 2 AND authority_id = 1"]
+    <<: *refus-statut-retour
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 2"]
+    <<: *refus-statut-retour
 modules/helios/helios_transac_close.php:
   - id: archivage-d-une-transaction
     type: nominal
@@ -485,6 +584,33 @@ modules/helios/helios_download_acquit.php:
     role: anonyme
     query: {id: '104'}
     given: *donnees
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 2"]
+    <<: &refus-acquit
+      query: {id: '104'}
+      stockage: {}
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+    <<: *refus-acquit
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-acquit
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM modules_authorities WHERE module_id = 2 AND authority_id = 1"]
+    <<: *refus-acquit
+  - id: refus-super-admin-module-inactif
+    type: refus
+    role: SADM
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-acquit
 modules/helios/helios_download_file.php:
   - id: pes-aller-de-sa-transaction
     type: nominal
@@ -521,6 +647,33 @@ modules/helios/helios_download_file.php:
     role: anonyme
     query: {id: '100'}
     given: *donnees
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 2"]
+    <<: &refus-pes-aller
+      query: {id: '100'}
+      stockage: {}
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+    <<: *refus-pes-aller
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-pes-aller
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM modules_authorities WHERE module_id = 2 AND authority_id = 1"]
+    <<: *refus-pes-aller
+  - id: refus-super-admin-module-inactif
+    type: refus
+    role: SADM
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-pes-aller
 modules/helios/helios_download_response.php:
   - id: pes-retour-de-sa-collectivite
     type: nominal
@@ -563,6 +716,33 @@ modules/helios/helios_download_response.php:
     role: anonyme
     query: {id: '100'}
     given: *donnees
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 2"]
+    <<: &refus-pes-retour
+      query: {id: '100'}
+      stockage: {}
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+    <<: *refus-pes-retour
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-pes-retour
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "DELETE FROM modules_authorities WHERE module_id = 2 AND authority_id = 1"]
+    <<: *refus-pes-retour
+  - id: refus-super-admin-module-inactif
+    type: refus
+    role: SADM
+    given: [*d-statuts, *d-transactions, *d-workflow, *d-retours, "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-pes-retour
 modules/helios/helios_transac_validate_pes_aller.php:
   - id: pes-aller-non-signe
     type: nominal
@@ -583,3 +763,18 @@ modules/helios/helios_transac_validate_pes_aller.php:
     query: {id: '100'}
     given: *donnees
     stockage: {'{WORKSPACE_DIRECTORY}/helios/sending/0123456789abcdef0123456789abcdef01234567': integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml}
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {"id": "100"}
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/sending/0123456789abcdef0123456789abcdef01234567": "integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"id": "100"}
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/sending/0123456789abcdef0123456789abcdef01234567": "integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"id": "100"}
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/sending/0123456789abcdef0123456789abcdef01234567": "integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml"}

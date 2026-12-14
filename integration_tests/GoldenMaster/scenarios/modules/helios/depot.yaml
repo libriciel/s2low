@@ -31,3 +31,39 @@ modules/helios/helios_script_reception.php:
         INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, last_status_id, authority_id)
         VALUES (100, 13, 'pes-aller.xml', 292, '123456789', '759f0a0021237a1a232f17bf8412578dbe5ffc33', '2026-03-10 10:00:00+01', 1, 1)
     tables: [helios_transactions]
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 2"]
+    <<: &refus-depot-pes
+      method: POST
+      files: {enveloppe: integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml}
+      certificat: rgs
+      stockage: {}
+      externes: {}
+      tables: [helios_transactions]
+  - id: refus-droit-de-transmission-sans-creation
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'TT' WHERE user_id = 13 AND module_id = 2"]
+    <<: *refus-depot-pes
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+    <<: *refus-depot-pes
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-depot-pes
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 2 AND authority_id = 1"]
+    <<: *refus-depot-pes
+  - id: refus-super-admin-module-inactif
+    type: refus
+    role: SADM
+    given: ["UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-depot-pes
