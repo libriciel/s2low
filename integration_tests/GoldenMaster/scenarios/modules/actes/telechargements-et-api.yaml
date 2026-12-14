@@ -1,0 +1,455 @@
+# Enveloppes 100 (utilisateur 13, collectivité 1, archive fictive déposée par le scénario) et 101 (utilisateur 51, collectivité 2).
+# Fichiers inclus 100 (PDF de l'acte), 101 (XML de l'acte), 102 (collectivité 2), 103 (absent de l'archive), 104 (signé).
+# Lot 100 (utilisateur 13) avec son fichier 100.
+modules/actes/actes_download_file.php:
+  - id: archive-de-l-enveloppe
+    type: nominal
+    role: USER
+    query: {env: '100'}
+    given: &donnees-telechargement
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district, file_path) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1', 'gm-telechargement/abc-TACT--123456789--20250313-1.tar.gz'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2', 'gm-telechargement/abc-TACT--999999999--20250313-1.tar.gz')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 4, 13, 1),
+        (101, 101, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '034-999999999-20200410-2020-004-AI', 4, 51, 2)
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message, flux_retour) VALUES
+        (900, 100, 4, '2020-03-10 10:05:00+01', 'Acquittement', '<actes:ARActe xmlns:actes="http://www.interieur.gouv.fr/ACTES#v1.1-20040216" actes:DateReception="2020-03-10"/>')
+      - >-
+        INSERT INTO actes_included_files(id, envelope_id, transaction_id, filename, filetype, filesize, posted_filename) VALUES
+        (100, 100, 100, '99_AI-034-123456789-20250306-43636243-AI-1-1_1.pdf', 'application/pdf', 1156, 'arrete.pdf'),
+        (101, 100, 100, '034-123456789-20250306-43636243-AI-1-1_0.xml', 'text/xml', 700, ''),
+        (102, 101, 101, '99_AI-034-999999999-20250306-43636243-AI-1-1_1.pdf', 'application/pdf', 1156, 'arrete.pdf'),
+        (103, 100, 100, 'absent-de-l-archive.pdf', 'application/pdf', 1156, 'absent.pdf')
+      - >-
+        INSERT INTO actes_batches(id, user_id, submission_date, storage_dir, description, num_prefix, next_suffix) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', 'lot_100', 'Délibérations de mars', 'DE', 3)
+      - >-
+        INSERT INTO actes_batch_files(id, batch_id, transaction_id, filename, filesize, status) VALUES
+        (100, 100, NULL, 'lot_100/deliberation_1.pdf', 1156, 'NEW'),
+        (101, 100, NULL, 'lot_100/absente.pdf', 1156, 'NEW')
+    stockage: &archive-deposee
+      '{app.actes.files_upload_root}/gm-telechargement/abc-TACT--123456789--20250313-1.tar.gz': integration_tests/GoldenMaster/fixtures/televersement/abc-TACT--123456789--20250313-1.tar.gz
+  - id: pdf-de-l-archive
+    type: nominal
+    role: USER
+    query: {file: '100'}
+    given: *donnees-telechargement
+    stockage: *archive-deposee
+  - id: xml-de-l-archive
+    type: nominal
+    role: USER
+    query: {file: '101'}
+    given: *donnees-telechargement
+    stockage: *archive-deposee
+  - id: fichier-de-lot
+    type: nominal
+    role: USER
+    query: {file: '100', type: batch}
+    given: *donnees-telechargement
+    stockage:
+      '{WORKSPACE_DIRECTORY}/actes/batchs/lot_100/deliberation_1.pdf': test/PHPUnit/fixtures/vide.pdf
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    query: {file: '100'}
+    given: *donnees-telechargement
+    stockage: *archive-deposee
+  - id: pdf-tamponne
+    type: nominal
+    note: le tampon est posé par le service pdf-stamp, remplacé par un double
+    role: USER
+    query: {file: '100', tampon: '1', date_affichage: '2030-01-15'}
+    given: *donnees-telechargement
+    stockage: *archive-deposee
+    processus: séparé
+    externes:
+      http: [{url: pdf-stamp, réponse: '%PDF-1.4 tamponné par le double'}]
+  - id: pdf-tamponne-service-indisponible
+    type: nominal
+    note: quand le service de tampon échoue, le PDF d'origine est envoyé sans tampon
+    role: USER
+    query: {file: '100', tampon: '1', date_affichage: '2030-01-15'}
+    given: *donnees-telechargement
+    stockage: *archive-deposee
+    processus: séparé
+    externes:
+      http: [{url: pdf-stamp, réponse: '', code: 503}]
+  - id: archive-absente
+    type: refus
+    role: USER
+    query: {env: '100'}
+    given: *donnees-telechargement
+    stockage: {}
+    processus: séparé
+  - id: fichier-hors-de-l-archive
+    type: refus
+    role: USER
+    query: {file: '103'}
+    given: *donnees-telechargement
+    stockage: *archive-deposee
+    processus: séparé
+  - id: fichier-de-lot-absent
+    type: refus
+    role: USER
+    query: {file: '101', type: batch}
+    given: *donnees-telechargement
+    stockage: {}
+    processus: séparé
+  - id: refus-enveloppe-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {env: '101'}
+    given: *donnees-telechargement
+    stockage: *archive-deposee
+    processus: séparé
+  - id: refus-fichier-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {file: '102'}
+    given: *donnees-telechargement
+    stockage: *archive-deposee
+    processus: séparé
+  - id: refus-sans-parametre
+    type: refus
+    role: USER
+    given: *donnees-telechargement
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {env: '100'}
+    given: *donnees-telechargement
+    processus: séparé
+# Transactions 100 (utilisateur 13, collectivité 1) et 101 (utilisateur 51, collectivité 2) en attente d'être postées (statut 17), 102 déjà postée (statut 1).
+modules/actes/actes_transac_post_confirm_api.php:
+  - id: postage-avec-certificat-rgs
+    type: nominal
+    role: USER
+    query: &retour-api {nounce: 'nonce-fictif', login: 'login-fictif', hash: 'hash-fictif', id: '100', url_return: 'https://retour.invalid/?error=%%ERROR%%&message=%%MESSAGE%%'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: &transactions-en-attente-api
+      - "INSERT INTO nounce(nounce, login, hash, creation, authority_id) VALUES ('nonce-fictif', 'login-fictif', 'hash-fictif', now(), 1)"
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 17, 13, 1),
+        (101, 101, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '034-999999999-20200410-2020-004-AI', 17, 51, 2),
+        (102, 100, '1', '1', 'Délibérations', 'Marché', '2020-003', '001-123456789-20200315-2020-003-DE', 1, 13, 1)
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message) VALUES
+        (900, 100, 17, '2020-03-10 10:05:00+01', 'En attente d''être postée'),
+        (901, 101, 17, '2020-04-12 10:05:00+01', 'En attente d''être postée'),
+        (902, 102, 1, '2020-03-15 10:05:00+01', 'Posté')
+    tables: &postage-tables [actes_transactions, actes_transactions_workflow, logs]
+  - id: refus-certificat-non-rgs
+    type: refus
+    note: le message de refus, reporté dans l'adresse de retour, contient la sortie brute d'OpenSSL
+    role: USER
+    query: *retour-api
+    certificat: non-rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-transaction-hors-perimetre
+    type: refus
+    role: USER
+    query: {nounce: 'nonce-fictif', login: 'login-fictif', hash: 'hash-fictif', id: '101', url_return: 'https://retour.invalid/?error=%%ERROR%%&message=%%MESSAGE%%'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-statut-different-de-en-attente
+    type: refus
+    role: USER
+    query: {nounce: 'nonce-fictif', login: 'login-fictif', hash: 'hash-fictif', id: '102', url_return: 'https://retour.invalid/?error=%%ERROR%%&message=%%MESSAGE%%'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-transaction-inconnue
+    type: refus
+    role: USER
+    query: {nounce: 'nonce-fictif', login: 'login-fictif', hash: 'hash-fictif', id: '999', url_return: 'https://retour.invalid/?error=%%ERROR%%&message=%%MESSAGE%%'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: [actes_transactions]
+  - id: refus-sans-identifiant
+    type: refus
+    role: USER
+    query: {nounce: 'nonce-fictif', login: 'login-fictif', hash: 'hash-fictif', url_return: 'https://retour.invalid/?error=%%ERROR%%&message=%%MESSAGE%%'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: [actes_transactions]
+  - id: refus-utilisateur-sans-droit-de-transmission
+    type: refus
+    role: USER
+    query: *retour-api
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given:
+      - "INSERT INTO nounce(nounce, login, hash, creation, authority_id) VALUES ('nonce-fictif', 'login-fictif', 'hash-fictif', now(), 1)"
+      - "DELETE FROM users_perms WHERE user_id = 13 AND perm = 'RW'"
+    tables: [actes_transactions]
+  - id: refus-nonce-invalide
+    type: refus
+    note: la connexion par nonce échoue avant la page ; l'erreur est reportée dans l'adresse de retour, sans que le script ne s'exécute
+    role: USER
+    query: {nounce: 'inconnu', login: 'login-fictif', hash: 'hash-fictif', id: '100', url_return: 'https://retour.invalid/?error=%%ERROR%%&message=%%MESSAGE%%'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-sans-parametres-de-connexion
+    type: refus
+    role: USER
+    query: {id: '100', url_return: 'https://retour.invalid/?error=%%ERROR%%&message=%%MESSAGE%%'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: [actes_transactions, actes_transactions_workflow]
+modules/actes/actes_transac_post_confirm_api_multi.php:
+  - id: postage-de-deux-transactions
+    type: nominal
+    role: USER
+    query: &retour-multi {nounce: 'nonce-fictif', login: 'login-fictif', hash: 'hash-fictif', id: ['100', '102'], url_return: 'https://retour.invalid/?fin=1'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: *postage-tables
+  - id: transaction-hors-perimetre-ignoree
+    type: nominal
+    note: une transaction d'une autre collectivité est sautée sans message ; seules les tables montrent qu'elle n'est pas postée
+    role: USER
+    query: {nounce: 'nonce-fictif', login: 'login-fictif', hash: 'hash-fictif', id: ['100', '101'], url_return: 'https://retour.invalid/?fin=1'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: *postage-tables
+  - id: identifiant-unique
+    type: nominal
+    role: USER
+    query: {nounce: 'nonce-fictif', login: 'login-fictif', hash: 'hash-fictif', id: '100', url_return: 'https://retour.invalid/?fin=1'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: *postage-tables
+  - id: refus-certificat-non-rgs
+    type: refus
+    note: l'erreur n'est pas rapportée dans l'adresse de retour (adresse du paramètre url_return, sans message)
+    role: USER
+    query: *retour-multi
+    certificat: non-rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-sans-identifiant
+    type: refus
+    role: USER
+    query: {nounce: 'nonce-fictif', login: 'login-fictif', hash: 'hash-fictif', url_return: 'https://retour.invalid/?fin=1'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente-api
+    tables: [actes_transactions]
+  - id: refus-utilisateur-sans-droit-de-transmission
+    type: refus
+    role: USER
+    query: *retour-multi
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given:
+      - "INSERT INTO nounce(nounce, login, hash, creation, authority_id) VALUES ('nonce-fictif', 'login-fictif', 'hash-fictif', now(), 1)"
+      - "DELETE FROM users_perms WHERE user_id = 13 AND perm = 'RW'"
+    tables: [actes_transactions]
+modules/actes/actes_get_signature.php:
+  - id: signature-d-un-fichier
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: &donnees-signature
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2')
+      - >-
+        INSERT INTO actes_included_files(id, envelope_id, filename, filetype, filesize, signature, posted_filename) VALUES
+        (100, 100, 'acte.pdf', 'application/pdf', 1156, 'SIGNATURE-FICTIVE-COLLECTIVITE-1', 'acte.pdf'),
+        (101, 101, 'acte.pdf', 'application/pdf', 1156, 'SIGNATURE-FICTIVE-COLLECTIVITE-2', 'acte.pdf'),
+        (102, 100, 'annexe.pdf', 'application/pdf', 1156, NULL, 'annexe.pdf')
+    processus: séparé
+  - id: fichier-sans-signature
+    type: nominal
+    role: USER
+    query: {id: '102'}
+    given: *donnees-signature
+    processus: séparé
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    query: {id: '100'}
+    given: *donnees-signature
+    processus: séparé
+  - id: refus-fichier-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *donnees-signature
+    processus: séparé
+  - id: fichier-inconnu
+    type: refus
+    note: un identifiant inconnu provoque une erreur fatale (méthode appelée sur null) au lieu d'un refus
+    role: USER
+    query: {id: '999'}
+    given: *donnees-signature
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *donnees-signature
+    processus: séparé
+modules/actes/actes_transac_get_env_serial.php:
+  - id: numero-de-serie
+    type: nominal
+    role: USER
+    processus: séparé
+    tables: [actes_envelope_serials]
+  - id: numero-de-serie-suivant
+    type: nominal
+    role: USER
+    given: ["INSERT INTO actes_envelope_serials(id, authority_id, reset_date, serial) VALUES (90, 1, now(), 7)"]
+    processus: séparé
+    tables: [actes_envelope_serials]
+  - id: numero-de-serie-remis-a-zero
+    type: nominal
+    role: USER
+    given: ["INSERT INTO actes_envelope_serials(id, authority_id, reset_date, serial) VALUES (90, 1, '2020-01-01 00:00:00+01', 7)"]
+    processus: séparé
+    tables: [actes_envelope_serials]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    processus: séparé
+    tables: [actes_envelope_serials]
+  - id: refus-super-administrateur
+    type: refus
+    role: SADM
+    processus: séparé
+    tables: [actes_envelope_serials]
+  - id: refus-utilisateur-sans-droit-de-consultation
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+    processus: séparé
+    tables: [actes_envelope_serials]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    processus: séparé
+modules/actes/actes_transac_get_tampon.php:
+  - id: redirection-vers-le-pdf-tamponne
+    type: nominal
+    role: USER
+    query: {transaction: '100'}
+    given: &donnees-tampon
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 4, 13, 1),
+        (101, 101, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '034-999999999-20200410-2020-004-AI', 4, 51, 2),
+        (102, 100, '1', '1', 'Délibérations', 'Marché', '2020-003', '001-123456789-20200315-2020-003-DE', 3, 13, 1),
+        (103, 100, '1', '1', 'Délibérations', 'Voirie', '2020-005', '001-123456789-20200320-2020-005-DE', 4, 13, 1)
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message) VALUES
+        (900, 100, 4, '2020-03-10 10:05:00+01', 'Acquittement'),
+        (901, 101, 4, '2020-04-12 10:05:00+01', 'Acquittement'),
+        (902, 102, 3, '2020-03-15 10:05:00+01', 'Transmis'),
+        (903, 103, 4, '2020-03-20 10:05:00+01', 'Acquittement')
+      - >-
+        INSERT INTO actes_included_files(id, envelope_id, transaction_id, filename, filetype, filesize, posted_filename) VALUES
+        (100, 100, 100, '99_DE-001-123456789-20200309-2020-001-DE-1-1_1.pdf', 'application/pdf', 1156, 'acte.PDF'),
+        (101, 101, 101, '99_AI-034-999999999-20200410-2020-004-AI-1-1_1.pdf', 'application/pdf', 1156, 'arrete.pdf'),
+        (102, 100, 103, 'annexe.xml', 'text/xml', 700, 'annexe.xml')
+    processus: séparé
+  - id: transaction-retrouvee-par-son-identifiant-unique
+    type: nominal
+    role: USER
+    query: {unique_id: '001-123456789-20200309-2020-001-DE'}
+    given: *donnees-tampon
+    processus: séparé
+  - id: administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    query: {transaction: '100'}
+    given: *donnees-tampon
+    processus: séparé
+  - id: transaction-sans-pdf
+    type: refus
+    note: aucune redirection ni message quand la transaction acquittée n'a aucun fichier PDF
+    role: USER
+    query: {transaction: '103'}
+    given: *donnees-tampon
+    processus: séparé
+  - id: refus-sans-acquittement
+    type: refus
+    role: USER
+    query: {transaction: '102'}
+    given: *donnees-tampon
+    processus: séparé
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {transaction: '101'}
+    given: *donnees-tampon
+    processus: séparé
+  - id: refus-transaction-inconnue
+    type: refus
+    role: USER
+    query: {transaction: '999'}
+    given: *donnees-tampon
+    processus: séparé
+  - id: refus-identifiant-non-numerique
+    type: refus
+    role: USER
+    query: {transaction: 'abc'}
+    given: *donnees-tampon
+    processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {transaction: '100'}
+    given: *donnees-tampon
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {transaction: '100'}
+    given: *donnees-tampon
+    processus: séparé

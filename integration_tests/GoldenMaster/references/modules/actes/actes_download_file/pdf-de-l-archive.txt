@@ -1,0 +1,14 @@
+statut: 200
+en-têtes:
+  Content-Type: application/pdf
+  Content-Disposition: attachment; filename="arrete.pdf"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  binaire 1156 octets sha256 de46bfca3ce1afc7345b5e3b24b3c7c9e98f9f7de62cfd45ba1f6565e3e71da5
+fichier envoyé:
+  1156 octets sha256 de46bfca3ce1afc7345b5e3b24b3c7c9e98f9f7de62cfd45ba1f6565e3e71da5
+stockage:
+  (aucun changement)

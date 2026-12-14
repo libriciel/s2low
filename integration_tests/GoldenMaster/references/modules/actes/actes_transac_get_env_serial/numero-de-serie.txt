@@ -1,0 +1,15 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  html
+  <html>
+    <head>
+    <body>
+      OK 1
+table actes_envelope_serials:
+  {"id":100,"authority_id":1,"reset_date":"{HORODATAGE_DU_JOUR}","serial":2}

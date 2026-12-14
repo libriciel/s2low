@@ -1,0 +1,13 @@
+statut: 302
+en-têtes:
+  Location: {WEBSITE_SSL}/
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Erreur d'envoi du fichier : Erreur d'extraction du fichier demandé (code 2)"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+stockage:
+  (aucun changement)

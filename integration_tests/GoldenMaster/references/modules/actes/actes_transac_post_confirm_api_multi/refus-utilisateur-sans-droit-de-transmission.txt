@@ -1,0 +1,13 @@
+statut: 302
+en-têtes:
+  Location: https://retour.invalid/?fin=1
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+appels externes:
+  (aucun appel)
+table actes_transactions: (aucun)

@@ -1,0 +1,102 @@
+# Fenêtres 90 (1er mars 2030, 8 h à 9 h, 50 envois) et 91 (2 avril 2030, 14 h à 15 h, 10 envois). Toute modification reconstruit la
+# file beanstalkd d'envoi (double, clé « externes ») ; redirections par header() et exit() bruts : processus séparé.
+modules/actes/admin/actes_admin_window_edit_handler.php:
+  - id: creation
+    type: nominal
+    role: SADM
+    method: POST
+    form: &fenetre-libre {window_start_date: '2030-05-01', window_start_hour: '08:00:00', window_end_date: '2030-05-01', window_end_hour: '12:00:00', rate_limit: '20'}
+    given: &fenetres-existantes
+      - "INSERT INTO actes_transmission_windows(id, rate_limit) VALUES (90, 50), (91, 10)"
+      - >-
+        INSERT INTO actes_transmission_window_hours(id, transmission_window_id, window_begin, window_end, consumed) VALUES
+        (900, 90, '2030-03-01 08:00:00+01', '2030-03-01 09:00:00+01', 0),
+        (902, 91, '2030-04-02 14:00:00+02', '2030-04-02 15:00:00+02', 0)
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '2020-001', '001-123456789-20200309-2020-001-DE', 2, 13, 1)
+    externes: {}
+    processus: séparé
+    tables: &fenetres-tables [actes_transmission_windows, actes_transmission_window_hours, logs]
+  - id: modification
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '90', window_start_date: '2030-03-01', window_start_hour: '08:00:00', window_end_date: '2030-03-01', window_end_hour: '10:00:00', rate_limit: '80'}
+    given: *fenetres-existantes
+    externes: {}
+    processus: séparé
+    tables: *fenetres-tables
+  - id: fin-avant-le-debut
+    type: refus
+    role: SADM
+    method: POST
+    form: {window_start_date: '2030-05-02', window_start_hour: '08:00:00', window_end_date: '2030-05-01', window_end_hour: '08:00:00', rate_limit: '20'}
+    given: *fenetres-existantes
+    externes: {}
+    processus: séparé
+    tables: *fenetres-tables
+  - id: modification-avec-fin-avant-le-debut
+    type: refus
+    role: SADM
+    method: POST
+    form: {id: '90', window_start_date: '2030-05-02', window_start_hour: '08:00:00', window_end_date: '2030-05-01', window_end_hour: '08:00:00', rate_limit: '20'}
+    given: *fenetres-existantes
+    externes: {}
+    processus: séparé
+    tables: *fenetres-tables
+  - id: collision-avec-une-fenetre-existante
+    type: refus
+    role: SADM
+    method: POST
+    form: {window_start_date: '2030-04-02', window_start_hour: '14:00:00', window_end_date: '2030-04-02', window_end_hour: '16:00:00', rate_limit: '20'}
+    given: *fenetres-existantes
+    externes: {}
+    processus: séparé
+    tables: *fenetres-tables
+  - id: modification-en-collision-avec-une-autre-fenetre
+    type: refus
+    role: SADM
+    method: POST
+    form: {id: '90', window_start_date: '2030-04-02', window_start_hour: '14:00:00', window_end_date: '2030-04-02', window_end_hour: '16:00:00', rate_limit: '20'}
+    given: *fenetres-existantes
+    externes: {}
+    processus: séparé
+    tables: *fenetres-tables
+  - id: fenetre-inconnue
+    type: refus
+    role: SADM
+    method: POST
+    form: {id: '999', window_start_date: '2030-05-01', window_start_hour: '08:00:00', window_end_date: '2030-05-01', window_end_hour: '12:00:00', rate_limit: '20'}
+    given: *fenetres-existantes
+    externes: {}
+    processus: séparé
+    tables: *fenetres-tables
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: *fenetre-libre
+    given: *fenetres-existantes
+    externes: {}
+    processus: séparé
+    tables: *fenetres-tables
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: *fenetre-libre
+    given: *fenetres-existantes
+    externes: {}
+    processus: séparé
+    tables: *fenetres-tables
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: *fenetre-libre
+    externes: {}
+    processus: séparé
