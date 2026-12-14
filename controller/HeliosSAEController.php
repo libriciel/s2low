@@ -3,13 +3,15 @@
 namespace S2lowLegacy\Controller;
 
 use Exception;
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\SaeAttribute;
+use S2low\Security\Voter\SaeStatusChange;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\FilesNotFoundInCloudException;
 use S2lowLegacy\Class\FailedControllerActionException;
 use S2lowLegacy\Class\helios\HeliosEnvoiSAE;
 use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Class\helios\HeliosVerificationSAE;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Lib\JSONoutput;
 use S2lowLegacy\Lib\ObjectInstancier;
@@ -102,12 +104,18 @@ class HeliosSAEController extends Controller
         return in_array($status_final, $statusFinauxPossibles);
     }
 
-    private function canViewTransaction(array $transaction_info): bool
+    private function getSaeStatusChange(array|false $transaction_info): SaeStatusChange
     {
+        if ($transaction_info === false) {
+            return SaeStatusChange::ofUnknownTransaction();
+        }
         $owner = new User($transaction_info['user_id']);
         $owner->init();
-        $permission = new ModulePermission($this->getObjectInstancier()->get(ServiceUser::class), 'helios');
-        return $permission->canView($this->me, $owner);
+
+        return SaeStatusChange::of(
+            $transaction_info['authority_id'],
+            new TransactionScope($owner->getId(), $owner->get('authority_id'), $this->me->getModuleRights('helios'))
+        );
     }
 
     /**
@@ -120,7 +128,7 @@ class HeliosSAEController extends Controller
 
         try {
             $failed = true;
-            if (!$this->me->isAnyAdmin() && !$this->me->isArchivist()) {
+            if (!$this->isGranted(AdministrationAttribute::AnyAdmin) && !$this->isGranted(AdministrationAttribute::Archivist)) {
                 throw new FailedControllerActionException('Accès refusé', $this->websiteSslUrl);
             }
             $transaction_id = $this->getRecuperateurPost()->getInt('transaction_id');
@@ -135,10 +143,7 @@ class HeliosSAEController extends Controller
 
             $transaction_info = $heliosTransactionSQL->getInfo($transaction_id);
 
-            if ($this->me->isArchivist() && !$this->me->archivistCanAccess($transaction_info)) {
-                throw new FailedControllerActionException('Accès refusé', $this->websiteSslUrl);
-            }
-            if (!$this->me->isArchivist() && $transaction_info && !$this->canViewTransaction($transaction_info)) {
+            if (!$this->isGranted(SaeAttribute::ChangeStatus, $this->getSaeStatusChange($transaction_info))) {
                 throw new FailedControllerActionException('Accès refusé', $this->websiteSslUrl);
             }
 

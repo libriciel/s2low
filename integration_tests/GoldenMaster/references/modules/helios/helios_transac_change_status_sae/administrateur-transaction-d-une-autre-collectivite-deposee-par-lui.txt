@@ -1,0 +1,17 @@
+statut: 302
+en-têtes:
+  Location: /modules/helios/helios_transac_show.php?id=109
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Impossible de changer le status de la transaction"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+table helios_transactions_workflow:
+  {"id":100,"transaction_id":105,"status_id":19,"date":"2020-03-16 09:30:00+01","message":"En attente de l'envoi au SAE"}
+  {"id":101,"transaction_id":106,"status_id":8,"date":"2020-03-17 09:30:00+01","message":"Information disponible"}
+  {"id":102,"transaction_id":107,"status_id":8,"date":"2020-03-18 09:30:00+01","message":"Information disponible"}
+  {"id":103,"transaction_id":108,"status_id":8,"date":"2020-03-19 09:30:00+01","message":"Information disponible"}
+  {"id":104,"transaction_id":109,"status_id":8,"date":"2020-03-20 09:30:00+01","message":"Information disponible"}
