@@ -1,6 +1,7 @@
 <?php
 
 // Configuration
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
@@ -8,6 +9,7 @@ use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\RgsConnexion;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $html = '';
 
@@ -27,7 +29,9 @@ if (! $me->authenticate()) {
     exit();
 }
 
-if ($me->isGroupAdminOrSuper() || ! $module->isActive() || !$me->checkDroit($module->get("name"), 'CS')) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentCreate, $moduleRights)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();

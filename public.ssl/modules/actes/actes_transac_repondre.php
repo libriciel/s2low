@@ -1,15 +1,16 @@
 <?php
 
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesTypePJSQL;
 use S2lowLegacy\Class\actes\TypeTransaction;
 use S2lowLegacy\Class\LegacyObjectsManager;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 list($actesTypePJSQL) = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()
     ->getArray(
@@ -34,7 +35,9 @@ if (!$me->authenticate()) {
     exit();
 }
 
-if ($me->isGroupAdminOrSuper() || !$module->isActive() || !$me->checkDroit($module->get("name"), 'CS')) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentCreate, $moduleRights)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();
@@ -51,8 +54,8 @@ if (!$trans->init()) {
 }
 $owner = new User($trans->get('user_id'));
 $owner->init();
-$permission = new ModulePermission(new ServiceUser(LegacyObjectsManager::getObject(Database::class)), 'actes');
-if (!$permission->canView($me, $owner)) {
+$transaction = new TransactionScope($owner->getId(), $owner->get('authority_id'), $moduleRights);
+if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)) {
     Helpers::returnAndExit(1, "Accès refusé", Helpers::getLink("/modules/actes/"));
 }
 $transactionTypes = $trans->get("transactionTypes");

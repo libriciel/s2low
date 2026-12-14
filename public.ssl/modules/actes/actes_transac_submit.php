@@ -1,5 +1,7 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesNameArchive;
 use S2lowLegacy\Class\actes\ActesStoreEnveloppeWorker;
@@ -12,6 +14,7 @@ use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\RgsConnexion;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Class\WorkerScript;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 [$workerScript, $actesClassificationCodesSQL] = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()
     ->getArray([WorkerScript::class, \S2lowLegacy\Class\actes\ActesClassificationCodesSQL::class]);
@@ -40,7 +43,12 @@ if (!$me->authenticate()) {
     Helpers::returnAndExit(1, "Échec de l'authentification", Helpers::getLink("connexion-status"));
 }
 
-if ($me->isSuper() || !$module->isActive() || !$me->canEdit($module->get("name"))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (
+    $authorizationChecker->isGranted(AdministrationAttribute::SuperAdmin)
+    || ! $authorizationChecker->isGranted(ModuleAttribute::Edit, $moduleRights)
+) {
     Helpers::returnAndExit(1, "Accès refusé", WEBSITE_SSL);
 }
 

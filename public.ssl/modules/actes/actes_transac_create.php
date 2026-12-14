@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesClassificationCodesSQL;
 use S2lowLegacy\Class\actes\ActesEnvelopeSerialSQL;
@@ -20,6 +21,7 @@ use S2lowLegacy\Class\User;
 use S2lowLegacy\Class\WorkerScript;
 use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\SQLQuery;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $tooManyAnnexes = isset(error_get_last()["message"]) && error_get_last(
 )["message"] == "Maximum number of allowable file uploads has been exceeded";
@@ -56,7 +58,9 @@ if (!$me->authenticate()) {
     Helpers:: returnAndExit(1, "Échec de l'authentification", Helpers::getLink("connexion-status"));
 }
 
-if ($me->isGroupAdminOrSuper() || !$module->isActive() || !$me->checkDroit($module->get("name"), 'CS')) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentCreate, $moduleRights)) {
     Helpers:: returnAndExit(1, "Accès refusé", WEBSITE_SSL);
 }
 
