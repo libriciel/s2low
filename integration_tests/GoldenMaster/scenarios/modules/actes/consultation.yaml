@@ -215,6 +215,26 @@ modules/actes/actes_transac_get_files_list.php:
     role: anonyme
     query: {transaction: '100'}
     given: *donnees-actes
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+    query: {"transaction": "100"}
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 1"]
+    query: {"transaction": "100"}
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+    query: {"transaction": "100"}
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 1 AND authority_id = 1"]
+    query: {"transaction": "100"}
 modules/actes/actes_transac_get_document.php:
   - id: courriers-de-l-acte
     type: nominal
@@ -270,3 +290,23 @@ modules/actes/actes_transac_get_document.php:
     role: anonyme
     query: {id: '100'}
     given: *donnees-actes
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+    query: {"id": "100"}
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 1"]
+    query: {"id": "100"}
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+    query: {"id": "100"}
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 1 AND authority_id = 1"]
+    query: {"id": "100"}

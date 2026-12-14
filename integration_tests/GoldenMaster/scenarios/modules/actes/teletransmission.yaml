@@ -15,6 +15,36 @@ modules/actes/actes_transac_import.php:
     role: GADM
     certificat: rgs
     processus: séparé
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 1"]
+    certificat: "rgs"
+    processus: "séparé"
+  - id: refus-droit-de-transmission-sans-creation
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'TT' WHERE user_id = 13 AND module_id = 1"]
+    certificat: "rgs"
+    processus: "séparé"
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+    certificat: "rgs"
+    processus: "séparé"
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+    certificat: "rgs"
+    processus: "séparé"
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 1 AND authority_id = 1"]
+    certificat: "rgs"
+    processus: "séparé"
 modules/actes/actes_transac_post_confirm.php:
   - id: postage-avec-certificat-rgs
     type: nominal
@@ -58,4 +88,25 @@ modules/actes/actes_transac_post_confirm.php:
     processus: séparé
     externes: {}
     given: *transactions-en-attente
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    method: POST
+    note: le droit de transmission est contrôlé avant la recherche de la transaction
+    form: {id: '100'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 1"]
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-droit-de-creation-sans-transmission
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '100'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: ["UPDATE users_perms SET perm = 'CS' WHERE user_id = 13 AND module_id = 1"]
     tables: [actes_transactions, actes_transactions_workflow]

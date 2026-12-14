@@ -44,6 +44,21 @@ modules/actes/actes_transac_set_error.php:
     role: anonyme
     method: POST
     form: {id: '100'}
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: "POST"
+    form: {"id": "100"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: "POST"
+    form: {"id": "100"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "100"}
 modules/actes/actes_transac_delete.php:
   - id: suppression-d-une-transaction
     type: nominal
@@ -71,3 +86,18 @@ modules/actes/actes_transac_delete.php:
     role: anonyme
     method: POST
     form: {id: '100'}
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: "POST"
+    form: {"id": "100"}
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: "POST"
+    form: {"id": "100"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "100"}

@@ -16,6 +16,9 @@ modules/actes/admin/index.php:
     type: refus
     role: SADM
     given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/actes/admin/actes_admin_windows.php:
   - id: aucune-fenetre
     type: nominal
@@ -38,6 +41,12 @@ modules/actes/admin/actes_admin_windows.php:
     type: refus
     role: USER
     given: *fenetres
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/actes/admin/actes_admin_window_edit.php:
   - id: ajout
     type: nominal
@@ -60,6 +69,12 @@ modules/actes/admin/actes_admin_window_edit.php:
   - id: refus-administrateur-de-groupe
     type: refus
     role: GADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/actes/admin/actes_admin_transac_export.php:
   - id: historique-des-transmissions
     type: nominal
@@ -98,6 +113,12 @@ modules/actes/admin/actes_admin_transac_export.php:
     given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
 # Les réponses en erreur sont des dossiers (un par courriel) sous WORKSPACE_DIRECTORY/actes/response_error. Refus et
 # redirections par header() et exit() bruts : scénarios joués en processus séparé.
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/actes/admin/responses-actes-error.php:
   - id: une-reponse-en-erreur
     type: nominal
@@ -115,6 +136,21 @@ modules/actes/admin/responses-actes-error.php:
     role: ADM
     stockage: *reponse-en-erreur
     processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml": "integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml": "integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml": "integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml"}
 modules/actes/admin/download-response.php:
   - id: reponse-en-erreur
     type: nominal
@@ -140,6 +176,24 @@ modules/actes/admin/download-response.php:
     query: {file: courriel-illisible}
     stockage: *reponse-en-erreur
     processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {"file": "courriel-illisible"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml": "integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"file": "courriel-illisible"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml": "integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"file": "courriel-illisible"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml": "integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml"}
 modules/actes/admin/delete-response.php:
   - id: suppression
     type: nominal
@@ -159,6 +213,24 @@ modules/actes/admin/delete-response.php:
     query: {file: courriel-illisible}
     stockage: *reponse-en-erreur
     processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {"file": "courriel-illisible"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml": "integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"file": "courriel-illisible"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml": "integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"file": "courriel-illisible"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/courriel-illisible/message.eml": "integration_tests/GoldenMaster/fixtures/stockage/message-en-erreur.eml"}
 modules/actes/admin/analyse-response.php:
   - id: reponse-a-un-envoi-multicanal
     type: nominal
@@ -188,6 +260,24 @@ modules/actes/admin/analyse-response.php:
     processus: séparé
 # Supprimer une fenêtre reconstruit la file beanstalkd d'envoi (double, clé « externes ») : la référence relève le vidage
 # puis chaque transaction en attente remise en file. Redirections par header() et exit() bruts : processus séparé.
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {"file": "suite-multicanal"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/suite-multicanal/message_body.html": "test/PHPUnit/class/actes/fixtures/mail-suite-multicanal/message_body.html"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"file": "suite-multicanal"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/suite-multicanal/message_body.html": "test/PHPUnit/class/actes/fixtures/mail-suite-multicanal/message_body.html"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"file": "suite-multicanal"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/actes/response_error/suite-multicanal/message_body.html": "test/PHPUnit/class/actes/fixtures/mail-suite-multicanal/message_body.html"}
 modules/actes/admin/actes_admin_window_delete.php:
   - id: suppression
     type: nominal
@@ -235,3 +325,24 @@ modules/actes/admin/actes_admin_window_delete.php:
     tables: [actes_transmission_windows]
     externes: {}
     processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: "POST"
+    form: {"id": "90"}
+    processus: "séparé"
+    externes: {}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: "POST"
+    form: {"id": "90"}
+    processus: "séparé"
+    externes: {}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "90"}
+    processus: "séparé"
+    externes: {}

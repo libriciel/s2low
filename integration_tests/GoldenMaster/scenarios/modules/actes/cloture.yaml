@@ -102,3 +102,33 @@ modules/actes/actes_transac_close.php:
     role: anonyme
     method: POST
     form: {id: '100', status: valid}
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 1"]
+    method: "POST"
+    form: {"id": "100", "status": "valid"}
+  - id: refus-droit-de-transmission-sans-creation
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'TT' WHERE user_id = 13 AND module_id = 1"]
+    method: "POST"
+    form: {"id": "100", "status": "valid"}
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+    method: "POST"
+    form: {"id": "100", "status": "valid"}
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+    method: "POST"
+    form: {"id": "100", "status": "valid"}
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 1 AND authority_id = 1"]
+    method: "POST"
+    form: {"id": "100", "status": "valid"}

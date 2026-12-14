@@ -176,3 +176,21 @@ modules/actes/actes_transac_rolback_attente.php:
     tables: [actes_transactions]
     externes: {}
     processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: "POST"
+    form: {"id": "104"}
+    externes: {}
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: "POST"
+    form: {"id": "104"}
+    externes: {}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "104"}
+    externes: {}
