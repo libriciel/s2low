@@ -1,0 +1,431 @@
+# Enveloppes 900 (utilisateur 13, collectivité 1) et 901 (utilisateur 51, collectivité 2).
+# Transactions 900 (demande de pièce complémentaire), 901 (lettre d'observations) et 902 (transmission d'acte) de la
+# collectivité 1, 903 (demande de pièce complémentaire) de la collectivité 2.
+modules/actes/actes_transac_reponse_create.php:
+  - id: reponse-avec-une-annexe
+    type: nominal
+    role: USER
+    method: POST
+    form: &reponse-formulaire
+      id: '900'
+      type_acte: '99_DE'
+      type_envoie: '4'
+      type_pj: ['99_AU']
+    given: &donnees-reponse
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (900, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1'),
+        (901, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, classification, classification_date, decision_date, unique_id, last_status_id, user_id, authority_id) VALUES
+        (900, 900, '3', '1', 'Délibérations', 'Vote du budget', '2020-001', '1.1', '2020-01-01', '2020-03-09', '001-123456789-20200309-2020-001-DE', 4, 13, 1),
+        (901, 900, '4', '1', 'Délibérations', 'Travaux de voirie', '2020-002', '1.1', '2020-01-01', '2020-03-12', '001-123456789-20200312-2020-002-DE', 4, 13, 1),
+        (902, 900, '1', '1', 'Délibérations', 'Marché', '2020-003', NULL, NULL, NULL, '001-123456789-20200315-2020-003-DE', 4, 13, 1),
+        (903, 901, '3', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '1.1', '2020-01-01', '2020-04-10', '034-999999999-20200410-2020-004-AI', 4, 51, 2)
+      - >-
+        INSERT INTO actes_type_pj(nature_id, code, libelle) VALUES
+        (1, '99_DE', 'Délibération'),
+        (3, '99_AI', 'Arrêté individuel')
+    files: &reponse-fichiers
+      acte_pdf_file: test/PHPUnit/fixtures/vide.pdf
+      acte_attachments: [integration_tests/fixtures/PDFTest.pdf]
+    stockage: {}
+    externes: {}
+    tables: &reponse-tables [actes_envelopes, actes_transactions, actes_transactions_workflow, actes_included_files, logs]
+  - id: reponse-a-une-lettre-d-observations-sans-annexe
+    type: nominal
+    role: USER
+    method: POST
+    form: {id: '901', type_acte: '99_DE', type_envoie: '3'}
+    given: *donnees-reponse
+    files: {acte_pdf_file: test/PHPUnit/fixtures/vide.pdf}
+    stockage: {}
+    externes: {}
+    tables: *reponse-tables
+  - id: type-de-reponse-numerique-inconnu
+    type: refus
+    note: seuls 3 (refus) et 4 (envoi) sont acceptés ; tout autre numéro passe le contrôle de la page puis échoue à la génération de l'acte, après le dépôt des fichiers
+    role: USER
+    method: POST
+    form: {id: '900', type_acte: '99_DE', type_envoie: '1', type_pj: ['99_AU']}
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions, actes_transactions_workflow, actes_included_files]
+  - id: transaction-sans-date-de-decision
+    type: refus
+    note: la transaction d'origine n'a ni date de décision ni date de classification ; la page n'y répond pas (type 1) mais s'arrête sur une erreur de date non gérée
+    role: USER
+    method: POST
+    form: {id: '902', type_acte: '99_DE', type_envoie: '4'}
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: *reponse-formulaire
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-super-administrateur
+    type: refus
+    role: SADM
+    method: POST
+    form: *reponse-formulaire
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-transaction-inconnue
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '999', type_acte: '99_DE', type_envoie: '1'}
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '903', type_acte: '99_AI', type_envoie: '1'}
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-type-de-reponse-non-numerique
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '900', type_acte: '99_DE', type_envoie: 'abc'}
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-typologie-de-l-acte-absente
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '900', type_envoie: '1'}
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-typologie-d-une-annexe-absente
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '900', type_acte: '99_DE', type_envoie: '1', type_pj: ['']}
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: *reponse-formulaire
+    files: *reponse-fichiers
+    externes: {}
+  - id: mode-api
+    type: nominal
+    role: USER
+    method: POST
+    query: {api: '1'}
+    form: *reponse-formulaire
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    processus: séparé
+    stockage: {}
+    externes: {}
+    tables: *reponse-tables
+  - id: mode-api-refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: POST
+    query: {api: '1'}
+    form: *reponse-formulaire
+    given: *donnees-reponse
+    files: *reponse-fichiers
+    processus: séparé
+    externes: {}
+# Enveloppes 910 (utilisateur 13, collectivité 1), 911 (utilisateur 51, collectivité 2) et 912 (utilisateur 51, collectivité 1).
+# Transactions 910 (acquittée, à annuler), 911 (collectivité 2), 912 (transmise, statut 3), 913 (lettre d'observations),
+# 914 (demande d'annulation déjà faite par 915) et 916 (enveloppe d'un autre utilisateur).
+modules/actes/actes_transac_cancel.php:
+  - id: annulation-par-le-depositaire
+    type: nominal
+    role: USER
+    method: POST
+    form: &annulation-formulaire {id: '910'}
+    given: &donnees-annulation
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (910, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1'),
+        (911, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2'),
+        (912, 51, '2020-05-11 11:00:00+01', '123456789', '001', '1')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, classification, classification_date, decision_date, unique_id, last_status_id, user_id, authority_id) VALUES
+        (910, 910, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '1.1', '2020-01-01', '2020-03-09', '001-123456789-20200309-2020-001-DE', 4, 13, 1),
+        (911, 911, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '1.1', '2020-01-01', '2020-04-10', '034-999999999-20200410-2020-004-AI', 4, 51, 2),
+        (912, 910, '1', '1', 'Délibérations', 'Marché', '2020-003', '1.1', '2020-01-01', '2020-03-15', '001-123456789-20200315-2020-003-DE', 3, 13, 1),
+        (913, 910, '4', '1', 'Délibérations', 'Travaux de voirie', '2020-002', '1.1', '2020-01-01', '2020-03-12', '001-123456789-20200312-2020-002-DE', 4, 13, 1),
+        (914, 910, '1', '1', 'Délibérations', 'Écoles', '2020-006', '1.1', '2020-01-01', '2020-03-21', '001-123456789-20200321-2020-006-DE', 4, 13, 1),
+        (915, 910, '6', '1', 'Délibérations', 'Écoles', '2020-006', '1.1', '2020-01-01', '2020-03-21', '001-123456789-20200321-2020-006-DE', 1, 13, 1),
+        (916, 912, '1', '1', 'Délibérations', 'Crèche', '2020-007', '1.1', '2020-01-01', '2020-03-22', '001-123456789-20200322-2020-007-DE', 4, 13, 1)
+      - UPDATE actes_transactions SET related_transaction_id = 914 WHERE id = 915
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message) VALUES
+        (910, 910, 4, '2020-03-10 10:05:00+01', 'Acquittement'),
+        (911, 911, 4, '2020-04-12 10:05:00+01', 'Acquittement'),
+        (912, 912, 3, '2020-03-15 10:05:00+01', 'Transmis'),
+        (913, 913, 4, '2020-03-12 10:05:00+01', 'Acquittement'),
+        (914, 914, 4, '2020-03-21 10:05:00+01', 'Acquittement'),
+        (915, 915, 1, '2020-03-22 10:05:00+01', 'Posté'),
+        (916, 916, 4, '2020-03-22 10:05:00+01', 'Acquittement')
+    stockage: {}
+    externes: {}
+    tables: &annulation-tables [actes_envelopes, actes_transactions, actes_transactions_workflow, actes_envelope_serials, actes_included_files, logs]
+  - id: annulation-par-l-administrateur-de-la-collectivite
+    type: nominal
+    note: l'administrateur annule la transaction d'un autre utilisateur de sa collectivité
+    role: ADM
+    method: POST
+    form: {id: '916'}
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: *annulation-tables
+  - id: refus-utilisateur-qui-n-est-pas-le-depositaire
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '916'}
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: *annulation-formulaire
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-super-administrateur
+    type: refus
+    role: SADM
+    method: POST
+    form: *annulation-formulaire
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-transaction-d-une-autre-collectivite
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '911'}
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-transaction-inconnue
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '999'}
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-sans-identifiant
+    type: refus
+    role: USER
+    method: POST
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-transaction-qui-n-est-pas-une-transmission
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '913'}
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-statut-different-de-acquittement-recu
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '912'}
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-annulation-deja-en-cours
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '914'}
+    given: *donnees-annulation
+    stockage: {}
+    externes: {}
+    tables: [actes_transactions]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: *annulation-formulaire
+    externes: {}
+# Demande de classification : la restriction « une demande par jour » est inactive (ACTES_RESTRICT_CLASSIF_REQUEST_FREQUENCY).
+modules/actes/actes_classification_request.php:
+  - id: demande-de-l-utilisateur
+    type: nominal
+    role: USER
+    stockage: {}
+    externes: {}
+    tables: &classification-tables [actes_envelopes, actes_transactions, actes_transactions_workflow, actes_envelope_serials, actes_included_files, logs]
+  - id: demande-de-l-administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    stockage: {}
+    externes: {}
+    tables: *classification-tables
+  - id: demande-repetee-le-meme-jour
+    type: nominal
+    note: la restriction de fréquence est désactivée en test, une seconde demande le même jour est acceptée
+    role: USER
+    given:
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (920, 13, now(), '123456789', '001', '1')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (920, 920, '7', '1', '001-123456789-20200309-1', 1, 13, 1)
+    stockage: {}
+    externes: {}
+    tables: *classification-tables
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    stockage: {}
+    externes: {}
+    tables: [actes_envelopes, actes_transactions]
+  - id: refus-super-administrateur
+    type: refus
+    role: SADM
+    stockage: {}
+    externes: {}
+    tables: [actes_envelopes, actes_transactions]
+  - id: refus-utilisateur-sans-droit-de-transmission
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND perm = 'RW'"]
+    stockage: {}
+    externes: {}
+    tables: [actes_envelopes, actes_transactions]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    externes: {}
+modules/actes/admin/actes_force_classifiction.php:
+  - id: demande-pour-une-collectivite
+    type: nominal
+    role: SADM
+    query: {authority_id: '1'}
+    stockage: {}
+    externes: {}
+    tables: &force-tables [actes_envelopes, actes_transactions, actes_transactions_workflow, actes_included_files, logs]
+  - id: demande-forcee
+    type: nominal
+    role: SADM
+    query: {authority_id: '1', force: '1'}
+    stockage: {}
+    externes: {}
+    tables: *force-tables
+  - id: collectivite-sans-utilisateur
+    type: refus
+    role: SADM
+    query: {authority_id: '999'}
+    stockage: {}
+    externes: {}
+    tables: [actes_envelopes, actes_transactions]
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {authority_id: '1'}
+    processus: séparé
+    stockage: {}
+    externes: {}
+    tables: [actes_envelopes, actes_transactions]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {authority_id: '1'}
+    processus: séparé
+    stockage: {}
+    externes: {}
+    tables: [actes_envelopes, actes_transactions]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {authority_id: '1'}
+    externes: {}
+modules/actes/actes_batch_create.php:
+  - id: creation-d-un-lot
+    type: nominal
+    role: USER
+    method: POST
+    form: {description: 'Délibérations de mars', num_prefix: 'DE'}
+    processus: séparé
+    tables: [actes_batches]
+  - id: creation-d-un-lot-sans-prefixe
+    type: nominal
+    role: USER
+    method: POST
+    form: {description: 'Lot sans préfixe'}
+    processus: séparé
+    tables: [actes_batches]
+  - id: creation-par-l-administrateur-de-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {description: 'Lot de l''administrateur', num_prefix: 'AR'}
+    processus: séparé
+    tables: [actes_batches]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {description: 'Lot refusé', num_prefix: 'DE'}
+    tables: [actes_batches]
+  - id: refus-super-administrateur
+    type: refus
+    role: SADM
+    method: POST
+    form: {description: 'Lot refusé', num_prefix: 'DE'}
+    tables: [actes_batches]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {description: 'Lot refusé'}

@@ -1,0 +1,28 @@
+statut: 302
+en-têtes:
+  Location: /modules/helios/helios_transac_show.php?id=100
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "La transaction a été traité par le SAE"
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/class/PastellWrapper.php
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/class/PastellWrapper.php
+  Deprecated: Function curl_close() is deprecated since 8.5, as it has no effect since PHP 8.0 in /app/class/CurlWrapper.php
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/class/PastellWrapper.php
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/class/PastellWrapper.php
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/class/PastellWrapper.php
+  Deprecated: Function curl_close() is deprecated since 8.5, as it has no effect since PHP 8.0 in /app/class/CurlWrapper.php
+corps:
+  (redirection, corps non comparé)
+appels externes:
+  HTTP POST https://pastell.example.invalid/detail-document.php champs {"id_e":"12","id_d":"id-document-fictif"}
+  HTTP POST https://pastell.example.invalid/action.php champs {"id_e":"12","id_d":"id-document-fictif","action":"supression"}
+table helios_transactions:
+  {"id":100,"user_id":13,"filename":"PESALR2_000000000_20200310_001.xml","file_size":2048,"siren":"123456789","sha1":"0123456789abcdef0123456789abcdef01234567","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-10 10:00:00+01","xml_nomfic":"PESALR2_000000000_20200310_001","acquit_filename":null,"complete_name":null,"sae_transfer_identifier":"id-document-fictif","last_status_id":20,"archive_url":null,"authority_id":1,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+  {"id":103,"user_id":51,"filename":"PESALR2_000000000_20200311_002.xml","file_size":4096,"siren":"987654321","sha1":"fedcba9876543210fedcba9876543210fedcba98","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-11 11:00:00+01","xml_nomfic":"PESALR2_000000000_20200311_002","acquit_filename":null,"complete_name":null,"sae_transfer_identifier":"id-document-autre","last_status_id":9,"archive_url":null,"authority_id":2,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+table helios_transactions_workflow:
+  {"id":100,"transaction_id":100,"status_id":9,"date":"2020-03-10 10:05:00+01","message":"Envoyé au SAE"}
+  {"id":101,"transaction_id":103,"status_id":9,"date":"2020-03-11 11:05:00+01","message":"Envoyé au SAE"}
+  {"id":102,"transaction_id":100,"status_id":20,"date":"{HORODATAGE_DU_JOUR}","message":"La transaction 100 a été refusé par le SAE : (état erreur-envoie-sae)"}

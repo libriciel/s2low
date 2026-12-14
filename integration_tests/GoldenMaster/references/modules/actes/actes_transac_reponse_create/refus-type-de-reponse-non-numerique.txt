@@ -1,0 +1,23 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  temp: {"type_acte":"99_DE","type_pj":null,"type_envoie":"abc"}
+  error: "Type de réponse invalide"
+exceptions interceptées:
+  Message : Type de réponse invalide
+diagnostics PHP:
+  Deprecated: Creation of dynamic property ActesTransaction::$authority_id is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property ActesTransaction::$sae_transfer_identifier is deprecated in /app/class/DataObject.php
+corps:
+  (vide)
+appels externes:
+  (aucun appel)
+stockage:
+  (aucun changement)
+table actes_transactions:
+  {"id":900,"envelope_id":900,"type":"3","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Vote du budget","number":"2020-001","classification":"1.1","classification_date":"2020-01-01 00:00:00+01","decision_date":"2020-03-09 00:00:00+01","unique_id":"001-123456789-20200309-2020-001-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":901,"envelope_id":900,"type":"4","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Travaux de voirie","number":"2020-002","classification":"1.1","classification_date":"2020-01-01 00:00:00+01","decision_date":"2020-03-12 00:00:00+01","unique_id":"001-123456789-20200312-2020-002-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":902,"envelope_id":900,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Marché","number":"2020-003","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200315-2020-003-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":903,"envelope_id":901,"type":"3","related_transaction_id":null,"nature_code":"3","nature_descr":"Arrêtés individuels","title":null,"subject":"Nomination","number":"2020-004","classification":"1.1","classification_date":"2020-01-01 00:00:00+01","decision_date":"2020-04-10 00:00:00+02","unique_id":"034-999999999-20200410-2020-004-AI","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":51,"authority_id":2,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}

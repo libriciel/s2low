@@ -1,0 +1,78 @@
+# Dépôt d'un PES aller par l'API : fichier posté (clé « files »), certificat RGS, réponse XML envoyée comme fichier.
+modules/helios/api/helios_importer_fichier.php:
+  - id: depot-d-un-pes-aller
+    type: nominal
+    role: USER
+    method: POST
+    files: &pes-aller {enveloppe: integration_tests/GoldenMaster/fixtures/stockage/pes-aller.xml}
+    certificat: rgs
+    stockage: {}
+    externes: {}
+    tables: &depot-tables [helios_transactions, helios_transactions_workflow, logs]
+  - id: fichier-deja-poste
+    type: refus
+    note: le doublon est signalé dans le XML de réponse (KO), avec un statut 200
+    role: USER
+    method: POST
+    files: *pes-aller
+    certificat: rgs
+    given:
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, last_status_id, authority_id)
+        VALUES (900, 13, 'pes-aller.xml', 292, '123456789', '759f0a0021237a1a232f17bf8412578dbe5ffc33', '2026-03-10 10:00:00+01', 1, 1)
+    stockage: {}
+    externes: {}
+    tables: [helios_transactions]
+  - id: sans-fichier
+    type: refus
+    role: USER
+    method: POST
+    certificat: rgs
+    stockage: {}
+    externes: {}
+    tables: *depot-tables
+  - id: refus-certificat-non-rgs
+    type: refus
+    role: USER
+    method: POST
+    files: *pes-aller
+    certificat: non-rgs
+    stockage: {}
+    externes: {}
+    tables: [helios_transactions]
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    method: POST
+    files: *pes-aller
+    certificat: rgs
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+    stockage: {}
+    externes: {}
+    tables: [helios_transactions]
+  - id: refus-utilisateur-en-lecture-seule
+    type: refus
+    role: USER
+    method: POST
+    files: *pes-aller
+    certificat: rgs
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 2"]
+    stockage: {}
+    externes: {}
+    tables: [helios_transactions]
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    method: POST
+    files: *pes-aller
+    certificat: rgs
+    given: ["UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    stockage: {}
+    externes: {}
+    tables: [helios_transactions]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    files: *pes-aller
+    externes: {}

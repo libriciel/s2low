@@ -1,0 +1,17 @@
+statut: 200
+en-têtes:
+  Content-Type: application/x-gzip
+  Content-Disposition: attachment; filename="abc-TACT--123456789--20250313-1.tar.gz"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  tar.gz
+  034-123456789-20250306-43636243-AI-1-1_0.xml 836 octets sha256 7b6d291d6b514d8d0ee5555c8f2fe3a962fd413498b77358a7913e1233d68d06
+  99_AI-034-123456789-20250306-43636243-AI-1-1_1.pdf 1156 octets sha256 de46bfca3ce1afc7345b5e3b24b3c7c9e98f9f7de62cfd45ba1f6565e3e71da5
+  TACT--123456789--20250313-1.xml 958 octets sha256 d24507bb6f618a9b39eaf118f034cce09afd56d497fcea37521f7ab68f891a9f
+fichier envoyé:
+  archive tar.gz datée, contenu décrit dans corps
+stockage:
+  (aucun changement)

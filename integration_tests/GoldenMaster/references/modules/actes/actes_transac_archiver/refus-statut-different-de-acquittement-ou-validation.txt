@@ -1,0 +1,28 @@
+statut: 302
+en-têtes:
+  Location: actes_transac_show.php?id=102
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Erreur: Impossible d'archiver une transaction qui n'est pas en état « Acquittement reçu » ou « Validé »."
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+appels externes:
+  (aucun appel)
+table actes_transactions:
+  {"id":100,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Vote du budget","number":"2020-001","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200309-2020-001-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":101,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Travaux de voirie","number":"2020-002","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200312-2020-002-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":5,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":102,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Marché","number":"2020-003","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200315-2020-003-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":3,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":103,"envelope_id":100,"type":"3","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Pièces","number":"2020-004","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200316-2020-004-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":13,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":104,"envelope_id":100,"type":"1","related_transaction_id":null,"nature_code":"1","nature_descr":"Délibérations","title":null,"subject":"Crèche","number":"2020-005","classification":null,"classification_date":null,"decision_date":null,"unique_id":"001-123456789-20200317-2020-005-DE","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":51,"authority_id":1,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+  {"id":105,"envelope_id":101,"type":"1","related_transaction_id":null,"nature_code":"3","nature_descr":"Arrêtés individuels","title":null,"subject":"Nomination","number":"2020-006","classification":null,"classification_date":null,"decision_date":null,"unique_id":"034-999999999-20200410-2020-006-AI","auto_broadcasted":false,"archive_url":null,"broadcast_emails":null,"broadcast_send_sources":null,"broadcasted":false,"type_reponse":null,"last_status_id":4,"user_id":51,"authority_id":2,"sae_transfer_identifier":null,"antivirus_check":false,"classification_string":null,"document_papier":false,"lu":false}
+table actes_transactions_workflow:
+  {"id":900,"transaction_id":100,"status_id":4,"date":"2020-03-10 10:05:00+01","message":"Acquittement","flux_retour":null,"flux_retour_texte":null}
+  {"id":901,"transaction_id":101,"status_id":5,"date":"2020-03-13 10:05:00+01","message":"Validé","flux_retour":null,"flux_retour_texte":null}
+  {"id":902,"transaction_id":102,"status_id":3,"date":"2020-03-15 10:05:00+01","message":"Transmis","flux_retour":null,"flux_retour_texte":null}
+  {"id":903,"transaction_id":103,"status_id":4,"date":"2020-03-16 10:05:00+01","message":"Acquittement","flux_retour":null,"flux_retour_texte":null}
+  {"id":904,"transaction_id":104,"status_id":4,"date":"2020-03-17 10:05:00+01","message":"Acquittement","flux_retour":null,"flux_retour_texte":null}
+  {"id":905,"transaction_id":105,"status_id":4,"date":"2020-04-12 11:05:00+02","message":"Acquittement","flux_retour":null,"flux_retour_texte":null}
+table logs: (aucun)
