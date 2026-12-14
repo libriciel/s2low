@@ -1,12 +1,14 @@
 <?php
 
 // Instanciation du module courant
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\actes\ActesEnvelopeSerialSQL;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $module = new Module();
 if (! $module->initByName("actes")) {
@@ -21,7 +23,9 @@ if (! $me->authenticate()) {
     exit();
 }
 
-if ($me->isGroupAdminOrSuper() || ! $module->isActive() || !$me->checkDroit($module->get("name"), 'CS')) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentCreate, $moduleRights)) {
     echo "KO\nAccès refusé";
     exit();
 }
