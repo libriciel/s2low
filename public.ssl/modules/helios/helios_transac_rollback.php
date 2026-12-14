@@ -1,25 +1,25 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
 use S2low\Services\Helios\HeliosAnalyseFichierAEnvoyerWorker;
-use S2lowLegacy\Class\Droit;
 use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\WorkerScript;
 use S2lowLegacy\Lib\Recuperateur;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
-/** @var \S2lowLegacy\Class\Droit $droit */
 /** @var HeliosTransactionsSQL $transactionSQL */
 /** @var WorkerScript $workerScript */
 
-[$initialisation,$droit,$transactionSQL,$workerScript] = LegacyObjectsManager::getLegacyObjectInstancier()
-    ->getArray([Initialisation::class,Droit::class,HeliosTransactionsSQL::class,WorkerScript::class]);
+[$initialisation,$transactionSQL,$workerScript] = LegacyObjectsManager::getLegacyObjectInstancier()
+    ->getArray([Initialisation::class,HeliosTransactionsSQL::class,WorkerScript::class]);
 
 $initData = $initialisation->doInit();
 $initialisation->initModule($initData, Initialisation::MODULENAMEHELIOS);
 
-if (! $droit->isSuperAdmin($initData->userInfo)) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     $_SESSION['error'] = "Réservé au super admin";
     header('Location: index.php');
     exit_wrapper();

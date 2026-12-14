@@ -1,23 +1,23 @@
 <?php
 
-use S2lowLegacy\Class\Droit;
+use S2low\Security\Voter\AdministrationAttribute;
 use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Lib\Recuperateur;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
-/** @var Droit $droit */
 /** @var HeliosTransactionsSQL $heliosTransactionSQL*/
-[$initialisation, $droit, $heliosTransactionSQL] = LegacyObjectsManager::getLegacyObjectInstancier()
-    ->getArray([Initialisation::class, Droit::class, HeliosTransactionsSQL::class]);
+[$initialisation, $heliosTransactionSQL] = LegacyObjectsManager::getLegacyObjectInstancier()
+    ->getArray([Initialisation::class, HeliosTransactionsSQL::class]);
 
 $initData = $initialisation->doInit();
 $initialisation->initModule($initData, Initialisation::MODULENAMEHELIOS);
 
 
-if (! $droit->isSuperAdmin($initData->userInfo)) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     header('Location: index.php');
     exit;
 }

@@ -1,16 +1,17 @@
 <?php
 
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2low\Services\Helios\HeliosAnalyseFichierAEnvoyerWorker;
 use S2lowLegacy\Class\LegacyObjectsManager;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Class\WorkerScript;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 list($workerScript, $heliosTransactionSQL) = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()
     ->getArray(
@@ -32,7 +33,9 @@ if (! $me->authenticate()) {
     exit();
 }
 
-if (! $module->isActive() || ! $me->checkDroit("helios", "TT")) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('helios');
+if (! $authorizationChecker->isGranted(ModuleAttribute::Transmit, $moduleRights)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();
@@ -52,8 +55,12 @@ if (! $transactionInfo) {
 }
 $owner = new User($transactionInfo['user_id']);
 $owner->init();
-$permission = new ModulePermission(new ServiceUser(LegacyObjectsManager::getObject(Database::class)), "helios");
-if (! $permission->canView($me, $owner)) {
+$transaction = new TransactionScope(
+    $owner->getId() === null ? null : (int)$owner->getId(),
+    $owner->get("authority_id") === null ? null : (int)$owner->get("authority_id"),
+    $moduleRights
+);
+if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)) {
     Helpers::returnAndExit(1, "Accès refusé", Helpers::getLink("/modules/helios/index.php"));
 }
 

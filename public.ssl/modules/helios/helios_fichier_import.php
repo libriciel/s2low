@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
@@ -7,6 +8,7 @@ use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\RgsConnexion;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $module = new Module();
 if (!$module->initByName("helios")) {
@@ -23,7 +25,8 @@ if (!$me->authenticate()) {
     exit();
 }
 
-if ($me->isGroupAdminOrSuper() || !$module->isActive() || !$me->checkDroit($module->get("name"), 'CS')) {
+$moduleRights = $me->getModuleRights('helios');
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(ModuleAttribute::AgentCreate, $moduleRights)) {
     $_SESSION["error"] = "Accès refusée";
     header("Location: " . WEBSITE_SSL);
     exit();
