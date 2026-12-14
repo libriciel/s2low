@@ -1,10 +1,14 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $html = '';
 
@@ -24,7 +28,9 @@ if (!$me->authenticate()) {
     exit();
 }
 
-if ($me->isGroupAdminOrSuper() || !$module->isActive() || !$me->canAccess($module->get("name"))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentAccess, $moduleRights)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();
@@ -58,7 +64,10 @@ $doc->openContent();
 
 $html .= "<h1>ACTES - Traitement par lots</h1>\n";
 $html .= "<p id=\"back-transaction-btn\"><a class=\"btn btn-default\" href=\"" . Helpers::getLink("/modules/actes/index.php") . "\" class=\"bouton\">Retour liste transactions</a></p>\n";
-if (! $me->isSuper() && $me->canEdit($module->get('name'))) {
+if (
+    ! $authorizationChecker->isGranted(AdministrationAttribute::SuperAdmin)
+    && $authorizationChecker->isGranted(ModuleAttribute::Edit, $moduleRights)
+) {
     $html .= "<div id=\"actions_area\">\n";
     $html .= "<h2>Actions</h2>\n";
     $html .= "<a class=\"btn btn-primary\" href=\"" . Helpers::getLink("/modules/actes/actes_batch_add.php\">Créer un nouveau lot</a>\n");

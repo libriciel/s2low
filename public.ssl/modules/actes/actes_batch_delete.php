@@ -15,11 +15,14 @@
  */
 
 // Instanciation du module courant
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Log;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $module = new Module();
 if (! $module->initByName("actes")) {
@@ -32,7 +35,9 @@ if (! $me->authenticate()) {
     Helpers::returnAndExit(1, "Échec de l'authentification", Helpers::getLink("connexion-status"));
 }
 
-if ($me->isGroupAdminOrSuper() || ! $module->isActive() || ! $me->canAccess($module->get("name"))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentAccess, $moduleRights)) {
     Helpers::returnAndExit(1, "Accès refusé", WEBSITE_SSL);
 }
 
