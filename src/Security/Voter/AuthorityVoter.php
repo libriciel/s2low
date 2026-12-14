@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace S2low\Security\Voter;
 
+use S2low\Enum\AdministeredModule;
 use S2low\Security\SecurityUser;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
@@ -12,15 +13,28 @@ final readonly class AuthorityVoter implements VoterInterface
 {
     public function vote(TokenInterface $token, mixed $subject, array $attributes): int
     {
-        if (! in_array(AuthorityAttribute::Administer, $attributes, true)) {
-            return self::ACCESS_ABSTAIN;
-        }
-        $user = $token->getUser();
-        if (! $user instanceof SecurityUser || ! $subject instanceof AuthorityScope) {
-            return self::ACCESS_DENIED;
+        $vote = self::ACCESS_ABSTAIN;
+        foreach ($attributes as $attribute) {
+            if (! $attribute instanceof AuthorityAttribute) {
+                continue;
+            }
+            $user = $token->getUser();
+            if ($user instanceof SecurityUser && $subject instanceof AuthorityScope && $this->isGranted($user, $subject, $attribute)) {
+                return self::ACCESS_GRANTED;
+            }
+            $vote = self::ACCESS_DENIED;
         }
 
-        return $this->canAdminister($user, $subject) ? self::ACCESS_GRANTED : self::ACCESS_DENIED;
+        return $vote;
+    }
+
+    private function isGranted(SecurityUser $user, AuthorityScope $authority, AuthorityAttribute $attribute): bool
+    {
+        return match ($attribute) {
+            AuthorityAttribute::Administer => $this->canAdminister($user, $authority),
+            AuthorityAttribute::AccessHelios => $this->canAccessHelios($user, $authority),
+            AuthorityAttribute::Own => $this->isTheAuthorityOf($user, $authority),
+        };
     }
 
     private function canAdminister(SecurityUser $user, AuthorityScope $authority): bool
@@ -37,5 +51,21 @@ final readonly class AuthorityVoter implements VoterInterface
         }
 
         return $authority->authorityId === $user->getAuthorityId();
+    }
+
+    private function canAccessHelios(SecurityUser $user, AuthorityScope $authority): bool
+    {
+        if ($user->isSuperAdmin() || $this->isTheAuthorityOf($user, $authority)) {
+            return true;
+        }
+        $administeredGroupId = $user->getAdministeredGroupId();
+
+        return $administeredGroupId !== null
+            && $authority->administeringGroups->administers(AdministeredModule::HELIOS, $administeredGroupId);
+    }
+
+    private function isTheAuthorityOf(SecurityUser $user, AuthorityScope $authority): bool
+    {
+        return $authority->authorityId !== null && $authority->authorityId === $user->getAuthorityId();
     }
 }

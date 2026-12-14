@@ -58,6 +58,77 @@ final class AuthorityVoterTest extends TestCase
         }
     }
 
+    /**
+     * @dataProvider rolesFacingHeliosOfAuthorities
+     */
+    public function testGrantsHeliosOfAnAuthorityAccordingToItsHeliosGroup(
+        TokenInterface $token,
+        ?AuthorityScope $authority,
+        int $expectedVote,
+    ): void {
+        $vote = (new AuthorityVoter())->vote($token, $authority, [AuthorityAttribute::AccessHelios]);
+
+        static::assertSame($expectedVote, $vote);
+    }
+
+    public static function rolesFacingHeliosOfAuthorities(): iterable
+    {
+        $authorities = [
+            'sa collectivité, sans groupe' => AuthorityScope::existing(ConnectedUser::OWN_AUTHORITY, AdministeringGroups::none()),
+            'une autre collectivité dont son groupe administre Helios' => self::authority(2, AdministeredModule::HELIOS, ConnectedUser::OWN_GROUP),
+            'une autre collectivité dont son groupe administre Actes seulement' => self::authority(3, AdministeredModule::ACTES, ConnectedUser::OWN_GROUP),
+            'une autre collectivité dont un autre groupe administre Helios' => self::authority(4, AdministeredModule::HELIOS, ConnectedUser::OTHER_GROUP),
+            'une collectivité inexistante' => AuthorityScope::unknown(),
+            'aucune collectivité' => null,
+        ];
+        $expectations = [
+            'super admin' => [ConnectedUser::token('SADM'), [1, 1, 1, 1, 1, 0]],
+            'admin de groupe' => [ConnectedUser::token('GADM', ConnectedUser::OWN_GROUP), [1, 1, 0, 0, 0, 0]],
+            'admin de groupe sans groupe' => [ConnectedUser::token('GADM'), [1, 0, 0, 0, 0, 0]],
+            'admin de collectivité' => [ConnectedUser::token('ADM', ConnectedUser::OWN_GROUP), [1, 0, 0, 0, 0, 0]],
+            'utilisateur' => [ConnectedUser::token('USER'), [1, 0, 0, 0, 0, 0]],
+            'archiviste' => [ConnectedUser::token('ARCH'), [1, 0, 0, 0, 0, 0]],
+            'rôle inconnu' => [ConnectedUser::token('INCONNU'), [1, 0, 0, 0, 0, 0]],
+            'personne de connecté' => [ConnectedUser::anonymous(), [0, 0, 0, 0, 0, 0]],
+        ];
+
+        return self::votesByAuthority($authorities, $expectations);
+    }
+
+    /**
+     * @dataProvider rolesFacingTheirOwnAuthority
+     */
+    public function testGrantsOnlyTheAuthorityOfTheConnectedUser(
+        TokenInterface $token,
+        ?AuthorityScope $authority,
+        int $expectedVote,
+    ): void {
+        $vote = (new AuthorityVoter())->vote($token, $authority, [AuthorityAttribute::Own]);
+
+        static::assertSame($expectedVote, $vote);
+    }
+
+    public static function rolesFacingTheirOwnAuthority(): iterable
+    {
+        $authorities = [
+            'sa collectivité' => AuthorityScope::existing(ConnectedUser::OWN_AUTHORITY, AdministeringGroups::none()),
+            'une autre collectivité administrée par son groupe' => self::authority(2, AdministeredModule::HELIOS, ConnectedUser::OWN_GROUP),
+            'une collectivité inexistante' => AuthorityScope::unknown(),
+            'aucune collectivité' => null,
+        ];
+        $expectations = [
+            'super admin' => [ConnectedUser::token('SADM'), [1, 0, 0, 0]],
+            'admin de groupe' => [ConnectedUser::token('GADM', ConnectedUser::OWN_GROUP), [1, 0, 0, 0]],
+            'admin de collectivité' => [ConnectedUser::token('ADM'), [1, 0, 0, 0]],
+            'utilisateur' => [ConnectedUser::token('USER'), [1, 0, 0, 0]],
+            'archiviste' => [ConnectedUser::token('ARCH'), [1, 0, 0, 0]],
+            'rôle inconnu' => [ConnectedUser::token('INCONNU'), [1, 0, 0, 0]],
+            'personne de connecté' => [ConnectedUser::anonymous(), [0, 0, 0, 0]],
+        ];
+
+        return self::votesByAuthority($authorities, $expectations);
+    }
+
     public function testAbstainsOnAnotherAttribute(): void
     {
         $vote = (new AuthorityVoter())->vote(ConnectedUser::token('SADM'), AuthorityScope::unknown(), ['ROLE_SADM']);
@@ -68,5 +139,15 @@ final class AuthorityVoterTest extends TestCase
     private static function authority(int $id, AdministeredModule $module, int $groupId): AuthorityScope
     {
         return AuthorityScope::existing($id, AdministeringGroups::none()->designate($module, $groupId));
+    }
+
+    private static function votesByAuthority(array $authorities, array $expectations): iterable
+    {
+        foreach ($expectations as $role => [$token, $grantedByAuthority]) {
+            foreach (array_keys($authorities) as $index => $label) {
+                $vote = $grantedByAuthority[$index] === 1 ? VoterInterface::ACCESS_GRANTED : VoterInterface::ACCESS_DENIED;
+                yield "$role, $label" => [$token, $authorities[$label], $vote];
+            }
+        }
     }
 }

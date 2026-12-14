@@ -1,23 +1,25 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesIncludedFileSQL;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesTypePJSQL;
 use S2lowLegacy\Class\actes\TypeTransaction;
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
 use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Controller\ActesSAEController;
 use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\AuthoritySQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Twig\Environment;
 use Twig\Loader\FilesystemLoader;
 
@@ -54,7 +56,9 @@ if (!$me->authenticate()) {
     exit_wrapper();
 }
 
-if (!$module->isActive() || !$me->canAccess($module->get('name'))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::Access, $moduleRights)) {
     $_SESSION['error'] = 'Accès refusé';
     header('Location: ' . WEBSITE_SSL);
     exit_wrapper();
@@ -82,10 +86,8 @@ $owner = new User($envelope->get('user_id'));
 $owner->init();
 
 
-$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
-$permission = new ModulePermission($serviceUser, 'actes');
-
-if (! $permission->canView($me, $owner)) {
+$transaction = new TransactionScope($owner->getId(), $owner->get('authority_id'), $moduleRights);
+if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)) {
     $_SESSION['error'] = 'Accès refusé';
     header('Location: ' . Helpers::getLink('/modules/actes/index.php'));
     exit_wrapper();
@@ -424,7 +426,11 @@ if (count($courrier) != 0) {
 }
 
 
-if (!$me->isSuper() && $me->checkDroit($module->get("name"), 'CS') &&  $permission->canWrite($me, $owner)) {
+if (
+    ! $authorizationChecker->isGranted(AdministrationAttribute::SuperAdmin)
+    && $authorizationChecker->isGranted(ModuleAttribute::Create, $moduleRights)
+    && $authorizationChecker->isGranted(TransactionAttribute::Write, $transaction)
+) {
     $actionHtml = "";
 
 

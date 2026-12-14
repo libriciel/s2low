@@ -2,8 +2,13 @@
 
 namespace S2lowLegacy\Class;
 
+use InvalidArgumentException;
+use S2low\Enum\Module as ModuleName;
 use S2low\Enum\UserRole;
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
 use S2low\Security\Voter\ManagedUser;
+use S2low\Security\Voter\ModuleRights;
 use S2low\Security\Voter\UserAttribute;
 use S2lowLegacy\Lib\X509Certificate;
 use S2lowLegacy\Model\UserSQL;
@@ -298,10 +303,9 @@ class User extends DataObject
 
     public function canAccessHeliosOf(int $authority_id): bool
     {
-        if ($this->isSuper() || $this->authority_id === $authority_id) {
-            return true;
-        }
-        return $this->isGroupAdmin() && (new Authority($authority_id))->isInGroupHelios((int)$this->authority_group_id);
+        $authority = AuthorityScope::existing($authority_id, (new Authority($authority_id))->getAdministeringGroups());
+
+        return LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AuthorityAttribute::AccessHelios, $authority);
     }
 
   /**
@@ -352,6 +356,23 @@ class User extends DataObject
             return null;
         }
         return $this->perms[$module]["perm"];
+    }
+
+    public function getModuleRights(string $moduleName): ModuleRights
+    {
+        $moduleNameCase = ModuleName::fromName($moduleName)
+            ?? throw new InvalidArgumentException("Module inconnu : $moduleName");
+        $module = new Module();
+        $isModuleKnown = (bool)$module->initByName($moduleName);
+        $authority = new Authority($this->authority_id);
+
+        return new ModuleRights(
+            $moduleNameCase,
+            $isModuleKnown && $module->isActive(),
+            (bool)$this->isActive(),
+            $isModuleKnown && (bool)$authority->getModulePerm($module->getId()),
+            $this->getPerm($moduleName),
+        );
     }
 
   /**

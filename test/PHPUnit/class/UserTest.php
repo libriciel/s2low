@@ -169,6 +169,7 @@ class UserTest extends S2lowTestCase
      */
     public function testCanAccessHeliosOf(int $userId, int $authorityId, bool $canAccess): void
     {
+        $this->connectAs($userId);
         $user = new User($userId);
         $user->init();
 
@@ -188,6 +189,7 @@ class UserTest extends S2lowTestCase
     public function testGroupAdminCannotAccessHeliosWhenItIsAdministeredByAnotherGroup(): void
     {
         $this->getSQLQuery()->query('UPDATE authorities SET actes_group_id = 1, helios_group_id = NULL WHERE id = 1');
+        $this->connectAs(7);
         $groupAdmin = new User(7);
         $groupAdmin->init();
 
@@ -197,6 +199,7 @@ class UserTest extends S2lowTestCase
     public function testGroupAdminCanAccessHeliosWhenOnlyHeliosIsAdministeredByItsGroup(): void
     {
         $this->getSQLQuery()->query('UPDATE authorities SET actes_group_id = NULL, helios_group_id = 1 WHERE id = 1');
+        $this->connectAs(7);
         $groupAdmin = new User(7);
         $groupAdmin->init();
 

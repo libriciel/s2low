@@ -1,6 +1,7 @@
 <?php
 
 use Psr\Log\LoggerInterface;
+use S2low\Security\Voter\AdministrationAttribute;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
@@ -13,6 +14,7 @@ use S2lowLegacy\Mail\MailList;
 use S2lowLegacy\Mail\MailPeer;
 use S2lowLegacy\Mail\MailTransaction;
 use S2lowLegacy\Mail\MailUtil;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class MailController
 {
@@ -22,12 +24,13 @@ class MailController
         private readonly MailUtil $mailUtil,
         private readonly User $me,
         private $doc,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
     ) {
     }
 
     public function exitIfNotAdmin()
     {
-        if (!$this->me->isAuthorityAdmin()) {
+        if (! $this->authorizationChecker->isGranted(AdministrationAttribute::AuthorityAdmin)) {
             exit;
         }
     }

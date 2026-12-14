@@ -2,9 +2,12 @@
 
 declare(strict_types=1);
 
+use S2low\Security\SecurityUser;
 use S2lowLegacy\Class\ModulePermission;
 use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
+use S2lowLegacy\Model\UserSQL;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 final class ModulePermissionTest extends S2lowTestCase
 {
@@ -18,7 +21,7 @@ final class ModulePermissionTest extends S2lowTestCase
         $permission = $this->createActesPermission();
 
         $canView = $permission->canView(
-            $this->loadUser(self::ARCHIVIST_OF_AUTHORITY_1),
+            $this->connectAs(self::ARCHIVIST_OF_AUTHORITY_1),
             $this->loadUser(self::USER_OF_AUTHORITY_1)
         );
 
@@ -30,7 +33,7 @@ final class ModulePermissionTest extends S2lowTestCase
         $permission = $this->createActesPermission();
 
         $canView = $permission->canView(
-            $this->loadUser(self::ARCHIVIST_OF_AUTHORITY_1),
+            $this->connectAs(self::ARCHIVIST_OF_AUTHORITY_1),
             $this->loadUser(self::USER_OF_AUTHORITY_2)
         );
 
@@ -42,7 +45,7 @@ final class ModulePermissionTest extends S2lowTestCase
         $permission = $this->createActesPermission();
 
         $canView = $permission->canView(
-            $this->loadUser(self::ARCHIVIST_OF_AUTHORITY_1),
+            $this->connectAs(self::ARCHIVIST_OF_AUTHORITY_1),
             $this->loadUser(self::UNKNOWN_USER)
         );
 
@@ -52,6 +55,14 @@ final class ModulePermissionTest extends S2lowTestCase
     private function createActesPermission(): ModulePermission
     {
         return new ModulePermission($this->getObjectInstancier()->get(ServiceUser::class), 'actes');
+    }
+
+    private function connectAs(int $id): User
+    {
+        $user = new SecurityUser(self::getContainer()->get(UserSQL::class)->getUserById($id));
+        self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+
+        return $this->loadUser($id);
     }
 
     private function loadUser(int $id): User

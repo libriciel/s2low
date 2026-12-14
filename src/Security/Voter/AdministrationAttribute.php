@@ -9,4 +9,6 @@ enum AdministrationAttribute
     case AnyAdmin;
     case SuperAdmin;
     case GroupOrSuperAdmin;
+    case AuthorityAdmin;
+    case Archivist;
 }

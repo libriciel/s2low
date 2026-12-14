@@ -990,6 +990,9 @@ services:
     alias: 'security.authorization_checker'
     public: true
 
+  S2low\Security\Voter\Colleagues:
+    alias: 'S2lowLegacy\Class\ServiceUser'
+
   S2lowLegacy\Class\Authentification:
     public: true
     autowire: true

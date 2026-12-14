@@ -2,11 +2,13 @@
 
 namespace S2lowLegacy\Class;
 
+use S2low\Security\Voter\Colleagues;
+
 /**
  * Class ServiceUser
  * @deprecated 4.3.3
  */
-class ServiceUser
+class ServiceUser implements Colleagues
 {
     public function __construct(private readonly Database $db)
     {
@@ -168,6 +170,11 @@ class ServiceUser
             }
         }
         return false;
+    }
+
+    public function areColleagues(int $userId, int $otherUserId): bool
+    {
+        return $this->areCollegues($userId, $otherUserId);
     }
 
     private function areInSameService($id_user1, $id_user2)

@@ -4,8 +4,10 @@ class/Group.php
 class/HTMLLayout.php
 class/Helpers.php
 class/Log.php
+class/MailInit.php
 class/MenuHTML.php
 class/Module.php
+class/ModulePermission.php
 class/User.php
 class/actes/ActesClassificationCreation.php
 class/actes/ListeActesHTML.php

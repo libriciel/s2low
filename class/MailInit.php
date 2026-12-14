@@ -2,6 +2,9 @@
 
 namespace S2lowLegacy\Class;
 
+use S2low\Security\Voter\ModuleAttribute;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+
 class MailInit
 {
     /**
@@ -24,7 +27,7 @@ class MailInit
             exit();
         }
 
-        if ($me->isGroupAdminOrSuper() || !$module->isActive() || !$me->canEdit($module->get("name"))) {
+        if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(ModuleAttribute::AgentEdit, $me->getModuleRights('mail'))) {
             $_SESSION["error"] = "Accès refusé";
             header("Location: " . WEBSITE_SSL);
             exit();

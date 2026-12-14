@@ -37,6 +37,8 @@ final readonly class AdministrationVoter implements VoterInterface
             AdministrationAttribute::AnyAdmin => $role->isAnyAdmin(),
             AdministrationAttribute::SuperAdmin => $role->isSuperAdmin(),
             AdministrationAttribute::GroupOrSuperAdmin => $role->isGroupOrSuperAdmin(),
+            AdministrationAttribute::AuthorityAdmin => $role->isAuthorityAdmin(),
+            AdministrationAttribute::Archivist => $role->isArchivist(),
         };
     }
 }

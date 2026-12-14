@@ -1,14 +1,17 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\MailInit;
 use S2lowLegacy\Lib\SQLQuery;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 list($module, $me, $myAuthority) = MailInit::getIdentificationParameters();
 
 /** @var SQLQuery $sqlQuery */
 $sqlQuery = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(SQLQuery::class);
 
-if (! $me->isAuthorityAdmin()) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::AuthorityAdmin)) {
         exit;
 }
 

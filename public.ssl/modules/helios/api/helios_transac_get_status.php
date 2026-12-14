@@ -1,11 +1,15 @@
 <?php
 
 use S2low\Enum\HeliosStatus;
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\helios\ApiHeliosStatusResolver;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $transId = (int)Helpers::getVarFromGet("transaction");
 
@@ -33,7 +37,9 @@ if (!$me->authenticate()) {
     $heliosAPIResponse->displayAndExit($transaction, "transaction");
 }
 
-if ($me->isGroupAdminOrSuper() || !$module->isActive() || !$me->canEdit($module->get("name"))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('helios');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentEdit, $moduleRights)) {
     $transaction['message'] = "Accès refusé";
     $heliosAPIResponse->displayAndExit($transaction, "transaction");
 }
@@ -48,10 +54,8 @@ if (!$zeTrans->init()) {
 
 $owner = new User($zeTrans->get("user_id"));
 $owner->init();
-if (
-    !($me->get("authority_id") == $owner->get("authority_id")) &&
-    $me->canAccess($module->get("name"))
-) {
+$ownerTransaction = new TransactionScope($owner->getId(), $owner->get('authority_id'), $moduleRights);
+if (! $authorizationChecker->isGranted(TransactionAttribute::ViewStatusOfOwnAuthority, $ownerTransaction)) {
     $transaction['message'] = "Accès refusé";
     $heliosAPIResponse->displayAndExit($transaction, "transaction");
 }

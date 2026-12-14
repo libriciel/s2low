@@ -1,18 +1,19 @@
 <?php
 
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\LegacyObjectsManager;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Class\helios\PesAllerRetriever;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Controller\HeliosSAEController;
 use S2lowLegacy\Model\AuthoritySQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 list($heliosSAEController, $pesAllerRetriever ) = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()
     ->getArray(
@@ -34,7 +35,9 @@ if (! $me->authenticate()) {
     exit();
 }
 
-if (! $module->isActive() || ! $me->canAccess($module->get("name"))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('helios');
+if (! $authorizationChecker->isGranted(ModuleAttribute::Access, $moduleRights)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();
@@ -71,10 +74,8 @@ if (isset($id) && ! empty($id)) {
     exit();
 }
 
-$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
-$permission = new ModulePermission($serviceUser, "helios");
-
-if (! $permission->canView($me, $owner)) {
+$transaction = new TransactionScope($owner->getId(), $owner->get('authority_id'), $moduleRights);
+if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . Helpers::getLink("/modules/helios/index.php"));
     exit();
@@ -304,7 +305,7 @@ if (isset($actionHtml)) {
     $html .= $actionHtml;
 }
 
-if ($currentStatusId == 14 && $me->checkDroit($module->get("name"), 'TT')) {
+if ($currentStatusId == 14 && $authorizationChecker->isGranted(ModuleAttribute::Transmit, $moduleRights)) {
     ob_start(); ?>
 <h3>Télétransmission du fichier</h3>
 <p>

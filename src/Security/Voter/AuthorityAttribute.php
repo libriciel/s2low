@@ -7,4 +7,6 @@ namespace S2low\Security\Voter;
 enum AuthorityAttribute
 {
     case Administer;
+    case AccessHelios;
+    case Own;
 }

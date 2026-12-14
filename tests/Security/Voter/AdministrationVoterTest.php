@@ -30,20 +30,22 @@ final class AdministrationVoterTest extends TestCase
         $granted = VoterInterface::ACCESS_GRANTED;
         $denied = VoterInterface::ACCESS_DENIED;
         $roles = [
-            'super admin' => [ConnectedUser::token('SADM'), $granted, $granted, $granted],
-            'admin de groupe' => [ConnectedUser::token('GADM', ConnectedUser::OWN_GROUP), $granted, $denied, $granted],
-            'admin de groupe sans groupe' => [ConnectedUser::token('GADM'), $granted, $denied, $granted],
-            'admin de collectivité' => [ConnectedUser::token('ADM'), $granted, $denied, $denied],
-            'utilisateur' => [ConnectedUser::token('USER'), $denied, $denied, $denied],
-            'archiviste' => [ConnectedUser::token('ARCH'), $denied, $denied, $denied],
-            'rôle inconnu' => [ConnectedUser::token('INCONNU'), $denied, $denied, $denied],
-            'rôle vide' => [ConnectedUser::token(''), $denied, $denied, $denied],
-            'personne de connecté' => [ConnectedUser::anonymous(), $denied, $denied, $denied],
+            'super admin' => [ConnectedUser::token('SADM'), $granted, $granted, $granted, $denied, $denied],
+            'admin de groupe' => [ConnectedUser::token('GADM', ConnectedUser::OWN_GROUP), $granted, $denied, $granted, $denied, $denied],
+            'admin de groupe sans groupe' => [ConnectedUser::token('GADM'), $granted, $denied, $granted, $denied, $denied],
+            'admin de collectivité' => [ConnectedUser::token('ADM'), $granted, $denied, $denied, $granted, $denied],
+            'utilisateur' => [ConnectedUser::token('USER'), $denied, $denied, $denied, $denied, $denied],
+            'archiviste' => [ConnectedUser::token('ARCH'), $denied, $denied, $denied, $denied, $granted],
+            'rôle inconnu' => [ConnectedUser::token('INCONNU'), $denied, $denied, $denied, $denied, $denied],
+            'rôle vide' => [ConnectedUser::token(''), $denied, $denied, $denied, $denied, $denied],
+            'personne de connecté' => [ConnectedUser::anonymous(), $denied, $denied, $denied, $denied, $denied],
         ];
-        foreach ($roles as $label => [$token, $anyAdmin, $superAdmin, $groupOrSuperAdmin]) {
+        foreach ($roles as $label => [$token, $anyAdmin, $superAdmin, $groupOrSuperAdmin, $authorityAdmin, $archivist]) {
             yield "$label, un administrateur" => [$token, AdministrationAttribute::AnyAdmin, $anyAdmin];
             yield "$label, super admin" => [$token, AdministrationAttribute::SuperAdmin, $superAdmin];
             yield "$label, admin de groupe ou super admin" => [$token, AdministrationAttribute::GroupOrSuperAdmin, $groupOrSuperAdmin];
+            yield "$label, admin de collectivité" => [$token, AdministrationAttribute::AuthorityAdmin, $authorityAdmin];
+            yield "$label, archiviste" => [$token, AdministrationAttribute::Archivist, $archivist];
         }
     }
 

@@ -8,43 +8,39 @@
 
 namespace S2lowLegacy\Class;
 
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+
 class ModulePermission
 {
-    private $service;
     private $module_name;
 
-    public function __construct(ServiceUser $service, $module_name)
+    public function __construct(ServiceUser $colleagues, $module_name)
     {
-        $this->service = $service;
         $this->module_name = $module_name;
     }
 
     public function canView(User $me, User $owner)
     {
-
-        if ($this->canWrite($me, $owner)) {
-            return true;
-        }
-        $ownerAuthorityId = $owner->get('authority_id');
-        if ($ownerAuthorityId !== null && $me->isArchivistFor($ownerAuthorityId)) {
-            return true;
-        }
-        return $this->service->areCollegues($me->getId(), $owner->getId());
+        return $this->isGranted(TransactionAttribute::View, $me, $owner);
     }
 
     public function canWrite(User $me, User $owner)
     {
-        if ($me->isSuper()) {
-            return true;
-        }
+        return $this->isGranted(TransactionAttribute::Write, $me, $owner);
+    }
 
-        if (! $me->canAccess($this->module_name)) {
-            return false;
-        }
+    private function isGranted(TransactionAttribute $attribute, User $me, User $owner): bool
+    {
+        $ownerId = $owner->getId();
+        $ownerAuthorityId = $owner->get('authority_id');
+        $transaction = new TransactionScope(
+            $ownerId === null ? null : (int)$ownerId,
+            $ownerAuthorityId === null ? null : (int)$ownerAuthorityId,
+            $me->getModuleRights($this->module_name)
+        );
 
-        if ($me->isAuthorityAdmin() && ($me->get("authority_id") == $owner->get("authority_id"))) {
-            return true;
-        }
-        return $me->getId() == $owner->getId();
+        return LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted($attribute, $transaction);
     }
 }

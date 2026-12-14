@@ -15,6 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class MailSecuriseController extends AbstractController
 {
@@ -27,6 +28,7 @@ class MailSecuriseController extends AbstractController
         private MailLayout $doc,
         #[Autowire('%app.website_title%')]
         private readonly string $websiteTitle,
+        private readonly AuthorizationCheckerInterface $authorizationChecker,
     ) {
         list($this->module, $this->me, $this->myAuthority) = MailInit::getIdentificationParameters();
     }
@@ -69,7 +71,7 @@ class MailSecuriseController extends AbstractController
 
                         $doc->DisplayHead();
                     }
-                    $MailCtl = new MailController($this->mailUtil, $me, $this->doc);
+                    $MailCtl = new MailController($this->mailUtil, $me, $this->doc, $this->authorizationChecker);
                     $MailCtl->run($command);
                     $doc->closeContent(true);
                     $doc->closeContainer(true);
