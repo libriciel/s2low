@@ -103,7 +103,7 @@ unit_test:
       - name: registry.libriciel.fr/public/outils/postgres:14.5@sha256:a0c6930be56082d2b6f747630ab6e5799c566c7ec45c49033e8b647ca2e50bee
         alias: postgres
         command: [ "postgres","-c", "max_connections=200" ]
-      - name: registry.libriciel.fr/public/signature/pdf-stamp:4.1.20@sha256:1720769c51337ef47ff307c1ac939c03963c1f1a50c235d17c0d2ddac7e0c4bb
+      - name: registry.libriciel.fr/public/signature/pdf-stamp:4.1.21@sha256:4eba5a5359a3ada8694df4bb1419eb3f05ee58c15a2fdd6319d6e2dd99f592f7
         alias: pdf-stamp
     script:
         - cd /app
