@@ -1,8 +1,8 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
-use S2lowLegacy\Class\Droit;
 use S2lowLegacy\Class\helios\HeliosPESValidation;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
@@ -15,24 +15,24 @@ use S2lowLegacy\Lib\Recuperateur;
 use S2lowLegacy\Lib\XadesSignature;
 use S2lowLegacy\Lib\XadesSignatureParser;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
-/** @var Droit $droit */
 /** @var HeliosTransactionsSQL $heliosTransactionsSQL */
 /** @var LocalFileResolver $localPesAllerResolver */
 /** @var CloudFileStorageInterface $cloudStorePesAller */
 /** @var string $html */
 
-[$initialisation, $droit,$heliosTransactionsSQL, $localPesAllerResolver, $cloudStorePesAller] =
+[$initialisation, $heliosTransactionsSQL, $localPesAllerResolver, $cloudStorePesAller] =
     LegacyObjectsManager::getLegacyObjectInstancier()
-    ->getArray([Initialisation::class, Droit::class,HeliosTransactionsSQL::class,'app.localFileResolver.pes_aller', 'app.store.file.pes_aller']);
+    ->getArray([Initialisation::class, HeliosTransactionsSQL::class,'app.localFileResolver.pes_aller', 'app.store.file.pes_aller']);
 
 $html = '';
 
 $initData = $initialisation->doInit();
 $initialisation->initModule($initData, Initialisation::MODULENAMEHELIOS);
 
-if (! $droit->isSuperAdmin($initData->userInfo)) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     header('Location: index.php');
     exit;
 }

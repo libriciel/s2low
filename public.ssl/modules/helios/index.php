@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DatePicker;
 use S2lowLegacy\Class\Droit;
@@ -15,6 +16,7 @@ use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Lib\Recuperateur;
 use S2lowLegacy\Model\AuthoritySQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
 /** @var Droit $droit */
@@ -111,7 +113,8 @@ if (!$me->authenticate()) {
     exit();
 }
 
-if (!$module->isActive() || !$me->canAccess($module->get('name'))) {
+$moduleRights = $me->getModuleRights('helios');
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(ModuleAttribute::Access, $moduleRights)) {
     $_SESSION['error'] = 'Accés refusé';
     header('Location: ' . WEBSITE_SSL);
     exit();

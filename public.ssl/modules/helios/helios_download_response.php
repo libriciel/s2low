@@ -3,11 +3,16 @@
 // Configuration
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
+use S2low\Security\Voter\ModuleAttribute;
+use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\helios\PESRetourCloudStorage;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Model\HeliosRetourSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var CloudFileStorageInterface $storePesRetourService */
 /** @var LocalFileResolver $pesAllerPathResolver */
@@ -32,7 +37,9 @@ if (!$me->authenticate()) {
     exit();
 }
 
-if (!$module->isActive() || !$me->canAccess($module->get("name"))) {
+$authorizationChecker = \S2lowLegacy\Class\LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('helios');
+if (! $authorizationChecker->isGranted(ModuleAttribute::Access, $moduleRights)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();
@@ -44,7 +51,9 @@ $retourId = Helpers :: getVarFromGet("id");
 $info = $heliosRetourSQL->getInfo($retourId);
 
 
-if (! $me->canAccessHeliosOf((int)$info['authority_id'])) {
+$retourAuthorityId = (int)$info['authority_id'];
+$retourAuthority = AuthorityScope::existing($retourAuthorityId, (new Authority($retourAuthorityId))->getAdministeringGroups());
+if (! $authorizationChecker->isGranted(AuthorityAttribute::AccessHelios, $retourAuthority)) {
     echo "KO\nAccès refusé";
     exit_wrapper();
 }

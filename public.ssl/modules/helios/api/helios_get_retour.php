@@ -12,12 +12,17 @@
  *
  */
 
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
+use S2low\Security\Voter\ModuleAttribute;
+use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\helios\PESRetourCloudStorage;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Model\HeliosRetourSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 list($PESRetourCloudStorage, $heliosRetourSQL) = LegacyObjectsManager::getLegacyObjectInstancier()
     ->getArray(
@@ -55,7 +60,9 @@ try {
         throw new Exception('KO');
     }
 
-    if (!$module->isActive() || !$me->canAccess($module->get("name"))) {
+    $authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+    $moduleRights = $me->getModuleRights('helios');
+    if (! $authorizationChecker->isGranted(ModuleAttribute::Access, $moduleRights)) {
         $msg = "Accès refusé";
         throw new Exception('KO');
     }
@@ -70,7 +77,13 @@ try {
     }
 
     $retourAuthorityId = $heliosRetourSQL->getInfo($retourId)['authority_id'];
-    if ($retourAuthorityId === null || !$me->canAccessHeliosOf($retourAuthorityId)) {
+    if (
+        $retourAuthorityId === null
+        || ! $authorizationChecker->isGranted(
+            AuthorityAttribute::AccessHelios,
+            AuthorityScope::existing($retourAuthorityId, (new Authority($retourAuthorityId))->getAdministeringGroups())
+        )
+    ) {
         $msg = "Accès refusé";
         throw new Exception('KO');
     }

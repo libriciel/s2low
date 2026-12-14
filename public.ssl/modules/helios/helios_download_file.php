@@ -5,15 +5,16 @@ declare(strict_types=1);
 // Configuration
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\Authority;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\helios\PesAllerRetriever;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var CloudFileStorageInterface $storePesAllerService */
 /** @var LocalFileResolver $localPesAllerResolver */
@@ -36,7 +37,9 @@ if (!$me->authenticate()) {
     exit();
 }
 
-if (!$module->isActive() || !$me->canAccess($module->get('name'))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('helios');
+if (! $authorizationChecker->isGranted(ModuleAttribute::Access, $moduleRights)) {
     $_SESSION['error'] = 'Accès refusé';
     header('Location: ' . WEBSITE_SSL);
     exit();
@@ -63,10 +66,12 @@ if (isset($transaction_id) && ! empty($transaction_id)) {
     exit();
 }
 
-$serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
-$permission = new ModulePermission($serviceUser, 'helios');
-
-if (! $permission->canView($me, $owner)) {
+$transaction = new TransactionScope(
+    $owner->getId() === null ? null : (int)$owner->getId(),
+    $owner->get('authority_id') === null ? null : (int)$owner->get('authority_id'),
+    $moduleRights
+);
+if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)) {
     $_SESSION['error'] = 'Accès refusé';
     header('Location: ' . Helpers::getLink('/modules/helios/index.php'));
     exit();

@@ -4,6 +4,7 @@ namespace S2lowLegacy\Controller;
 
 use DOMDocument;
 use Exception;
+use S2low\Security\Voter\ModuleAttribute;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\Helios\HeliosAnalyseFichierAEnvoyerWorker;
 use S2low\Services\LocalFileResolver;
@@ -73,7 +74,7 @@ class HeliosController extends Controller
 
         $userId = $me->getId();
 
-        if (!$module->isActive() || !$me->checkDroit(self::MODULE_NAME, 'CS')) {
+        if (! $this->isGranted(ModuleAttribute::Create, $me->getModuleRights(self::MODULE_NAME))) {
             $this->redirectSSL($this->websiteSslUrl, "Accès refusé");
         }
 
@@ -298,7 +299,7 @@ class HeliosController extends Controller
                 throw new Exception('KO');
             }
 
-            if (!$module->isActive() || !$me->canAccess($module->get("name"))) {
+            if (! $this->isGranted(ModuleAttribute::Access, $me->getModuleRights('helios'))) {
                 $msg = "Accès refusé";
                 throw new Exception('KO');
             }
