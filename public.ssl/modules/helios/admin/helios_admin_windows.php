@@ -15,10 +15,14 @@
  */
 
 // Instanciation du module courant
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $module = new Module();
 if (! $module->initByName("helios")) {
@@ -35,7 +39,11 @@ if (! $me->authenticate()) {
     exit();
 }
 
-if (! $me->isSuper() || ! $module->isActive() || ! $me->canAccess($module->get("name"))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+if (
+    ! $authorizationChecker->isGranted(AdministrationAttribute::SuperAdmin)
+    || ! $authorizationChecker->isGranted(ModuleAttribute::Access, $me->getModuleRights('helios'))
+) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();

@@ -7,6 +7,7 @@ namespace S2low\Controller;
 use ActesTransaction;
 use Exception;
 use S2low\DTO\SAEStateTransitionRequest;
+use S2low\Security\Voter\AdministrationAttribute;
 use S2low\Services\Actes\ActesSAEStateTransitionner;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
@@ -35,7 +36,7 @@ class ActesSAEApiController extends AbstractController
         #[MapRequestPayload] SAEStateTransitionRequest $SAEStateTransitionRequest
     ): JsonResponse {
         $this->legacyController->verifUser();
-        if (!$this->legacyController->getUser()->isArchivist()) {
+        if (! $this->isGranted(AdministrationAttribute::Archivist)) {
             return $this->json(['error' => 'L\'utilisateur n\'est pas archiviste'], 400);
         }
         try {
