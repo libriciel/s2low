@@ -10,7 +10,7 @@ include:
   #  - component: $LIBRICIEL_CATALOG_PATH/qlty/code-quality@~latest
   #    inputs:
   #      mode: "changed"
-  - component: $LIBRICIEL_CATALOG_PATH/vulnerability-scan/container@2.0.0
+  - component: $LIBRICIEL_CATALOG_PATH/vulnerability-scan/container@2.1.0
     inputs:
       image: "${CONTAINER_IMAGE}"
       needs:
