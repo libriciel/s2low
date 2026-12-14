@@ -1,0 +1,8 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (vide)

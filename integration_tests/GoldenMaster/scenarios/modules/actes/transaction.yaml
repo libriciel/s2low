@@ -130,3 +130,49 @@ modules/actes/actes_transac_show.php:
     role: anonyme
     query: {id: '100'}
     given: *donnees-actes
+# beanstalkd est remplacé par un double (clé « externes ») : la référence relève le travail mis en file et sa charge.
+# Refus et état inconnu s'arrêtent par header() et exit() bruts : scénarios joués en processus séparé.
+modules/actes/actes_transac_rolback_attente.php:
+  - id: repasse-en-attente-de-transmission
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '104'}
+    given: *donnees-actes
+    tables: [actes_transactions]
+    externes: {}
+  - id: repasse-en-poste
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '104', status_id: '1'}
+    given: *donnees-actes
+    tables: [actes_transactions]
+    externes: {}
+  - id: file-beanstalkd-refuse-le-travail
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '104'}
+    given: *donnees-actes
+    tables: [actes_transactions]
+    externes: {beanstalkd: refuse}
+    note: le refus de la file est ignoré, la transaction change d'état sans travail en file
+  - id: etat-demande-inconnu
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '104', status_id: '4'}
+    given: *donnees-actes
+    tables: [actes_transactions]
+    externes: {}
+    processus: séparé
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '104'}
+    given: *donnees-actes
+    tables: [actes_transactions]
+    externes: {}
+    processus: séparé

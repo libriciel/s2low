@@ -1,0 +1,17 @@
+statut: 302
+en-têtes:
+  Location: {WEBSITE_SSL}/modules/actes/admin/actes_admin_windows.php
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Suppression de la fenêtre de transmission 90. Résultat ok."
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+appels externes:
+  beanstalkd vide la file actes-envoi-fichier
+table actes_transmission_windows:
+  {"id":91,"rate_limit":10}
+table actes_transmission_window_hours:
+  {"id":902,"transmission_window_id":91,"window_begin":"2030-04-02 14:00:00+02","window_end":"2030-04-02 15:00:00+02","consumed":0}

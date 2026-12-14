@@ -1,0 +1,15 @@
+statut: 200
+en-têtes:
+  Content-Type: application/zip; charset=binary
+  Content-Disposition: attachment; filename="mail.zip"
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Function finfo_close() is deprecated since 8.5, as finfo objects are freed automatically in /app/controller/MailsecDownloadController.php
+corps:
+  zip
+  convocation.txt 37 octets crc32 7d572b7b
+fichier envoyé:
+  165 octets sha256 6f238414237e4d6b6637f003858b12c6cbee3c7f6a0e61212179eb4c184fbc64
+stockage:
+  (aucun changement)

@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session: (aucun)
+exceptions interceptées:
+  finfo_file(/data/tdt-workspace/mail/convocation-100/mail.zip): Failed to open stream: No such file or directory
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+stockage:
+  (aucun changement)

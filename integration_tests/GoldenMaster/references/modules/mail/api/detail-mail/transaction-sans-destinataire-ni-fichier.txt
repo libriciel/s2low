@@ -1,0 +1,20 @@
+statut: 200
+en-têtes:
+  Content-Type: text/plain; charset=utf-8
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  texte
+  id:103
+  date_envoi:2026-03-13 09:00:00+01
+  password:secret103
+  fn_download:seul-103
+  status:sent
+  objet:Sans pièce
+
+
+  ==message==
+
+  Message seul.

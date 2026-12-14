@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<PES_ACQUIT>
+  <EnTetePES>
+    <IdColl V="12345678900012"/>
+    <DteStr V="2020-03-15"/>
+  </EnTetePES>
+  <ACQUIT>
+    <ElementACQUIT>
+      <NomFic V="PESALR2_000000000_20200314_005"/>
+      <EtatAck V="1"/>
+    </ElementACQUIT>
+  </ACQUIT>
+</PES_ACQUIT>

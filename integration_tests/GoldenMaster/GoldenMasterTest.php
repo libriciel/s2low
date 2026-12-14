@@ -6,7 +6,9 @@ namespace IntegrationTests\GoldenMaster;
 
 use Dom\HTMLDocument;
 use Exception;
+use IntegrationTests\GoldenMaster\Doubles\ExternalCalls;
 use IntegrationTests\S2lowIntegrationTestCase;
+use PHPUnit\Util\ErrorHandler;
 use S2lowLegacy\Lib\FrontController;
 use S2lowLegacy\Lib\ObjectInstancier;
 use RuntimeException;
@@ -20,6 +22,8 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private const int RANDOM_SEED = 1642;
     private const string PAGE_SAVEPOINT = 'golden_master_page';
     private const string ABORTED_TRANSACTION_STATE = '25P02';
+    private const string DATED_ARCHIVE_SIZE = '"file_size":%d';
+    private const string DATED_ARCHIVE_SIZE_MARKER = '"file_size":"{TAILLE_ARCHIVE_DATEE}"';
     private const string UNOBSERVABLE_TABLE = '(état non observable : une requête de la page a échoué et annulé la transaction du test)';
     private const string RESET_SEQUENCES = <<<'SQL'
         DO $$
@@ -33,11 +37,18 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         SQL;
 
     private int $outputBufferLevel;
+    private ?StorageObserver $storage = null;
+    private bool $isRecorded = false;
+    private ?ExternalCalls $externalCalls = null;
+    private UploadedFiles $uploadedFiles;
+    private string $workingDirectory;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->outputBufferLevel = ob_get_level();
+        $this->uploadedFiles = new UploadedFiles($this->projectDir);
+        $this->workingDirectory = (string)getcwd();
     }
 
     protected function tearDown(): void
@@ -47,6 +58,10 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             ob_end_clean();
         }
         $_FILES = [];
+        $this->uploadedFiles->remove();
+        $this->returnToTheWorkingDirectory();
+        ClientCertificate::withdraw();
+        $this->storage?->restore();
         parent::tearDown();
     }
 
@@ -62,12 +77,16 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
      */
     public function testThePageBehavesAsRecorded(Scenario $scenario): void
     {
-        $this->startFromTheBaseState($scenario);
-        $frontController = $this->recordRedirects();
+        if (SeparateProcess::isTheChild()) {
+            SeparateProcess::deliver($this->playAndRecord($scenario));
+            $this->addToAssertionCount(1);
 
-        $this->play($scenario);
+            return;
+        }
+        $actual = $scenario->runsInSeparateProcess
+            ? SeparateProcess::record($scenario, $this->projectDir)
+            : $this->playAndRecord($scenario);
 
-        $actual = $this->recordOf($scenario, $frontController);
         $referencePath = ScenarioCatalog::REFERENCES_DIR . '/' . $scenario->referencePath();
         if (getenv(self::UPDATE_VARIABLE) === '1') {
             $this->writeReference($referencePath, $actual);
@@ -78,6 +97,37 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             "Pas de référence pour {$scenario->name()} : la créer avec " . self::UPDATE_VARIABLE . '=1 (voir README.md)'
         );
         static::assertSame(file_get_contents($referencePath), $actual, "La page s'écarte de sa référence : {$scenario->name()}");
+    }
+
+    private function playAndRecord(Scenario $scenario): string
+    {
+        $this->startFromTheBaseState($scenario);
+        $frontController = $this->recordRedirects();
+        if (SeparateProcess::isTheChild()) {
+            register_shutdown_function($this->recordAfterExit(...), $scenario, $frontController);
+        }
+
+        $this->play($scenario);
+        $record = $this->recordOf($scenario, $frontController, PageResponse::fromSymfony($this->client->getResponse(), self::SIGNIFICANT_HEADERS));
+        $this->isRecorded = true;
+
+        return $record;
+    }
+
+    // Un exit() brut de la page arrête le sous-processus : sa sortie est encore dans les tampons ouverts depuis le début
+    // du test, que PHP enverrait au navigateur après les fonctions d'arrêt.
+    private function recordAfterExit(Scenario $scenario, RedirectRecordingFrontController $frontController): void
+    {
+        if ($this->isRecorded) {
+            return;
+        }
+        $output = '';
+        while (ob_get_level() > $this->outputBufferLevel) {
+            $output = ob_get_clean() . $output;
+        }
+        SeparateProcess::deliver($this->recordOf($scenario, $frontController, PageResponse::afterExit($output)));
+        $this->storage?->restore();
+        $this->uploadedFiles->remove();
     }
 
     private function startFromTheBaseState(Scenario $scenario): void
@@ -92,6 +142,31 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         foreach ($scenario->given as $statement) {
             $this->sqlQuery->query($statement);
         }
+        $this->externalCalls = $scenario->externalServices?->install(self::getContainer());
+        $scenario->clientCertificate?->present(self::getContainer(), $this->projectDir);
+        if ($scenario->storedFiles !== null) {
+            $this->storage = new StorageObserver(WORKSPACE_DIRECTORY, [
+                'WORKSPACE_DIRECTORY' => WORKSPACE_DIRECTORY,
+                'app.actes.files_upload_root' => (string)self::getContainer()->getParameter('app.actes.files_upload_root'),
+            ]);
+            $this->storage->placeFiles($scenario->storedFiles, $this->projectDir);
+        }
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function observations(): array
+    {
+        $observations = [];
+        if ($this->externalCalls !== null) {
+            $observations['appels externes'] = $this->externalCalls->all();
+        }
+        if ($this->storage !== null) {
+            $observations['stockage'] = $this->storage->changes();
+        }
+
+        return $observations;
     }
 
     private function recordRedirects(): RedirectRecordingFrontController
@@ -106,25 +181,53 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     {
         $_GET = $scenario->query;
         $_POST = $scenario->form;
-        $_FILES = array_map($this->uploadedFile(...), $scenario->files);
+        $_FILES = $this->uploadedFiles->post($scenario->files);
         $this->sqlQuery->query('SAVEPOINT ' . self::PAGE_SAVEPOINT);
 
-        $this->client->request($scenario->method, $scenario->requestUri(), $scenario->form);
+        $this->withTheErrorHandlersOfAGoldenMasterRunAlone(
+            fn() => $this->client->request($scenario->method, $scenario->requestUri(), $scenario->form)
+        );
     }
 
-    private function uploadedFile(string $fixture): array
+    // PHPUnit n'installe son gestionnaire d'erreurs que si aucun n'est en place. Quand un test précédent a démarré le
+    // noyau hors d'un test (fournisseur de données), les gestionnaires de Symfony restent en place pour toute la suite :
+    // les dépréciations disparaissent et les messages d'erreur changent. La page est donc jouée sous les gestionnaires
+    // qu'elle a quand le golden master tourne seul.
+    private function withTheErrorHandlersOfAGoldenMasterRunAlone(callable $request): void
     {
-        $path = "$this->projectDir/$fixture";
-
-        return ['name' => basename($path), 'type' => 'application/octet-stream', 'tmp_name' => $path, 'error' => UPLOAD_ERR_OK, 'size' => filesize($path)];
+        set_error_handler(new ErrorHandler(
+            convertDeprecationsToExceptions: false,
+            convertErrorsToExceptions: true,
+            convertNoticesToExceptions: true,
+            convertWarningsToExceptions: true,
+        ));
+        set_exception_handler(null);
+        try {
+            $request();
+        } finally {
+            restore_exception_handler();
+            restore_error_handler();
+        }
     }
 
-    private function recordOf(Scenario $scenario, RedirectRecordingFrontController $frontController): string
+    // L'enveloppe Actes construit son archive après chdir() dans son dossier de travail : les tests suivants du même
+    // processus résolvent leurs chemins relatifs depuis la racine du projet.
+    private function returnToTheWorkingDirectory(): void
     {
-        $response = $this->client->getResponse();
-        $output = TestModeOutput::parse((string)$response->getContent());
+        if (getcwd() !== $this->workingDirectory && !chdir($this->workingDirectory)) {
+            throw new RuntimeException("Retour au dossier $this->workingDirectory impossible");
+        }
+    }
+
+    private function recordOf(Scenario $scenario, RedirectRecordingFrontController $frontController, PageResponse $response): string
+    {
+        $observations = $this->observations();
+        $output = TestModeOutput::parse($response->content);
         $headers = $this->significantHeaders($response, $output, $frontController);
         $statusCode = $this->statusCode($response, $headers);
+        if ($this->storage !== null && isset($headers['Content-Disposition'])) {
+            $observations = ['fichier envoyé' => [BodyNormalizer::sentFile($headers['Content-Type'] ?? '', $output->body)], ...$observations];
+        }
 
         $record = new PageRecord(
             $statusCode,
@@ -133,7 +236,8 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
             $output->interceptedErrors,
             $output->diagnostics,
             $this->body($statusCode, $headers, $output),
-            $this->tables($scenario),
+            $this->withoutDatedArchiveSizes($this->tables($scenario)),
+            $observations,
         );
 
         return EnvironmentMarkers::apply($record->toText());
@@ -142,15 +246,10 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     /**
      * @return array<string, string>
      */
-    private function significantHeaders(Response $response, TestModeOutput $output, RedirectRecordingFrontController $frontController): array
+    private function significantHeaders(PageResponse $response, TestModeOutput $output, RedirectRecordingFrontController $frontController): array
     {
-        $headers = [];
-        foreach (self::SIGNIFICANT_HEADERS as $name) {
-            if ($response->headers->has($name)) {
-                $headers[$name] = (string)$response->headers->get($name);
-            }
-        }
-        foreach ($output->emittedHeaders as [$name, $value]) {
+        $headers = $response->headers;
+        foreach ([...$output->emittedHeaders, ...$this->rawHeaders()] as [$name, $value]) {
             foreach (self::SIGNIFICANT_HEADERS as $significantName) {
                 if (strcasecmp($name, $significantName) === 0) {
                     $headers[$significantName] = $value;
@@ -165,14 +264,29 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         return array_filter(array_merge(array_fill_keys(self::SIGNIFICANT_HEADERS, null), $headers), is_string(...));
     }
 
+    /**
+     * @return list<array{string, string}>
+     */
+    private function rawHeaders(): array
+    {
+        if (!SeparateProcess::isTheChild()) {
+            return [];
+        }
+
+        return array_map(
+            static fn(string $header): array => array_map(trim(...), explode(':', $header, 2) + [1 => '']),
+            SeparateProcess::headersSentByThePage()
+        );
+    }
+
     // Hors test, envoyer « Location » sans statut de redirection fait répondre 302 par PHP.
-    private function statusCode(Response $response, array $headers): int
+    private function statusCode(PageResponse $response, array $headers): int
     {
         if (isset($headers['Location']) && !$response->isRedirection()) {
             return Response::HTTP_FOUND;
         }
 
-        return $response->getStatusCode();
+        return $response->statusCode;
     }
 
     private function body(int $statusCode, array $headers, TestModeOutput $output): string
@@ -223,6 +337,22 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         }
 
         return $tables;
+    }
+
+    // La taille compressée d'une archive tar.gz que la page vient d'écrire dépend de l'heure inscrite dans ses entrées.
+    /**
+     * @param array<string, list<string>> $tables
+     * @return array<string, list<string>>
+     */
+    private function withoutDatedArchiveSizes(array $tables): array
+    {
+        $markers = [];
+        foreach ($this->storage?->sizesOfWrittenDatedArchives() ?? [] as $sizeBytes) {
+            $markers[sprintf(self::DATED_ARCHIVE_SIZE, $sizeBytes) . ','] = self::DATED_ARCHIVE_SIZE_MARKER . ',';
+            $markers[sprintf(self::DATED_ARCHIVE_SIZE, $sizeBytes) . '}'] = self::DATED_ARCHIVE_SIZE_MARKER . '}';
+        }
+
+        return array_map(static fn(array $rows): array => array_map(static fn(string $row): string => strtr($row, $markers), $rows), $tables);
     }
 
     // Hors test, chaque requête est validée seule ; ici, une requête en échec annule la transaction qui isole le test.

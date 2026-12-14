@@ -1,0 +1,61 @@
+# Pages qui exigent un certificat client RGS : la clé « certificat » rend le contrôle indépendant de la machine.
+modules/actes/actes_transac_import.php:
+  - id: formulaire-avec-certificat-rgs
+    type: nominal
+    role: USER
+    certificat: rgs
+    processus: séparé
+  - id: refus-certificat-non-rgs
+    type: refus
+    role: USER
+    certificat: non-rgs
+    processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    certificat: rgs
+    processus: séparé
+modules/actes/actes_transac_post_confirm.php:
+  - id: postage-avec-certificat-rgs
+    type: nominal
+    role: USER
+    method: POST
+    form: {id: '100'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: &transactions-en-attente
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 17, 13, 1),
+        (101, 101, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '034-999999999-20200410-2020-004-AI', 17, 51, 2)
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message) VALUES
+        (900, 100, 17, '2020-03-10 10:05:00+01', 'En attente d''être postée'),
+        (901, 101, 17, '2020-04-12 10:05:00+01', 'En attente d''être postée')
+    tables: [actes_transactions, actes_transactions_workflow, logs]
+  - id: refus-certificat-non-rgs
+    type: refus
+    role: USER
+    method: POST
+    note: le message de refus montre à l'utilisateur la sortie brute d'OpenSSL, chemin temporaire du serveur compris
+    form: {id: '100'}
+    certificat: non-rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente
+    tables: [actes_transactions, actes_transactions_workflow]
+  - id: refus-transaction-hors-perimetre
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '101'}
+    certificat: rgs
+    processus: séparé
+    externes: {}
+    given: *transactions-en-attente
+    tables: [actes_transactions, actes_transactions_workflow]

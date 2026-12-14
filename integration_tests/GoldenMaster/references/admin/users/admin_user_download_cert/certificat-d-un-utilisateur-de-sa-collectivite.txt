@@ -1,0 +1,10 @@
+statut: 200
+en-têtes:
+  Content-Type: application/octet-stream; name="50_certificate.pem"
+  Content-Disposition: attachment; filename="50_certificate.pem"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  binaire 1062 octets sha256 d4797fc05e3c076dba1e5cb185d7415bc53523f708eb80f7176743f475dc3793

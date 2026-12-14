@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IntegrationTests\GoldenMaster;
 
+use IntegrationTests\GoldenMaster\Doubles\ExternalServices;
 use InvalidArgumentException;
 use S2low\Enum\UserRole;
 
@@ -11,7 +12,8 @@ final readonly class Scenario
 {
     public const string ANONYMOUS = 'anonyme';
 
-    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'note'];
+    private const array KNOWN_KEYS = ['id', 'type', 'role', 'method', 'query', 'form', 'files', 'given', 'tables', 'stockage', 'processus', 'externes', 'certificat', 'note'];
+    private const string SEPARATE_PROCESS = 'séparé';
     private const array METHODS = ['GET', 'POST'];
     private const string ID_PATTERN = '/^[a-z0-9]+(-[a-z0-9]+)*$/';
     private const string TABLE_PATTERN = '/^[a-z_][a-z0-9_]*$/';
@@ -27,6 +29,10 @@ final readonly class Scenario
         public array $files,
         public array $given,
         public array $tables,
+        public ?array $storedFiles,
+        public bool $runsInSeparateProcess,
+        public ?ExternalServices $externalServices,
+        public ?ClientCertificate $clientCertificate,
     ) {
         if (preg_match(self::ID_PATTERN, $id) !== 1) {
             throw new InvalidArgumentException("$page : identifiant de scénario « $id » invalide (minuscules, chiffres et tirets)");
@@ -42,6 +48,16 @@ final readonly class Scenario
         foreach ($given as $statement) {
             if (!is_string($statement)) {
                 throw new InvalidArgumentException("$page#$id : « given » est une liste de requêtes SQL");
+            }
+        }
+        foreach ($storedFiles ?? [] as $destination => $fixture) {
+            if (!is_string($destination) || !is_string($fixture)) {
+                throw new InvalidArgumentException("$page#$id : « stockage » associe chaque destination au fichier d'origine");
+            }
+        }
+        foreach ($files as $fixtures) {
+            if (!is_string($fixtures) && !(is_array($fixtures) && array_is_list($fixtures) && array_filter($fixtures, is_string(...)) === $fixtures)) {
+                throw new InvalidArgumentException("$page#$id : « files » associe à chaque champ une fixture ou une liste de fixtures");
             }
         }
         foreach ([...$query, ...$form, ...$files] as $value) {
@@ -75,6 +91,12 @@ final readonly class Scenario
             $declaration['files'] ?? [],
             $declaration['given'] ?? [],
             $declaration['tables'] ?? [],
+            array_key_exists('stockage', $declaration) ? ($declaration['stockage'] ?? []) : null,
+            self::runsInSeparateProcess($page, $declaration),
+            array_key_exists('externes', $declaration)
+                ? ExternalServices::fromDeclaration("$page#{$declaration['id']}", $declaration['externes'] ?? [])
+                : null,
+            self::clientCertificateFrom($page, $declaration),
         );
     }
 
@@ -96,6 +118,26 @@ final readonly class Scenario
         }
 
         return $uri;
+    }
+
+    private static function runsInSeparateProcess(string $page, array $declaration): bool
+    {
+        $process = $declaration['processus'] ?? null;
+        if ($process !== null && $process !== self::SEPARATE_PROCESS) {
+            throw new InvalidArgumentException("$page#{$declaration['id']} : « processus » ne prend que la valeur « " . self::SEPARATE_PROCESS . ' »');
+        }
+
+        return $process === self::SEPARATE_PROCESS;
+    }
+
+    private static function clientCertificateFrom(string $page, array $declaration): ?ClientCertificate
+    {
+        if (!array_key_exists('certificat', $declaration)) {
+            return null;
+        }
+
+        return ClientCertificate::tryFrom((string)$declaration['certificat'])
+            ?? throw new InvalidArgumentException("$page#{$declaration['id']} : « certificat » vaut « rgs » ou « non-rgs »");
     }
 
     private static function roleFrom(string $page, string $role): ?UserRole

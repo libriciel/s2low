@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<n:PES_Aller xmlns:n="http://www.minefi.gouv.fr/cp/helios/pes_v2/Rev0/aller">
+  <EnTetePES>
+    <DteStr V="2020-03-10"/>
+    <IdPost V="0123456"/>
+    <IdColl V="12345678900012"/>
+    <CodCol V="001"/>
+    <CodBud V="01"/>
+  </EnTetePES>
+</n:PES_Aller>

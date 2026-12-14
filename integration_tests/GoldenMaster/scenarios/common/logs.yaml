@@ -146,3 +146,45 @@ common/logs_request_cancel.php:
     query: {id: '100'}
     given: *demandes-numerotees
     tables: [logs_request]
+common/logs_request_donwload.php:
+  - id: export-de-sa-demande
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: &demandes-a-telecharger
+      - >-
+        INSERT INTO logs_request(id, state, date_demande, date_traitement, user_id_demandeur, user_id, date_debut, date_fin) VALUES
+        (100, 3, '2026-02-01 08:00:00+01', '2026-02-01 09:00:00+01', 13, 13, '2025-01-01', '2025-12-31'),
+        (101, 3, '2026-02-02 08:00:00+01', '2026-02-02 09:00:00+01', 2, NULL, '2025-01-01', '2025-12-31')
+    stockage: &export-journal
+      '{WORKSPACE_DIRECTORY}/logs-export/100.csv': integration_tests/GoldenMaster/fixtures/stockage/export-journal.csv
+      '{WORKSPACE_DIRECTORY}/logs-export/101.csv': integration_tests/GoldenMaster/fixtures/stockage/export-journal.csv
+    processus: séparé
+  - id: fichier-d-export-absent
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *demandes-a-telecharger
+    stockage: {}
+    processus: séparé
+  - id: demande-inconnue
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *demandes-a-telecharger
+    stockage: *export-journal
+    processus: séparé
+  - id: refus-demande-d-un-autre-utilisateur
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *demandes-a-telecharger
+    stockage: *export-journal
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *demandes-a-telecharger
+    stockage: *export-journal
+    processus: séparé

@@ -4,6 +4,7 @@ modules/actes/actes_transac_add.php:
   - id: formulaire-de-creation
     type: nominal
     role: USER
+    certificat: rgs
     given: &donnees-formulaire
       - >-
         INSERT INTO actes_batches(id, user_id, submission_date, storage_dir, description, num_prefix, next_suffix) VALUES
@@ -22,21 +23,25 @@ modules/actes/actes_transac_add.php:
   - id: depuis-un-fichier-de-lot
     type: nominal
     role: USER
+    certificat: rgs
     query: {batchfile: '100'}
     given: *donnees-formulaire
   - id: fichier-de-lot-d-un-collegue-pour-l-administrateur
     type: nominal
     role: ADM
+    certificat: rgs
     query: {batchfile: '102'}
     given: *donnees-formulaire
   - id: fichier-de-lot-d-un-collegue-pour-un-utilisateur
     type: refus
     role: USER
+    certificat: rgs
     query: {batchfile: '102'}
     given: *donnees-formulaire
   - id: fichier-de-lot-d-une-autre-collectivite
     type: refus
     role: ADM
+    certificat: rgs
     query: {batchfile: '103'}
     given: *donnees-formulaire
   - id: refus-administrateur-de-groupe

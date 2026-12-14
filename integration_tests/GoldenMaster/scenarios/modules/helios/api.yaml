@@ -143,3 +143,34 @@ modules/helios/api/nb_pes_aller_by_authorities_and_date.php:
     role: USER
     query: *mars
     given: *donnees-helios
+modules/helios/api/helios_get_retour.php:
+  - id: retour-de-sa-collectivite
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees-helios
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response/PESRETOUR_20260312_001.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-retour.xml}
+  - id: retour-absent-du-stockage
+    type: nominal
+    role: USER
+    query: {id: '100'}
+    given: *donnees-helios
+    stockage: {}
+    note: sans stockage objet, getPath() lève une exception avant que $msg soit défini
+  - id: retour-inconnu
+    type: nominal
+    role: USER
+    query: {id: '999'}
+    given: *donnees-helios
+    stockage: {}
+  - id: refus-retour-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *donnees-helios
+    stockage: {'{WORKSPACE_DIRECTORY}/helios/response/PESRETOUR_20260313_002.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-retour.xml}
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {id: '100'}
+    given: *donnees-helios

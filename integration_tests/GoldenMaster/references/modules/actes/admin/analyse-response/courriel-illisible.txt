@@ -1,0 +1,13 @@
+statut: 302
+en-têtes:
+  Location: responses-actes-error.php
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Aucun fichier de type enveloppe métier n'a été trouvé dans le répertoire /data/tdt-workspace/actes/response_error/courriel-illisible<br/>Le fichier a été analysé"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+stockage:
+  (aucun changement)

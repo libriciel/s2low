@@ -1,0 +1,16 @@
+statut: 200
+en-têtes:
+  Content-Type: text/plain; charset=us-ascii
+  Content-Disposition: attachment; filename="convocation.txt"
+session: (aucun)
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Function finfo_close() is deprecated since 8.5, as finfo objects are freed automatically in /app/controller/MailsecDownloadController.php
+corps:
+  texte
+  Convocation de test, contenu fictif.
+
+fichier envoyé:
+  37 octets sha256 e36812523b526de14e08e4b11e7f90427e2bd1324dd18fcadff7bc38eb485245
+stockage:
+  (aucun changement)

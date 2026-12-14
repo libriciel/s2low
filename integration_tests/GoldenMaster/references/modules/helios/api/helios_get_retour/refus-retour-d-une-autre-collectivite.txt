@@ -1,0 +1,19 @@
+statut: 200
+en-têtes:
+  Content-Type: text/xml
+  Content-Disposition: attachment; filename="retour.xml"
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Creation of dynamic property HeliosRetour::$siren is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property HeliosRetour::$filename is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property HeliosRetour::$date is deprecated in /app/class/DataObject.php
+  Deprecated: Creation of dynamic property HeliosRetour::$status is deprecated in /app/class/DataObject.php
+corps:
+  xml
+  <get_retour><id>101</id><resultat>KO</resultat><message>Accès refusé</message></get_retour>
+fichier envoyé:
+  134 octets sha256 0963fc788bf0c7e94a68a69fbca983f22bc92eb5b9cff24f462a76910d512161
+stockage:
+  écrit {WORKSPACE_DIRECTORY}/helios/temp/retour.xml 134 octets sha256 0963fc788bf0c7e94a68a69fbca983f22bc92eb5b9cff24f462a76910d512161
