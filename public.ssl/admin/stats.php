@@ -1,5 +1,7 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\HTMLLayout;
@@ -20,7 +22,7 @@ use S2lowLegacy\Model\HeliosTransactionsSQL;
 $initData = $initialisation->doInit();
 $moduleData = $initialisation->initModule($initData, Initialisation::MODULENAMEHELIOS);
 
-if ($initData->userInfo['role'] != 'SADM') {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     $_SESSION['error'] = 'Super admin only !';
     header('Location: ' . Helpers::getLink('connexion-status'));
     exit();

@@ -26,7 +26,7 @@ $zeMod = new Module();
 $modules = $zeMod->getModulesList("ORDER BY id ASC");
 $statusList = $zeMod->get("statusTypes");
 
-if ($me->isGroupAdminOrSuper() && $api) {
+if (LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::GroupOrSuperAdmin) && $api) {
     $jsonOutput->retrictAndDisplay($modules, array('id','name','description'));
     exit;
 }

@@ -90,7 +90,7 @@ if ($new_id) {
     $mod = true;
 }
 
-if (! $me->isSuper() && $mod) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin) && $mod) {
     if ($id) {
         $canUserEdit = $me->canEditUser($id);
     } else {

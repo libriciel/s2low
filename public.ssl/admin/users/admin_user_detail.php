@@ -32,7 +32,7 @@ $him = new User();
 $him->setId($id);
 $him->init();
 
-if (! $me->isSuper()  && ! $me->canEditUser($id)) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin) && ! $me->canEditUser($id)) {
     $jsonOutput->displayErrorAndExit("Impossible de d'accéder à cet utilisateur. Accés refusé.");
 }
 

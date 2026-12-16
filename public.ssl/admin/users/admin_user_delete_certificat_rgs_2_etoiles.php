@@ -1,5 +1,8 @@
 <?php
 
+use S2low\Security\Voter\AdministrationAttribute;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\User;
@@ -29,7 +32,7 @@ if (! $me->authenticate()) {
     exitOrDisplayError($api, "Échec de l'authentification", \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->getLink("connexion-status"));
 }
 
-if (! $me->isAnyAdmin()) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::AnyAdmin)) {
     exitOrDisplayError($api, "Accès refusé", WEBSITE_SSL);
 }
 

@@ -1,6 +1,7 @@
 <?php
 
-use S2lowLegacy\Class\Droit;
+use S2low\Security\Voter\AdministrationAttribute;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Initialisation;
@@ -13,13 +14,12 @@ use S2lowLegacy\Model\GroupSQL;
 /** @var  SirenFactory $sirenFactory */
 /** @var Initialisation $initialisation */
 /** @var SQLQuery $sqlQuery */
-/** @var Droit $droit */
-[$sirenFactory,$initialisation,$sqlQuery, $droit ] = LegacyObjectsManager::getLegacyObjectInstancier()
-    ->getArray([SirenFactory::class,Initialisation::class, SQLQuery::class, Droit::class]);
+[$sirenFactory,$initialisation,$sqlQuery ] = LegacyObjectsManager::getLegacyObjectInstancier()
+    ->getArray([SirenFactory::class,Initialisation::class, SQLQuery::class]);
 
 $initData = $initialisation->doInit();
 
-if (! $droit->isSuperAdmin($initData->userInfo)) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     header('Location: index.php');
     exit;
 }
