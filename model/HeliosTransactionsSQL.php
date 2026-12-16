@@ -9,30 +9,6 @@ use S2lowLegacy\Lib\SQL;
 
 class HeliosTransactionsSQL extends SQL implements FileDataProvider
 {
-    public const ERREUR = -1;
-    public const ANNULE = 0;
-    public const POSTE = 1;
-    public const ATTENTE = 2;
-    public const TRANSMIS = 3;
-    public const ACQUITTE = 4;
-    public const VALIDE = 5;
-    public const REFUSE = 6;
-    public const EN_TRAITEMENT = 7;
-    public const INFORMATION_DISPONIBLE = 8;
-
-    public const ENVOYE_AU_SAE = 9;
-    public const ACCEPTE_SAE = 10;
-    public const REFUSE_SAE = 11;
-    public const ATTENTE_POSTEE = 14;
-    public const ATTENTE_SIGNEE = 13;
-
-    public const STATUS_EN_ATTENTE_TRANMISSION_SAE = 19;
-    public const STATUS_ERREUR_LORS_DE_L_ENVOI_SAE = 20;
-
-    public const DETRUITE = 22;
-
-    public const TRANSMIS_SANS_ACK = 24;
-
     private const SEND_WARNING_AFTER_SECOND = 172800;
 
     private const WORKFLOW_MESSAGE_MAX_LENGTH = 512;

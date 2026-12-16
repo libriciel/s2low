@@ -1,0 +1,8 @@
+class/helios/HeliosTransactionsListe.php sql-comparaison 8
+class/helios/HeliosVerificationSAE.php updateStatus 2
+model/HeliosTransactionsSQL.php sql-comparaison 7
+public.ssl/modules/helios/class/HeliosTransaction.class.php sql-comparaison 1
+public.ssl/modules/helios/class/HeliosTransactionWorkflow.class.php sql-comparaison 1
+public.ssl/modules/helios/helios_stats_transaction.php sql-comparaison 1
+public.ssl/modules/helios/helios_transac_set_error.php updateStatus 1
+script/helios/helios_admin_transac_export.php sql-comparaison 1
