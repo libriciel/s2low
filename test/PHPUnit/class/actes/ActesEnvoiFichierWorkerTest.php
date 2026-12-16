@@ -11,7 +11,7 @@ use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
 use S2lowLegacy\Class\actes\ActesEnvoiFichierWorker;
 use S2lowLegacy\Class\actes\ActesFileSender;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesTransmissionWindowsSQL;
 use S2lowLegacy\Class\RecoverableException;
@@ -48,7 +48,7 @@ class ActesEnvoiFichierWorkerTest extends S2lowTestCase
     public function testEnvoiUneEnveloppe()
     {
         $transaction_id = $this->createTransaction(
-            ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION,
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value,
             __DIR__ . '/../../fixtures/ok/SLO-EACT--214502494--20170717-5.tar.gz'
         );
         $actesTransactionsSQL = self::getContainer()->get(ActesTransactionsSQL::class);
@@ -59,9 +59,9 @@ class ActesEnvoiFichierWorkerTest extends S2lowTestCase
         $actesEnvoiFichierController->work($transaction_info['envelope_id']);
 
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        static::assertSame(ActesStatusSQL::STATUS_TRANSMIS, $transaction_info['last_status_id']);
+        static::assertSame(ActesStatus::TRANSMIS->value, $transaction_info['last_status_id']);
         $lastTransactionWorkflowInfo = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        static::assertSame(ActesStatusSQL::STATUS_TRANSMIS, $lastTransactionWorkflowInfo['status_id']);
+        static::assertSame(ActesStatus::TRANSMIS->value, $lastTransactionWorkflowInfo['status_id']);
         static::assertSame(
             'Transmis au MI',
             $lastTransactionWorkflowInfo['message']
@@ -77,7 +77,7 @@ class ActesEnvoiFichierWorkerTest extends S2lowTestCase
     public function testEnvoiUneEnveloppeMauvaisEtat()
     {
         $transaction_id = $this->createTransaction(
-            ActesStatusSQL::STATUS_TRANSMIS,
+            ActesStatus::TRANSMIS->value,
             __DIR__ . '/../../fixtures/ok/SLO-EACT--214502494--20170717-5.tar.gz'
         );
 
@@ -92,9 +92,9 @@ class ActesEnvoiFichierWorkerTest extends S2lowTestCase
 
 
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        static::assertSame(ActesStatusSQL::STATUS_TRANSMIS, $transaction_info['last_status_id']);
+        static::assertSame(ActesStatus::TRANSMIS->value, $transaction_info['last_status_id']);
         $lastTransactionWorkflowInfo = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        static::assertSame(ActesStatusSQL::STATUS_TRANSMIS, $lastTransactionWorkflowInfo['status_id']);
+        static::assertSame(ActesStatus::TRANSMIS->value, $lastTransactionWorkflowInfo['status_id']);
         static::assertSame(
             'Creation',
             $lastTransactionWorkflowInfo['message']
@@ -111,7 +111,7 @@ class ActesEnvoiFichierWorkerTest extends S2lowTestCase
     public function testEnvoiUneEnveloppeFailed()
     {
         $transaction_id = $this->createTransaction(
-            ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION,
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value,
             __DIR__ . '/../../fixtures/ok/SLO-EACT--214502494--20170717-5.tar.gz'
         );
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
@@ -129,7 +129,7 @@ class ActesEnvoiFichierWorkerTest extends S2lowTestCase
         $actesEnvoiFichierWorker->work($transaction_info['envelope_id']);
 
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        static::assertSame(ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, $transaction_info['last_status_id']);
+        static::assertSame(ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, $transaction_info['last_status_id']);
 
         self::assertTrue(
             $this->testHandler->hasRecordThatMatches(

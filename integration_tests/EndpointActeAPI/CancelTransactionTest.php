@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class CancelTransactionTest extends S2lowIntegrationTestCase
@@ -42,7 +42,7 @@ class CancelTransactionTest extends S2lowIntegrationTestCase
         $client = $this->client;
 
         if ($isRealTransactionId) {
-            $transactionId = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+            $transactionId = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         } else {
             $transactionId = 23664;
         }

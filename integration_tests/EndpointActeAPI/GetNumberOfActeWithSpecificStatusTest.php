@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class GetNumberOfActeWithSpecificStatusTest extends S2lowIntegrationTestCase
@@ -28,11 +28,11 @@ class GetNumberOfActeWithSpecificStatusTest extends S2lowIntegrationTestCase
     protected function statusProvider(): array
     {
         return [
-            [ActesStatusSQL::STATUS_TRANSMIS, 0],
-            [ActesStatusSQL::STATUS_POSTE, 1],
-            [ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, 2],
-            [ActesStatusSQL::STATUS_EN_ATTENTE_D_ETRE_POSTE, 10],
-            [ActesStatusSQL::STATUS_EN_ERREUR, 10],
+            [ActesStatus::TRANSMIS->value, 0],
+            [ActesStatus::POSTE->value, 1],
+            [ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, 2],
+            [ActesStatus::EN_ATTENTE_D_ETRE_POSTEE->value, 10],
+            [ActesStatus::ERREUR->value, 10],
         ];
     }
 

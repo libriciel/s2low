@@ -1,7 +1,7 @@
 <?php
 
 use Monolog\Level;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesVerifSaeWorker;
 use S2lowLegacy\Class\CurlWrapper;
@@ -17,7 +17,7 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
     public function testGetAllId()
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ENVOYE_AU_SAE);
+        $transaction_id = $this->createTransaction(ActesStatus::ENVOYE_AU_SAE->value);
         $actesVerifSaeWorker = $this->getObjectInstancier()->get(ActesVerifSaeWorker::class);
 
         $this->assertEquals([$transaction_id], $actesVerifSaeWorker->getAllId());
@@ -59,7 +59,7 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
         $this->getObjectInstancier()->set(CurlWrapperFactory::class, $curlWrapperFactory);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ENVOYE_AU_SAE);
+        $transaction_id = $this->createTransaction(ActesStatus::ENVOYE_AU_SAE->value);
 
         $actesVerifSaeWorker = $this->getActesVerifSaeWorker();
 
@@ -82,10 +82,10 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
             "https://asalae.demonstrations.libriciel.fr/archives/viewByArchiveIdentifier/89",
             $transaction_info['archive_url']
         );
-        $this->assertEquals(ActesStatusSQL::STATUS_ARCHIVE_PAR_LE_SAE, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ARCHIVE_PAR_LE_SAE->value, $transaction_info['last_status_id']);
 
         $last_status_info = $actesTransactionSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_ARCHIVE_PAR_LE_SAE, $last_status_info['status_id']);
+        $this->assertEquals(ActesStatus::ARCHIVE_PAR_LE_SAE->value, $last_status_info['status_id']);
         $this->assertEquals($exepected_message, $last_status_info['message']);
         $this->assertEquals(
             file_get_contents(__DIR__ . "/fixtures/reply.xml"),
@@ -125,7 +125,7 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
         $this->getObjectInstancier()->set(CurlWrapperFactory::class, $curlWrapperFactory);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ENVOYE_AU_SAE);
+        $transaction_id = $this->createTransaction(ActesStatus::ENVOYE_AU_SAE->value);
 
         $actesVerifSaeWorker = $this->getActesVerifSaeWorker();
 
@@ -142,10 +142,10 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
         $transaction_info = $actesTransactionSQL->getInfo($transaction_id);
 
-        $this->assertEquals(ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value, $transaction_info['last_status_id']);
 
         $last_status_info = $actesTransactionSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE, $last_status_info['status_id']);
+        $this->assertEquals(ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value, $last_status_info['status_id']);
         $this->assertEquals($exepected_message, $last_status_info['message']);
     }
 
@@ -184,7 +184,7 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
         $this->getObjectInstancier()->set(CurlWrapperFactory::class, $curlWrapperFactory);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ENVOYE_AU_SAE);
+        $transaction_id = $this->createTransaction(ActesStatus::ENVOYE_AU_SAE->value);
 
         $actesVerifSaeWorker = $this->getActesVerifSaeWorker();
 
@@ -201,10 +201,10 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
         $transaction_info = $actesTransactionSQL->getInfo($transaction_id);
 
-        $this->assertEquals(ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value, $transaction_info['last_status_id']);
 
         $last_status_info = $actesTransactionSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE, $last_status_info['status_id']);
+        $this->assertEquals(ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value, $last_status_info['status_id']);
         $this->assertEquals($exepected_message, $last_status_info['message']);
         $this->assertEquals(
             file_get_contents(__DIR__ . "/fixtures/reply-refus-sae.xml"),
@@ -244,7 +244,7 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
         $this->getObjectInstancier()->set(CurlWrapperFactory::class, $curlWrapperFactory);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ENVOYE_AU_SAE);
+        $transaction_id = $this->createTransaction(ActesStatus::ENVOYE_AU_SAE->value);
 
         $actesVerifSaeWorker = $this->getActesVerifSaeWorker();
 
@@ -264,7 +264,7 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
         $transaction_info = $actesTransactionSQL->getInfo($transaction_id);
 
-        $this->assertEquals(ActesStatusSQL::STATUS_ENVOYE_AU_SAE, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ENVOYE_AU_SAE->value, $transaction_info['last_status_id']);
     }
 
     /**
@@ -292,7 +292,7 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
         $this->getObjectInstancier()->set(CurlWrapperFactory::class, $curlWrapperFactory);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ENVOYE_AU_SAE);
+        $transaction_id = $this->createTransaction(ActesStatus::ENVOYE_AU_SAE->value);
 
         $actesVerifSaeWorker = $this->getActesVerifSaeWorker();
 
@@ -309,7 +309,7 @@ class ActesVerifSaeWorkerTest extends S2lowTestCase
 
         $transaction_info = $actesTransactionSQL->getInfo($transaction_id);
 
-        $this->assertEquals(ActesStatusSQL::STATUS_ENVOYE_AU_SAE, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ENVOYE_AU_SAE->value, $transaction_info['last_status_id']);
     }
 
     private function createTransaction($status)

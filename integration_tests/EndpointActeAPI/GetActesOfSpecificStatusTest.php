@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class GetActesOfSpecificStatusTest extends S2lowIntegrationTestCase
@@ -77,13 +77,13 @@ class GetActesOfSpecificStatusTest extends S2lowIntegrationTestCase
     public function testShouldReturnOk($data): void
     {
         $client = $this->client;
-        $this->createTransaction(ActesStatusSQL::STATUS_VALIDE);
+        $this->createTransaction(ActesStatus::VALIDE->value);
 
         for ($i = $data['nbTransactionToCreate']; $i > 0; $i--) {
-            $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+            $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         }
 
-        $statusId = ActesStatusSQL::STATUS_ACQUITTEMENT_RECU;
+        $statusId = ActesStatus::ACQUITTEMENT_RECU->value;
 
         $_GET['status_id'] = $statusId;
         $_GET['offset'] = $data['offset'];

@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class CloseTransactionTest extends S2lowIntegrationTestCase
@@ -48,7 +48,7 @@ class CloseTransactionTest extends S2lowIntegrationTestCase
      */
     public function testShouldReturnOk($status, $responseMsg): void
     {
-        $transactionId = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transactionId = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
 
         $api = 1;
         $_POST['api'] = $api;

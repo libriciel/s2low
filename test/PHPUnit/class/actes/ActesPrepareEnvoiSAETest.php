@@ -4,7 +4,7 @@ use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2lowLegacy\Class\actes\ActesPrepareEnvoiSAE;
 use S2lowLegacy\Class\actes\ActesPrepareSaeWorker;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\AuthoritySQL;
@@ -87,7 +87,7 @@ class ActesPrepareEnvoiSAETest extends S2lowIntegrationTestCase
         self::getContainer()->get(ActesPrepareSaeWorker::class)->work($transaction_id);
 
         $this->assertSame(
-            ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
             $this->getActesTransactionsSQL()->getInfo($transaction_id)['last_status_id']
         );
     }

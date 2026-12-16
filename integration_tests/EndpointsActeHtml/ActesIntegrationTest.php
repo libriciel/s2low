@@ -9,7 +9,7 @@ use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\ModulePermission;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Database;
 
@@ -131,8 +131,8 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         $client = $this->client;
         $this->setUserWithRole(UserRole::SuperAdministrateur);
 
-        $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
-        $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
+        $this->createTransaction(ActesStatus::TRANSMIS->value);
+        $this->createTransaction(ActesStatus::POSTE->value);
 
         $crawler = $client->request('GET', 'modules/actes/actes_stats.php');
 
@@ -156,7 +156,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         $client = $this->client;
         $this->setUserWithRole(UserRole::SuperAdministrateur);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transaction_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
 
         $_POST['id'] = $transaction_id;
         $client->request('GET', 'modules/actes/actes_transac_archiver.php');
@@ -175,7 +175,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         $client = $this->client;
         $this->setUserWithRole(UserRole::SuperAdministrateur);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transaction_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         $_GET['id'] = $transaction_id;
 
         $crawler = $client->request('GET', 'modules/actes/actes_transac_get_ARActe.php');
@@ -194,7 +194,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         $client = $this->client;
         $this->setUserWithRole(UserRole::SuperAdministrateur);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transaction_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         $_POST['id'] = $transaction_id;
 
         $crawler = $client->request('GET', 'modules/actes/actes_transac_rolback_attente.php');
@@ -204,7 +204,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         );
         static::assertResponseIsSuccessful();       // Aucune erreur lors de la requête
         static::assertSame(
-            ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION,
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value,
             $this->actesTransactionsSQL->getLastStatusInfo($transaction_id)['status_id'],
         );
     }
@@ -217,7 +217,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         $client = $this->client;
         $this->setUserWithRole(UserRole::SuperAdministrateur);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transaction_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         $_POST['id'] = $transaction_id;
 
         $crawler = $client->request('GET', 'modules/actes/actes_transac_set_error.php');
@@ -227,7 +227,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         );
         static::assertResponseIsSuccessful();       // Aucune erreur lors de la requête
         static::assertSame(
-            ActesStatusSQL::STATUS_EN_ERREUR,
+            ActesStatus::ERREUR->value,
             $this->actesTransactionsSQL->getLastStatusInfo($transaction_id)['status_id'],
         );
     }
@@ -240,7 +240,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         $client = $this->client;
         $this->setUserWithRole(UserRole::SuperAdministrateur);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transaction_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         $_GET['id'] = $transaction_id;
 
         $crawler = $client->request('GET', 'modules/actes/actes_transac_show.php');
@@ -258,7 +258,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
     {
         $client = $this->client;
         $this->setUserWithRole(UserRole::SuperAdministrateur);
-        $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
 
         $crawler = $client->request('GET', 'modules/actes/index.php');
         static::assertMatchesRegularExpression(
@@ -280,7 +280,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         $client = $this->client;
         $this->setUserWithRole(UserRole::SuperAdministrateur);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transaction_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         $_POST['id'] = $transaction_id;
         $_POST['status'] = 'sae';
 
@@ -294,7 +294,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
 
     public function testActesTransacRepondreShowsFormForOwnTransaction(): void
     {
-        $transactionId = $this->createTransactionOfType(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, 3);
+        $transactionId = $this->createTransactionOfType(ActesStatus::ACQUITTEMENT_RECU->value, 3);
         $this->sqlQuery->query("INSERT INTO actes_type_pj (nature_id, code, libelle) VALUES (3, '99_AU', 'Autre')");
         $this->setUserWithRole(UserRole::Utilisateur);
         $_GET['id'] = $transactionId;
@@ -308,7 +308,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
     {
         $userOfAnotherAuthority = 51;
         $transactionId = $this->createTransactionOfType(
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             3,
             '',
             '2017-07-01',
@@ -331,7 +331,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
     public function testActesTransacNotifyAcceptsOwnTransaction(): void
     {
         $transactionId = $this->createTransaction(
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             __DIR__ . '/../fixtures/abc-TACT--123456789--20250313-0.tar.gz'
         );
         $this->setUserWithRole(UserRole::Utilisateur);
@@ -353,7 +353,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
     {
         $userOfAnotherAuthority = 51;
         $transactionId = $this->createTransaction(
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             __DIR__ . '/../fixtures/abc-TACT--123456789--20250313-0.tar.gz',
             '2017-07-01',
             '2017-07-01',
@@ -389,7 +389,7 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         ModulePermission $permission
     ): void {
         $transactionId = $this->createTransaction(
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             __DIR__ . '/../fixtures/abc-TACT--123456789--20250313-0.tar.gz'
         );
         $this->setUserWithRole($role);

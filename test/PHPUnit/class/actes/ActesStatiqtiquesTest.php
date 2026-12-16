@@ -2,7 +2,7 @@
 
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
 use S2lowLegacy\Class\actes\ActesStatistiques;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class ActesStatiqtiquesTest extends S2lowTestCase
@@ -49,7 +49,7 @@ class ActesStatiqtiquesTest extends S2lowTestCase
             self::getContainer()->get(ActesEnvelopeSQL::class),
         );
         $actesCreator->createTransaction(
-            ActesStatusSQL::STATUS_POSTE,
+            ActesStatus::POSTE->value,
             null,
             ""
         );
@@ -95,12 +95,12 @@ class ActesStatiqtiquesTest extends S2lowTestCase
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
 
         $transaction_id = $actesCreator->createTransaction(
-            ActesStatusSQL::STATUS_POSTE,
+            ActesStatus::POSTE->value,
             null,
             ""
         );
 
-        $actesTransactionsSQL->updateStatus($transaction_id, ActesStatusSQL::STATUS_TRANSMIS, "");
+        $actesTransactionsSQL->updateStatus($transaction_id, ActesStatus::TRANSMIS->value, "");
 
         $infos = $actesStatistiques->getInfo();
 
@@ -144,12 +144,12 @@ class ActesStatiqtiquesTest extends S2lowTestCase
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
 
         $transaction_id = $actesCreator->createTransaction(
-            ActesStatusSQL::STATUS_POSTE,
+            ActesStatus::POSTE->value,
             null,
             ""
         );
 
-        $actesTransactionsSQL->updateStatus($transaction_id, ActesStatusSQL::STATUS_TRANSMIS, "");
+        $actesTransactionsSQL->updateStatus($transaction_id, ActesStatus::TRANSMIS->value, "");
 
         $infos = $actesStatistiques->getInfo();
 
@@ -193,12 +193,12 @@ class ActesStatiqtiquesTest extends S2lowTestCase
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
 
         $transaction_id = $actesCreator->createTransaction(
-            ActesStatusSQL::STATUS_POSTE,
+            ActesStatus::POSTE->value,
             null,
             ""
         );
 
-        $actesTransactionsSQL->updateStatus($transaction_id, ActesStatusSQL::STATUS_TRANSMIS, "");
+        $actesTransactionsSQL->updateStatus($transaction_id, ActesStatus::TRANSMIS->value, "");
 
         $infos = $actesStatistiques->getInfo();
 
@@ -261,7 +261,7 @@ class ActesStatiqtiquesTest extends S2lowTestCase
             self::getContainer()->get(ActesTransactionsSQL::class),
             self::getContainer()->get(ActesEnvelopeSQL::class),
         );
-        $transactionId = $actesCreator->createTransaction(ActesStatusSQL::STATUS_POSTE, null, "");
-        self::getContainer()->get(ActesTransactionsSQL::class)->updateStatus($transactionId, ActesStatusSQL::STATUS_TRANSMIS, "");
+        $transactionId = $actesCreator->createTransaction(ActesStatus::POSTE->value, null, "");
+        self::getContainer()->get(ActesTransactionsSQL::class)->updateStatus($transactionId, ActesStatus::TRANSMIS->value, "");
     }
 }

@@ -4,7 +4,7 @@ use Monolog\Level;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2lowLegacy\Class\actes\ActesExport;
 use S2lowLegacy\Class\actes\ActesIncludedFileSQL;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActeTamponne;
 use S2lowLegacy\Class\TmpFolder;
@@ -39,7 +39,7 @@ class ActesExportTest extends S2lowTestCase
     public function testExport()
     {
         $transaction_id = $this->createTransaction(
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             self::ENVELOPPE_TEST_PATH
         );
 
@@ -48,7 +48,7 @@ class ActesExportTest extends S2lowTestCase
             $sql,
             self::XML_TEST,
             $transaction_id,
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU
+            ActesStatus::ACQUITTEMENT_RECU->value
         );
 
         $actesTransactionsSQL = self::getContainer()->get(ActesTransactionsSQL::class);

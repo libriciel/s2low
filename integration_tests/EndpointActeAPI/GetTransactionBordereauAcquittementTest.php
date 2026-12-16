@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class GetTransactionBordereauAcquittementTest extends S2lowIntegrationTestCase
@@ -27,7 +27,7 @@ class GetTransactionBordereauAcquittementTest extends S2lowIntegrationTestCase
 
     public function testShouldReturnOk(): void
     {
-        $transactionId = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transactionId = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
 
         $_GET['trans_id'] = $transactionId;
 

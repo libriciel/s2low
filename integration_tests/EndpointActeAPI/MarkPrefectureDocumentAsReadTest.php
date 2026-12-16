@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class MarkPrefectureDocumentAsReadTest extends S2lowIntegrationTestCase
@@ -29,7 +29,7 @@ class MarkPrefectureDocumentAsReadTest extends S2lowIntegrationTestCase
     public function testShouldReturnOk(): void
     {
         $transactionId = $this->createTransactionOfType(
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             self::DEMANDE_PIECES_COMPLEMENTAIRES
         );
 

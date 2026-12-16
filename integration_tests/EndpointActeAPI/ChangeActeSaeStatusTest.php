@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class ChangeActeSaeStatusTest extends S2lowIntegrationTestCase
@@ -30,48 +30,48 @@ class ChangeActeSaeStatusTest extends S2lowIntegrationTestCase
         return [
             [
                 UserRole::Archiviste,
-                ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
-                ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+                ActesStatus::ACQUITTEMENT_RECU->value,
+                ActesStatus::ENVOYE_AU_SAE->value,
                 'status',
                 'ok',
                 200
             ],
             [
                 UserRole::Archiviste,
-                ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
-                ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE,
+                ActesStatus::ACQUITTEMENT_RECU->value,
+                ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value,
                 'status',
                 'ok',
                 200
             ],
             [
                 UserRole::Archiviste,
-                ActesStatusSQL::STATUS_VALIDE,
-                ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+                ActesStatus::VALIDE->value,
+                ActesStatus::ENVOYE_AU_SAE->value,
                 'status',
                 'ok',
                 200
             ],
             [
                 UserRole::Archiviste,
-                ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
-                ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+                ActesStatus::ENVOYE_AU_SAE->value,
+                ActesStatus::ENVOYE_AU_SAE->value,
                 'error',
                 'Transition entre deux status identiques (12) impossible',
                 400
             ],
             [
                 UserRole::Utilisateur,
-                ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
-                ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+                ActesStatus::ACQUITTEMENT_RECU->value,
+                ActesStatus::ENVOYE_AU_SAE->value,
                 'error',
                 'L\'utilisateur n\'est pas archiviste',
                 400
             ],
             [
                 UserRole::Archiviste,
-                ActesStatusSQL::STATUS_VALIDE,
-                ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+                ActesStatus::VALIDE->value,
+                ActesStatus::ACQUITTEMENT_RECU->value,
                 'error',
                 'Transition vers le statut 4 impossible',
                 400

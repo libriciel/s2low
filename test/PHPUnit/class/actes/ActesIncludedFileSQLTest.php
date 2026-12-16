@@ -3,7 +3,7 @@
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
 use S2lowLegacy\Class\actes\ActesIncludedFileSQL;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class ActesIncludedFileSQLTest extends S2lowTestCase
@@ -20,7 +20,7 @@ class ActesIncludedFileSQLTest extends S2lowTestCase
 
         $transaction_id  = $this->getObjectInstancier()->get(ActesTransactionsSQL::class)->create(
             $envelope_id,
-            ActesStatusSQL::STATUS_POSTE,
+            ActesStatus::POSTE->value,
             1,
             1
         );
@@ -44,7 +44,7 @@ class ActesIncludedFileSQLTest extends S2lowTestCase
     public function testGetSendFile()
     {
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
+        $transaction_id = $this->createTransaction(ActesStatus::POSTE->value);
 
         $actesTransactionSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
 

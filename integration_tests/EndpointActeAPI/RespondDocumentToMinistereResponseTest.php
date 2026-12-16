@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
@@ -64,7 +64,7 @@ class RespondDocumentToMinistereResponseTest extends S2lowIntegrationTestCase
      */
     public function testShouldAcceptDocument($data): void
     {
-        $transactionId = $this->createTransactionOfType(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, 2);
+        $transactionId = $this->createTransactionOfType(ActesStatus::ACQUITTEMENT_RECU->value, 2);
 
         $api = 1;
         $typeEnvoie = $data['typeEnvoi'];
@@ -126,7 +126,7 @@ class RespondDocumentToMinistereResponseTest extends S2lowIntegrationTestCase
     public function testRefusesTypeEnvoieWithPath(): void
     {
         $escapedDir = sys_get_temp_dir() . '/s2low_audit_' . bin2hex(random_bytes(8));
-        $transactionId = $this->createTransactionOfType(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, 3);
+        $transactionId = $this->createTransactionOfType(ActesStatus::ACQUITTEMENT_RECU->value, 3);
         $filePath = __DIR__ . '/../fixtures/PDFTest.pdf';
         $postedData = [
             'api' => 1,
@@ -168,7 +168,7 @@ class RespondDocumentToMinistereResponseTest extends S2lowIntegrationTestCase
     public function testRefusesToRespondToDocumentOfAnotherAuthority(): void
     {
         $userOfAnotherAuthority = 51;
-        $transactionId = $this->createTransactionOfType(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, 2, '', '2017-07-01', '2017-07-01', $userOfAnotherAuthority);
+        $transactionId = $this->createTransactionOfType(ActesStatus::ACQUITTEMENT_RECU->value, 2, '', '2017-07-01', '2017-07-01', $userOfAnotherAuthority);
         $filePath = __DIR__ . '/../fixtures/PDFTest.pdf';
         $postedData = ['api' => 1, 'id' => $transactionId, 'type_envoie' => 3, 'type_acte' => '12345', 'type_pj' => '12345', 'nature_code' => '3'];
         $_POST = $postedData;

@@ -1,7 +1,7 @@
 <?php
 
 use S2lowLegacy\Class\actes\ActesPrepareSaeWorker;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Model\PastellProperties;
 use S2lowLegacy\Model\PastellPropertiesSQL;
@@ -16,7 +16,7 @@ class ActesPrepareSaeWorkerTest extends S2lowTestCase
     public function testgetAllId()
     {
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transaction_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
 
         $actesPrepareSaeWorker = $this->getObjectInstancier()->get(ActesPrepareSaeWorker::class);
 
@@ -28,7 +28,7 @@ class ActesPrepareSaeWorkerTest extends S2lowTestCase
         $actesTransactionSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $wf_info = $actesTransactionSQL->getLastTransactionWorkflowInfo($transaction_id);
 
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE, $wf_info['status_id']);
+        $this->assertEquals(ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value, $wf_info['status_id']);
 
 
         $this->assertEquals(ActesPrepareSaeWorker::QUEUE_NAME, $actesPrepareSaeWorker->getQueueName());
@@ -51,7 +51,7 @@ class ActesPrepareSaeWorkerTest extends S2lowTestCase
         $transaction_id = $this->getSQLQuery()->queryOne($sql, $envelope_id, $status, 1, 1, 42, 1);
 
         $actesTransactionSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
-        $wd_id = $actesTransactionSQL->updateStatus($transaction_id, ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, "test");
+        $wd_id = $actesTransactionSQL->updateStatus($transaction_id, ActesStatus::ACQUITTEMENT_RECU->value, "test");
 
         $this->getSQLQuery()->query("UPDATE actes_transactions_workflow SET date=? WHERE id=?", "2011-02-18", $wd_id);
 

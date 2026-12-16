@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointsActeHtml;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\LegacyObjectsManager;
 
@@ -30,7 +30,7 @@ class DeleteTransaction extends S2lowIntegrationTestCase
     {
         $client = $this->getAuthenticatedClientWithUserLoggedAs(UserRole::SuperAdministrateur);
 
-        $transactionId = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transactionId = $this->createTransaction(ActesStatus::TRANSMIS->value);
 
         $_POST['id'] = $transactionId;
         $client->request('GET', 'modules/actes/actes_transac_delete.php');
