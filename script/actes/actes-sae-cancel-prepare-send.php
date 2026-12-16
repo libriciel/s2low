@@ -1,7 +1,7 @@
 <?php
 
 use S2lowLegacy\Class\actes\ActesEnvoiSaeWorker;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\WorkerScript;
 use S2lowLegacy\Lib\ObjectInstancier;
@@ -20,7 +20,7 @@ $authority_id = $argv[1];
 
 $actesTransactionsSQL = $objectInstancier->get(ActesTransactionsSQL::class);
 
-$transaction_list = $actesTransactionsSQL->getListByStatusAndAuthority(ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE, $authority_id, 0, 100000);
+$transaction_list = $actesTransactionsSQL->getListByStatusAndAuthority(ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value, $authority_id, 0, 100000);
 
 
 echo count($transaction_list) . " transactions à abandonnées\n";
@@ -30,7 +30,7 @@ foreach ($transaction_list as $transaction_info) {
     echo $message . "\n";
     $actesTransactionsSQL->updateStatus(
         $id,
-        ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
+        ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
         $message
     );
 }
