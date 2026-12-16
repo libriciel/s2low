@@ -9,8 +9,8 @@ class/MenuHTML.php isGroupAdmin 1
 class/Module.php canAccess 1
 class/Module.php isSuper 1
 class/User.php isAnyAdmin 1
-class/User.php isArchivist 2
-class/User.php isAuthorityAdmin 2
+class/User.php isArchivist 1
+class/User.php isAuthorityAdmin 1
 class/User.php isGroupAdmin 2
 class/User.php isGroupAdminOrSuper 4
 class/User.php isGroupOrSuperAdmin 1

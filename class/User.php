@@ -278,27 +278,9 @@ class User extends DataObject
     }
 
 
-    public function isAuthorityAdminFor(int $authority_id)
-    {
-        return $this->isAuthorityAdmin() && $this->authority_id === $authority_id;
-    }
-
     public function isArchivist(): bool
     {
         return $this->getRoleEnum()?->isArchivist() ?? false;
-    }
-
-    public function archivistCanAccess(array|bool $transaction_info): bool
-    {
-        if (!isset($transaction_info['authority_id'])) {
-            return false;
-        }
-        return $this->get('authority_id') === $transaction_info['authority_id'];
-    }
-
-    public function isArchivistFor(int $authority_id): bool
-    {
-        return $this->isArchivist() && $this->authority_id === $authority_id;
     }
 
     public function canAccessHeliosOf(int $authority_id): bool
@@ -327,20 +309,6 @@ class User extends DataObject
             return LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(UserAttribute::Edit, $editedUser);
         } else {
             $this->errorMsg = "User::canEditUser - erreur de résultat requête base de données";
-            return false;
-        }
-    }
-
-  /**
-   * \brief Méthode qui détermine si l'utilisateur courant à les droits pour concéder des droits sur un module
-   * \param $name chaine : Nom du module
-   * \return true si l'utilisateur peut concéder, false sinon
-  */
-    public function canGrantModule($name)
-    {
-        if (strcmp($this->getPerm($name), "GRANT") == 0) {
-            return true;
-        } else {
             return false;
         }
     }
