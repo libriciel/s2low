@@ -7,4 +7,5 @@ namespace S2low\Security\Voter;
 enum GroupAttribute
 {
     case Administer;
+    case AdministerModule;
 }

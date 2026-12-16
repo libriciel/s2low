@@ -1,6 +1,8 @@
 <?php
 
 use S2low\Enum\AdministeredModule;
+use S2low\Security\Voter\GroupAttribute;
+use S2low\Security\Voter\GroupModules;
 use S2lowLegacy\Class\actes\ActesStatistiques;
 use S2lowLegacy\Class\Droit;
 use S2lowLegacy\Class\HTMLLayout;
@@ -9,6 +11,7 @@ use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\MenuHTML;
 use S2lowLegacy\Class\S2lowRedirect;
 use S2lowLegacy\Model\GroupSQL;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var Initialisation $initialisation */
 /** @var ActesStatistiques $actesStatistiques */
@@ -25,7 +28,8 @@ if ($droit->isSuperAdmin($initData->userInfo)) {
     $title .= " pour l'ensemble des collectivités";
 } elseif ($droit->isGroupAdmin($initData->userInfo)) {
     $groupId = (int)$initData->userInfo['authority_group_id'];
-    if (! $groupSQL->administers($groupId, AdministeredModule::ACTES)) {
+    $groupModules = new GroupModules($groupId, AdministeredModule::ACTES, $groupSQL->getAdministeredModules($groupId));
+    if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(GroupAttribute::AdministerModule, $groupModules)) {
         $s2lowRedirect->redirect('/', 'Accès refusé');
     }
     $title .= 'pour le groupe ' . $groupSQL->getInfo($groupId)['name'];

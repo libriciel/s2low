@@ -1,5 +1,7 @@
 <?php
 
+use S2low\Security\Voter\BatchAttribute;
+use S2low\Security\Voter\BatchScope;
 use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesClassificationCodesSQL;
@@ -180,10 +182,7 @@ if (isset($batchFileId) && is_numeric($batchFileId)) {
             $owner->init();
 
             // Vérification des permissions sur le lot
-            if (
-                ($me->isAuthorityAdmin() && $me->get("authority_id") == $owner->get("authority_id")) ||
-                ($me->getId() == $owner->getId())
-            ) {
+            if ($authorizationChecker->isGranted(BatchAttribute::ProcessFile, new BatchScope($owner->getId(), $owner->get("authority_id")))) {
                 $batchMode = true;
                 $extraRedirect = "?batchfile=" . $zeBatchFile->getId();
             }

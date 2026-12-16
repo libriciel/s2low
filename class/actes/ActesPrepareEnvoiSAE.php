@@ -3,6 +3,10 @@
 namespace S2lowLegacy\Class\actes;
 
 use Psr\Log\LoggerInterface;
+use S2low\Enum\UserRole;
+use S2low\Security\Voter\ArchiveRequester;
+use S2low\Security\Voter\ArchiveSendingRule;
+use S2low\Security\Voter\TransactionToArchive;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Class\WorkerScript;
 use Exception;
@@ -25,7 +29,8 @@ class ActesPrepareEnvoiSAE
         LoggerInterface $logger,
         AuthoritySQL $authoritySQL,
         WorkerScript $workerScript,
-        UserSQL $userSQL
+        UserSQL $userSQL,
+        private readonly ArchiveSendingRule $archiveSendingRule,
     ) {
         $this->actesTransactionsSQL = $actesTransactionsSQL;
         $this->logger = $logger;
@@ -91,21 +96,20 @@ class ActesPrepareEnvoiSAE
         if (! $transactionsInfo) {
             throw new UnrecoverableException("Impossible de d'envoyer la transaction");
         }
-        if ($transactionsInfo['user_id'] == $user_id) {
+        $transaction = new TransactionToArchive(
+            isset($transactionsInfo['user_id']) ? (int)$transactionsInfo['user_id'] : null,
+            isset($transactionsInfo[ActesTransactionsSQL::AUTHORITY_ID]) ? (int)$transactionsInfo[ActesTransactionsSQL::AUTHORITY_ID] : null
+        );
+        if ($transaction->isAuthoredBy((int)$user_id)) {
             return true;
         }
-        $transactionsInfo[ActesTransactionsSQL::AUTHORITY_ID];
         $user_info = $this->userSQL->getInfo($user_id);
-
-        if ($user_info['role'] == 'SADM') {
-            return true;
-        }
-
-        if ($user_info['role'] != 'ADM') {
-            throw new UnrecoverableException("Accès interdit");
-        }
-
-        if ($user_info[ActesTransactionsSQL::AUTHORITY_ID] == $transactionsInfo[ActesTransactionsSQL::AUTHORITY_ID]) {
+        $requester = new ArchiveRequester(
+            (int)$user_id,
+            UserRole::fromRole($user_info['role'] ?? null),
+            isset($user_info[UserSQL::AUTHORITY_ID]) ? (int)$user_info[UserSQL::AUTHORITY_ID] : null
+        );
+        if ($this->archiveSendingRule->allows($requester, $transaction)) {
             return true;
         }
 

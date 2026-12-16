@@ -1,0 +1,24 @@
+statut: 302
+en-têtes:
+  Location: /modules/helios/helios_transac_show.php?id=105
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Le status de la transaction a été modifiée"
+exceptions interceptées: (aucun)
+diagnostics PHP: (aucun)
+corps:
+  (redirection, corps non comparé)
+table helios_transactions:
+  {"id":105,"user_id":13,"filename":"PESALR2_000000000_20200316_006.xml","file_size":1024,"siren":"123456789","sha1":"dddddddddddddddddddddddddddddddddddddddd","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-16 09:00:00+01","xml_nomfic":"PESALR2_000000000_20200316_006","acquit_filename":null,"complete_name":null,"sae_transfer_identifier":null,"last_status_id":10,"archive_url":null,"authority_id":1,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+  {"id":106,"user_id":13,"filename":"PESALR2_000000000_20200317_007.xml","file_size":1024,"siren":"123456789","sha1":"eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-17 09:00:00+01","xml_nomfic":"PESALR2_000000000_20200317_007","acquit_filename":null,"complete_name":null,"sae_transfer_identifier":null,"last_status_id":8,"archive_url":null,"authority_id":1,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+  {"id":107,"user_id":51,"filename":"PESALR2_000000000_20200318_008.xml","file_size":1024,"siren":"987654321","sha1":"ffffffffffffffffffffffffffffffffffffffff","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-18 09:00:00+01","xml_nomfic":"PESALR2_000000000_20200318_008","acquit_filename":null,"complete_name":null,"sae_transfer_identifier":null,"last_status_id":8,"archive_url":null,"authority_id":2,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+  {"id":108,"user_id":51,"filename":"PESALR2_000000000_20200319_009.xml","file_size":1024,"siren":"123456789","sha1":"1111111111111111111111111111111111111111","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-19 09:00:00+01","xml_nomfic":"PESALR2_000000000_20200319_009","acquit_filename":null,"complete_name":null,"sae_transfer_identifier":null,"last_status_id":8,"archive_url":null,"authority_id":1,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+  {"id":109,"user_id":13,"filename":"PESALR2_000000000_20200320_010.xml","file_size":1024,"siren":"987654321","sha1":"2222222222222222222222222222222222222222","warning_sent":null,"url_archivage":null,"submission_date":"2020-03-20 09:00:00+01","xml_nomfic":"PESALR2_000000000_20200320_010","acquit_filename":null,"complete_name":null,"sae_transfer_identifier":null,"last_status_id":8,"archive_url":null,"authority_id":2,"signature_technique":false,"xml_cod_col":null,"xml_id_post":null,"xml_cod_bud":null,"is_in_cloud":false,"not_available":false,"pes_acquit_is_in_cloud":false,"pes_acquit_not_available":false}
+table helios_transactions_workflow:
+  {"id":100,"transaction_id":105,"status_id":19,"date":"2020-03-16 09:30:00+01","message":"En attente de l'envoi au SAE"}
+  {"id":101,"transaction_id":106,"status_id":8,"date":"2020-03-17 09:30:00+01","message":"Information disponible"}
+  {"id":102,"transaction_id":107,"status_id":8,"date":"2020-03-18 09:30:00+01","message":"Information disponible"}
+  {"id":103,"transaction_id":108,"status_id":8,"date":"2020-03-19 09:30:00+01","message":"Information disponible"}
+  {"id":104,"transaction_id":109,"status_id":8,"date":"2020-03-20 09:30:00+01","message":"Information disponible"}
+  {"id":105,"transaction_id":105,"status_id":10,"date":"{HORODATAGE_DU_JOUR}","message":"Modification manuelle de l'état"}
