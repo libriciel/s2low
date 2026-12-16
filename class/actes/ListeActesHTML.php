@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\DatePicker;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -327,7 +328,7 @@ class ListeActesHTML
                                     <tbody>
                     <tr>
                                             <td headers="selection">
-                                                <?php if ($envelope['type'] == 1 && (in_array($envelope['current_status'], [4,5,14,18,20]))) : ?>
+                                                <?php if ($envelope['type'] == 1 && (in_array($envelope['current_status'], [ActesStatus::ACQUITTEMENT_RECU->value, ActesStatus::VALIDE->value, ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value, ActesStatus::EN_ATTENTE_D_ETRE_SIGNEE->value, ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value]))) : ?>
                                                     <input type="checkbox" 
                                                                     name="liste_id[]" 
                                                                     value="<?php hecho($envelope['transaction_id']) ;?>" 

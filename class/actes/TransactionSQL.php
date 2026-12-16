@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class\actes;
 
 use Exception;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Lib\SQLQuery;
 
 class TransactionSQL
@@ -54,7 +55,16 @@ class TransactionSQL
         21 => "Document reçu (pas d'AR)"
     );
 
-    private static $etat_en_cours = array(1,2,3,4,7,8,17,18);
+    private static $etat_en_cours = [
+        ActesStatus::POSTE->value,
+        ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value,
+        ActesStatus::TRANSMIS->value,
+        ActesStatus::ACQUITTEMENT_RECU->value,
+        ActesStatus::DOCUMENT_RECU->value,
+        ActesStatus::ACQUITTEMENT_ENVOYE->value,
+        ActesStatus::EN_ATTENTE_D_ETRE_POSTEE->value,
+        ActesStatus::EN_ATTENTE_D_ETRE_SIGNEE->value,
+    ];
 
     /** @var  SQLQuery */
     private $sqlQuery;

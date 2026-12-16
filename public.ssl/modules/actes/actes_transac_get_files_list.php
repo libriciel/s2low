@@ -1,6 +1,7 @@
 <?php
 
 // Instanciation du module courant
+use S2low\Enum\ActesStatus;
 use S2low\Security\Voter\AdministrationAttribute;
 use S2low\Security\Voter\ModuleAttribute;
 use S2low\Security\Voter\TransactionAttribute;
@@ -78,7 +79,7 @@ $workflow = $zeTrans->fetchWorkflow();
 
 $has_file = false;
 foreach ($workflow as $stage) {
-    if (! in_array($stage['status_id'], [1,2,3])) {
+    if (! in_array($stage['status_id'], [ActesStatus::POSTE->value, ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, ActesStatus::TRANSMIS->value])) {
         $has_file = true;
     }
 }
