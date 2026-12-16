@@ -4,6 +4,10 @@ namespace S2lowLegacy\Controller;
 
 use S2low\DTO\AdministeringGroups;
 use S2low\Enum\AdministeredModule;
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
+use S2low\Security\Voter\GroupAttribute;
+use S2low\Security\Voter\GroupModules;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
 use S2lowLegacy\Class\actes\ActesIncludedFileSQL;
 use S2lowLegacy\Class\CSVOutput;
@@ -104,7 +108,8 @@ class ActesExportController extends Controller
     private function verifGroupAdministersActes(): void
     {
         $groupId = (int)$this->me->get('authority_group_id');
-        if (! $this->getObjectInstancier()->get(GroupSQL::class)->administers($groupId, AdministeredModule::ACTES)) {
+        $administeredModules = $this->getObjectInstancier()->get(GroupSQL::class)->getAdministeredModules($groupId);
+        if (! $this->isGranted(GroupAttribute::AdministerModule, new GroupModules($groupId, AdministeredModule::ACTES, $administeredModules))) {
             $this->displayErrorAndExit("Accès refusé", "");
         } // @codeCoverageIgnore
     }
@@ -112,8 +117,10 @@ class ActesExportController extends Controller
     private function verifAdministersActes(string $authority_id): void
     {
         $authorityInfo = $this->getObjectInstancier()->get(AuthoritySQL::class)->getInfo($authority_id);
-        $administeringGroups = AdministeringGroups::fromAuthorityInfo($authorityInfo ?: []);
-        if (! $administeringGroups->administers(AdministeredModule::ACTES, (int)$this->me->get('authority_group_id'))) {
+        $authorityScope = $authorityInfo
+            ? AuthorityScope::existing((int)$authority_id, AdministeringGroups::fromAuthorityInfo($authorityInfo))
+            : AuthorityScope::unknown();
+        if (! $this->isGranted(AuthorityAttribute::AdministerActes, $authorityScope)) {
             $this->displayErrorAndExit("Accès refusé", "");
         } // @codeCoverageIgnore
     }
