@@ -2,6 +2,8 @@
 
 // Instanciation du module courant
 use S2low\Enum\AdministeredModule;
+use S2low\Security\Voter\GroupAttribute;
+use S2low\Security\Voter\GroupModules;
 use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Group;
@@ -51,7 +53,8 @@ if ($me->isAuthorityAdmin()) {
     $author_filter = "users.authority_id=" . $me->get("authority_id");
 } elseif ($me->isGroupAdmin()) {
     $groupId = (int)$me->get("authority_group_id");
-    if (! $groupSQL->administers($groupId, AdministeredModule::HELIOS)) {
+    $groupModules = new GroupModules($groupId, AdministeredModule::HELIOS, $groupSQL->getAdministeredModules($groupId));
+    if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(GroupAttribute::AdministerModule, $groupModules)) {
         $s2lowRedirect->redirect('/', 'Accès refusé');
     }
     $author_filter = "authorities.helios_group_id=" . $groupId;
