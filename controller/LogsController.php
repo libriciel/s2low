@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Controller;
 
 use S2low\Enum\AdministeredModule;
+use S2low\Security\Voter\LogsRequestAttribute;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\PagerHTML;
 use S2lowLegacy\Lib\FancyDate;
@@ -261,7 +262,7 @@ class LogsController extends Controller
         $this->verifUser();
 
         $info = $this->getLogsRequestSQL()->getInfo($id);
-        if ($info['user_id_demandeur'] != $this->me->get('id')) {
+        if (! $this->isGranted(LogsRequestAttribute::Download, $info['user_id_demandeur'])) {
             $this->redirect("/common/logs_request_view.php");
         }
 
