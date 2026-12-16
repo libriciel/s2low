@@ -11,6 +11,8 @@
         <env name="APP_DEBUG" value="false" force="true"/>
         <env name="APP_SECRET" value="b0fc277a3213f78858601e7dee6892d0"/>
         <!-- ###- symfony/framework-bundle ### -->
+        <!-- La CI ne le définit pas, la stack de développement le met à true : sans cette valeur, les libellés du tampon PDF dépendent de la machine. -->
+        <env name="USE_PROD_NOTIFICATIONS" value="false" force="true"/>
     </php>
 
     <coverage>
