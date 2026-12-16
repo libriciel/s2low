@@ -1,7 +1,7 @@
 <?php
 
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 
 ?>
 
@@ -138,7 +138,7 @@ use S2lowLegacy\Class\helios\HeliosStatusSQL;
         <td>PES ALLER en attente de transmission au SAE</td>
         <td><span class="label label-<?php echo $this->helios_nb_en_attente_sae_4h ? "danger" : "success" ?>"><?php echo $this->helios_nb_en_attente_sae_4h ?></span></td>
         <td>
-            <a href="/modules/helios/index.php?status=<?php echo HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ?>" class="icon">
+            <a href="/modules/helios/index.php?status=<?php echo HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -147,7 +147,7 @@ use S2lowLegacy\Class\helios\HeliosStatusSQL;
         <td>PES ALLER en attente d'acceptation par le SAE </td>
         <td><span class="label label-<?php echo $this->helios_nb_envoye_sae_4h ? "danger" : "success" ?>"><?php echo $this->helios_nb_envoye_sae_4h ?></span></td>
         <td>
-            <a href="/modules/helios/index.php?status=<?php echo HeliosStatusSQL::ENVOYER_AU_SAE ?>" class="icon">
+            <a href="/modules/helios/index.php?status=<?php echo HeliosStatus::ENVOYE_AU_SAE->value ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -157,7 +157,7 @@ use S2lowLegacy\Class\helios\HeliosStatusSQL;
         <td>PES ALLER en erreur lors de l'envoi au SAE</td>
         <td><span class="label label-<?php echo $this->helios_erreur_lors_de_larchivage ? "danger" : "success" ?>"><?php echo $this->helios_erreur_lors_de_larchivage ?></span></td>
         <td>
-            <a href="/modules/helios/index.php?status=<?php echo HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ?>" class="icon">
+            <a href="/modules/helios/index.php?status=<?php echo HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ?>" class="icon">
                 Liste
             </a>
         </td>

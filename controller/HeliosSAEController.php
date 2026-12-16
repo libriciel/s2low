@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Controller;
 
 use Exception;
+use S2low\Enum\HeliosStatus;
 use S2low\Security\Voter\AdministrationAttribute;
 use S2low\Security\Voter\SaeAttribute;
 use S2low\Security\Voter\SaeStatusChange;
@@ -10,7 +11,6 @@ use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\FilesNotFoundInCloudException;
 use S2lowLegacy\Class\FailedControllerActionException;
 use S2lowLegacy\Class\helios\HeliosEnvoiSAE;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Class\helios\HeliosVerificationSAE;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Lib\JSONoutput;
@@ -23,22 +23,22 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 class HeliosSAEController extends Controller
 {
     public const TRANSITIONS_DEFAUT = [
-        HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE => [
-            HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
-            HeliosStatusSQL::ACCEPTER_PAR_LE_SAE
+        HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value => [
+            HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+            HeliosStatus::ACCEPTE_PAR_SAE->value
         ],
-        HeliosStatusSQL::ENVOYER_AU_SAE => [
-            HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
-            HeliosStatusSQL::ACCEPTER_PAR_LE_SAE
+        HeliosStatus::ENVOYE_AU_SAE->value => [
+            HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+            HeliosStatus::ACCEPTE_PAR_SAE->value
         ],
-        HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE => [
-            HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
-            HeliosStatusSQL::ACCEPTER_PAR_LE_SAE
+        HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value => [
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
+            HeliosStatus::ACCEPTE_PAR_SAE->value
         ]
     ];
     public const TRANSITIONS_ARCHIVIST = [
-        HeliosTransactionsSQL::INFORMATION_DISPONIBLE => [
-            HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE
+        HeliosStatus::INFORMATION_DISPONIBLE->value => [
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value
         ]
     ];
 
@@ -86,7 +86,7 @@ class HeliosSAEController extends Controller
             $message = "Documents indisponibles pour la transaction $transaction_id  : " . $e->getMessage();
             $this->getObjectInstancier()->get(HeliosTransactionsSQL::class)->updateStatus(
                 $transaction_id,
-                HeliosStatusSQL::STATUS_ERREUR_SAE_DOC_INDISPONIBLES,
+                HeliosStatus::ERREUR_SAE_DOCUMENTS_INDISPONIBLES->value,
                 $message
             );
         } catch (Exception $e) {

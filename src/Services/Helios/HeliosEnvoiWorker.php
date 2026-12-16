@@ -3,7 +3,7 @@
 namespace S2low\Services\Helios;
 
 use Exception;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\IWorker;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
@@ -40,7 +40,7 @@ class HeliosEnvoiWorker implements IWorker
     public function getAllId(): array  //TODO : ajouter Passtrans
     {
         return $this->heliosTransactionsSQL->getIdsByStatusAndPasstrans(
-            HeliosTransactionsSQL::ATTENTE,
+            HeliosStatus::EN_ATTENTE->value,
             $this->usePasstrans
         );
     }
@@ -61,7 +61,7 @@ class HeliosEnvoiWorker implements IWorker
     public function isDataValid($data): bool
     {
         $status_id = $this->heliosTransactionsSQL->getLatestStatusId($data);
-        return $status_id == HeliosStatusSQL::ATTENTE;
+        return $status_id == HeliosStatus::EN_ATTENTE->value;
     }
 
     public static function getQueueNameParametre($usePasstrans): string

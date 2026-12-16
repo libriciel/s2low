@@ -3,8 +3,8 @@
 namespace S2lowLegacy\Model;
 
 use phpseclib3\Exception\FileNotFoundException;
+use S2low\Enum\HeliosStatus;
 use S2low\Services\FileDataProvider;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Lib\SQL;
 
 class HeliosTransactionsSQL extends SQL implements FileDataProvider
@@ -130,8 +130,8 @@ class HeliosTransactionsSQL extends SQL implements FileDataProvider
         return $this->queryOneCol(
             $sql,
             $date,
-            HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
-            HeliosTransactionsSQL::ERREUR
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
+            HeliosStatus::ERREUR->value
         );
     }
 
@@ -388,7 +388,7 @@ class HeliosTransactionsSQL extends SQL implements FileDataProvider
         return $this->query($sql, $authority_id, $min_transaction_id, $max_trasaction_id);
     }
 
-    public function getTransactionToPrepareToSAE($nb_days = 15, $authority_id = 0, $is_auto = true, array $status = [HeliosTransactionsSQL::INFORMATION_DISPONIBLE])
+    public function getTransactionToPrepareToSAE($nb_days = 15, $authority_id = 0, $is_auto = true, array $status = [HeliosStatus::INFORMATION_DISPONIBLE->value])
     {
 
         $status_list = implode(",", $status);
@@ -427,12 +427,12 @@ class HeliosTransactionsSQL extends SQL implements FileDataProvider
     {
 
         $blockingStatuses = [
-            HeliosTransactionsSQL::ENVOYE_AU_SAE,
-            HeliosTransactionsSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
-            HeliosTransactionsSQL::REFUSE_SAE
+            HeliosStatus::ENVOYE_AU_SAE->value,
+            HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+            HeliosStatus::REFUSE_PAR_SAE->value
         ];
 
-        $statusToSend = HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE;
+        $statusToSend = HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value;
 
         $statusesToConsider = array_merge($blockingStatuses, [$statusToSend]);
 
@@ -822,14 +822,14 @@ AND authorities.helios_use_passtrans = ?
 
         usort($transaction_list, function ($a, $b) {
             if (
-                $a['status_id'] == HeliosTransactionsSQL::TRANSMIS &&
-                $b['status_id'] != HeliosTransactionsSQL::TRANSMIS
+                $a['status_id'] == HeliosStatus::TRANSMIS->value &&
+                $b['status_id'] != HeliosStatus::TRANSMIS->value
             ) {
                 return -1;
             }
             if (
-                $b['status_id'] == HeliosTransactionsSQL::TRANSMIS &&
-                $a['status_id'] != HeliosTransactionsSQL::TRANSMIS
+                $b['status_id'] == HeliosStatus::TRANSMIS->value &&
+                $a['status_id'] != HeliosStatus::TRANSMIS->value
             ) {
                 return 1;
             }

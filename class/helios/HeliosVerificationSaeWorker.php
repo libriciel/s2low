@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\helios;
 
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\IWorker;
 use Exception;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -37,7 +38,7 @@ class HeliosVerificationSaeWorker implements IWorker
             HeliosPrepareSaeWorker::NB_DAYS_ARCHIVE_AFTER,
             0,
             true,
-            [HeliosStatusSQL::ENVOYER_AU_SAE]
+            [HeliosStatus::ENVOYE_AU_SAE->value]
         );
     }
 

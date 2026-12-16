@@ -3,6 +3,7 @@
 namespace S2low\Services\Helios;
 
 use Exception;
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\IWorker;
 use S2lowLegacy\Class\WorkerScript;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -37,7 +38,7 @@ class HeliosAnalyseFichierAEnvoyerWorker implements IWorker
 
     public function getAllId(): array
     {
-        return $this->heliosTransactionsSQL->getIdsByStatus(HeliosTransactionsSQL::POSTE);
+        return $this->heliosTransactionsSQL->getIdsByStatus(HeliosStatus::POSTE->value);
     }
 
     /**
@@ -56,7 +57,7 @@ class HeliosAnalyseFichierAEnvoyerWorker implements IWorker
     public function isDataValid($data): bool
     {
         $status_id = $this->heliosTransactionsSQL->getLatestStatusId($data);
-        return $status_id == HeliosTransactionsSQL::POSTE;
+        return $status_id == HeliosStatus::POSTE->value;
     }
 
     /**

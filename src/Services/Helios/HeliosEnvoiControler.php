@@ -4,6 +4,7 @@ namespace S2low\Services\Helios;
 
 use Exception;
 use Psr\Log\LoggerInterface;
+use S2low\Enum\HeliosStatus;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\Helios\DGFiPConnection\DGFiPConnectionsManager;
 use S2low\Services\LocalFileResolver;
@@ -91,20 +92,20 @@ class HeliosEnvoiControler
 
         if (!file_exists($file_path)) {
             $message = "Transaction $transaction_id : fichier non trouvé en local ou sur le cloud";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
         $pes_content = file_get_contents($file_path);
         if (! $pes_content) {
             $message = "Transaction $transaction_id : le fichier est introuvable";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
         if (!$this->antivirus->checkArchiveSanity($file_path)) {
             $message = "Transaction $transaction_id : un virus a été detecté dans le fichier PES";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
@@ -113,26 +114,26 @@ class HeliosEnvoiControler
         if (! $heliosPESValidation->validate($pes_content)){
             print_r($heliosPESValidation->getLastError());
             $message = "Transaction $transaction_id : la transaction ne respecte pas le schéma PES_Aller";
-            $this->updateStatus($transaction_id,HeliosTransactionsSQL::ERREUR,$message,$transactionInfo['user_id']);
+            $this->updateStatus($transaction_id,HeliosStatus::ERREUR->value,$message,$transactionInfo['user_id']);
             continue;
         }*/
 
         if (! $this->isInIso8859($pes_content)) {
             $message = "Transaction $transaction_id : ce fichier n'est pas encodé en ISO-8859-1";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
         $pes_xml = simplexml_load_string($pes_content, 'SimpleXMLElement', LIBXML_PARSEHUGE);
         if (!$pes_xml) {
             $message = "Transaction $transaction_id : ce fichier n'est pas en XML";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
         if ($this->isPESEmpty($pes_xml)) {
             $message = "Transaction $transaction_id : ce fichier ne contient ni bordereau, ni PJ, ni marché";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
@@ -141,20 +142,20 @@ class HeliosEnvoiControler
         $nom_fic = $info_from_pes_aller['nom_fic'];
         if (! $nom_fic) {
             $message = "Transaction $transaction_id : La balise Enveloppe/Parametre/NomFic n'est pas présente ou est vide";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
         if (strlen($info_from_pes_aller['cod_col']) > 3) {
             $message = "Transaction $transaction_id : Le CodCol est trop long";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
         if (sha1_file($file_path) != $transactionInfo['sha1']) {
             $this->updateStatus(
                 $transaction_id,
-                HeliosTransactionsSQL::ERREUR,
+                HeliosStatus::ERREUR->value,
                 'Le fichier a été modifé depuis son postage sur la plateforme',
                 $transactionInfo['user_id']
             );
@@ -169,7 +170,7 @@ class HeliosEnvoiControler
             } catch (Exception $exception) {
                 $this->updateStatus(
                     $transaction_id,
-                    HeliosTransactionsSQL::ERREUR,
+                    HeliosStatus::ERREUR->value,
                     'La signature du fichier est invalide : ' . $exception->getMessage(),
                     $transactionInfo['user_id']
                 );
@@ -180,14 +181,14 @@ class HeliosEnvoiControler
 
         if (! $this->verifNomFicUnicity($authorityInfo, $info_from_pes_aller)) {
             $message = "Transaction $transaction_id : ce fichier existe déjà sur la plateforme";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
         try {
             $this->heliosTransactionsSQL->setInfoFromPESAller($transaction_id, $info_from_pes_aller);
         } catch (Exception $e) {
             $message = "Transaction $transaction_id : problème d'enregistrement du PES Aller en base de données.";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
@@ -195,7 +196,7 @@ class HeliosEnvoiControler
 
         if (strlen($siret) > 14) {
             $message = "Transaction $transaction_id : La balise IdCol est trop longue";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
@@ -203,7 +204,7 @@ class HeliosEnvoiControler
 
         $usePasstransMsg = $authorityInfo['helios_use_passtrans'] ? ' [Passtrans]' : '';
         $message = "Transaction $transaction_id dans la file d'attente" . $usePasstransMsg;
-        $this->updateStatus($transaction_id, HeliosTransactionsSQL::ATTENTE, $message, $transactionInfo['user_id']);
+        $this->updateStatus($transaction_id, HeliosStatus::EN_ATTENTE->value, $message, $transactionInfo['user_id']);
 
         //TODO : Quickfix pour permettre d'utiliser un Worker utilisant des composants Symfony
 
@@ -299,7 +300,7 @@ class HeliosEnvoiControler
         $sha1_file = sha1_file($file_path);
         if ($sha1_file != $transactionInfo['sha1']) {
             $message = "Transaction $transaction_id : le fichier a été altéré depuis son postage ou sa signature sur la plateforme\n";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             return;
         }
 
@@ -308,7 +309,7 @@ class HeliosEnvoiControler
             $p_msg = $this->namesGenerator->getP_MSGFromPesAllerData($pesAllerData);
         } catch (Exception $e) {
             $message = "Transaction $transaction_id : " . $e->getMessage();
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             if ($this->heliosZipBeforeSend) {
                 unlink($file_to_send);
             }
@@ -318,7 +319,7 @@ class HeliosEnvoiControler
 
         if (! $authorityInfo['helios_ftp_dest']) {
             $message = "Transaction $transaction_id : les propriétés Helios FTP ne sont pas configurées correctement";
-            $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+            $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
             unlink($file_path_with_complete_name);
             return;
         }
@@ -326,7 +327,7 @@ class HeliosEnvoiControler
         try {
             if ($authorityInfo['helios_use_passtrans'] != $usePasstrans) {
                 $message = "Transaction $transaction_id : la transaction a été aiguillée sur la mauvaise file passtrans";
-                $this->updateStatus($transaction_id, HeliosTransactionsSQL::ERREUR, $message, $transactionInfo['user_id']);
+                $this->updateStatus($transaction_id, HeliosStatus::ERREUR->value, $message, $transactionInfo['user_id']);
                 unlink($file_path_with_complete_name);
                 return;
             }
@@ -358,9 +359,9 @@ class HeliosEnvoiControler
     private function getStatutApresTransmission(bool $isPesAcquitRetour): int
     {
         if ($isPesAcquitRetour) {
-            return HeliosTransactionsSQL::TRANSMIS_SANS_ACK;
+            return HeliosStatus::TRANSMIS_SANS_ACK->value;
         }
-        return HeliosTransactionsSQL::TRANSMIS;
+        return HeliosStatus::TRANSMIS->value;
     }
 
 

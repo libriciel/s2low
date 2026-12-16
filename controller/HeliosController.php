@@ -4,6 +4,7 @@ namespace S2lowLegacy\Controller;
 
 use DOMDocument;
 use Exception;
+use S2low\Enum\HeliosStatus;
 use S2low\Security\Voter\ModuleAttribute;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\Helios\HeliosAnalyseFichierAEnvoyerWorker;
@@ -168,10 +169,10 @@ class HeliosController extends Controller
         $id_transaction = $heliosTransactionSQL->create($original_filename, $sha1, $user_id, $user_info['authority_id'], $filesize, $siren);
 
         if (! $moduleSQL->hasDroit($module_info['id'], $user_id, 'TT')) {
-            $state = HeliosTransactionsSQL::ATTENTE_POSTEE;
+            $state = HeliosStatus::ATTENTE_POSTEE->value;
             $message = "Fichier en attente d'être télétransmis";
         } else {
-            $state = HeliosTransactionsSQL::POSTE;
+            $state = HeliosStatus::POSTE->value;
             $message = "Fichier bien reçu par la plate-forme S2low";
         }
         $heliosTransactionSQL->updateStatus($id_transaction, $state, $message);
@@ -181,7 +182,7 @@ class HeliosController extends Controller
 
         $workerScript = $this->getObjectInstancier()->get(WorkerScript::class);
         $workerScript->putJobByClassName(HeliosStorePESAllerWorker::class, $id_transaction);
-        if ($state == HeliosTransactionsSQL::POSTE) {
+        if ($state == HeliosStatus::POSTE->value) {
             //TODO : Quickfix pour permettre d'utiliser un Worker utilisant des composants Symfony
             $workerScript->putJobByQueueName(HeliosAnalyseFichierAEnvoyerWorker::QUEUE_NAME, $id_transaction);
         }

@@ -2,12 +2,12 @@
 
 namespace S2lowLegacy\Controller;
 
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\actes\ActesArchiveControler;
 use S2lowLegacy\Class\actes\ActesPrepareSaeWorker;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\helios\HeliosPrepareSaeWorker;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
 class AdminStatsController extends Controller
@@ -74,14 +74,14 @@ class AdminStatsController extends Controller
             HeliosPrepareSaeWorker::NB_DAYS_ARCHIVE_AFTER,
             0,
             true,
-            [HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE]
+            [HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value]
         ));
         $this->helios_nb_envoye_sae_auto  = count(
             $heliosTransactionsSQL->getTransactionToPrepareToSAE(
                 HeliosPrepareSaeWorker::NB_DAYS_ARCHIVE_AFTER,
                 0,
                 true,
-                [HeliosStatusSQL::ENVOYER_AU_SAE]
+                [HeliosStatus::ENVOYE_AU_SAE->value]
             )
         );
         $this->helios_erreur_lors_de_larchivage_auto  = count(
@@ -89,13 +89,13 @@ class AdminStatsController extends Controller
                 HeliosPrepareSaeWorker::NB_DAYS_ARCHIVE_AFTER,
                 0,
                 true,
-                [HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE]
+                [HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value]
             )
         );
 
-        $this->helios_nb_en_attente_sae_4h = (int) $heliosTransactionsSQL->getNbByStatus(HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE);
-        $this->helios_nb_envoye_sae_4h = (int) $heliosTransactionsSQL->getNbByStatus(HeliosStatusSQL::ENVOYER_AU_SAE);
-        $this->helios_erreur_lors_de_larchivage = (int) $heliosTransactionsSQL->getNbByStatus(HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE);
+        $this->helios_nb_en_attente_sae_4h = (int) $heliosTransactionsSQL->getNbByStatus(HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value);
+        $this->helios_nb_envoye_sae_4h = (int) $heliosTransactionsSQL->getNbByStatus(HeliosStatus::ENVOYE_AU_SAE->value);
+        $this->helios_erreur_lors_de_larchivage = (int) $heliosTransactionsSQL->getNbByStatus(HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value);
     }
 
     public function SAEActesAction()
@@ -116,9 +116,9 @@ class AdminStatsController extends Controller
         /** @var HeliosTransactionsSQL $heliosTransactionsSQL */
         $heliosTransactionsSQL = $this->getObjectInstancier()->get(HeliosTransactionsSQL::class);
         $this->status_list = [
-            HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
-            HeliosStatusSQL::ENVOYER_AU_SAE,
-            HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
+            HeliosStatus::ENVOYE_AU_SAE->value,
+            HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
         ];
         $this->info_list = $heliosTransactionsSQL->getNbTransactionGroupBySAEStatusForModeAuto($this->status_list);
     }

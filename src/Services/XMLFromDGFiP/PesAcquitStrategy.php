@@ -4,6 +4,7 @@ namespace S2low\Services\XMLFromDGFiP;
 
 use Exception;
 use S2low\DTO\PesEntrantHandlingResult;
+use S2low\Enum\HeliosStatus;
 use S2low\ProcessingResults\ChangeTransactionStatus;
 use S2low\Services\XMLFromDGFiP\ParsablesPes\PesDocumentType;
 use S2low\Services\XMLFromDGFiP\ParsablesPes\Values\CodCol;
@@ -45,7 +46,7 @@ class PesAcquitStrategy implements ParsedXmlFileStrategy
         }
 
             $message = "Transaction $transactionId : information disponible";
-            $statut = HeliosTransactionsSQL::INFORMATION_DISPONIBLE;
+            $statut = HeliosStatus::INFORMATION_DISPONIBLE->value;
 
 
         $this->changeTransactionStatus->execute(

@@ -2,6 +2,7 @@
 
 namespace S2low\Command;
 
+use S2low\Enum\HeliosStatus;
 use S2low\Services\Helios\HeliosEnvoiWorkerFactory;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
@@ -59,21 +60,21 @@ class MonitoringMetierCommand extends Command
 
         list($nbHeliosEnAttentePar15Min,$delaiHeliosPosteEnAttente,$volumeEnAttente) = $this->heliosTransactionsSQL->getStatusTransitionStatistics(
             $date_status_cible,
-            HeliosTransactionsSQL::POSTE,
-            HeliosTransactionsSQL::ATTENTE
+            HeliosStatus::POSTE->value,
+            HeliosStatus::EN_ATTENTE->value
         );
 
 
         list($nbHeliosTransmisPar15Min,$delaiHeliosEnAttenteTransmis,$volumeTransmis) = $this->heliosTransactionsSQL->getStatusTransitionStatistics(
             $date_status_cible,
-            HeliosTransactionsSQL::ATTENTE,
-            HeliosTransactionsSQL::TRANSMIS
+            HeliosStatus::EN_ATTENTE->value,
+            HeliosStatus::TRANSMIS->value
         );
 
         list($nbHeliosAcquittementPar15Min,$delaiHeliosTransmisAcquittement,$volumeAcquite) = $this->heliosTransactionsSQL->getStatusTransitionStatistics(
             $date_status_cible,
-            HeliosTransactionsSQL::TRANSMIS,
-            HeliosTransactionsSQL::INFORMATION_DISPONIBLE
+            HeliosStatus::TRANSMIS->value,
+            HeliosStatus::INFORMATION_DISPONIBLE->value
         );
 
         list($nbHeliosPostesPar15Min_pt,$volumePoste_pt) =
@@ -85,8 +86,8 @@ class MonitoringMetierCommand extends Command
             $volumeEnAttente_pt
             ) = $this->heliosTransactionsSQL->getStatusTransitionStatistics(
                 $date_status_cible,
-                HeliosTransactionsSQL::POSTE,
-                HeliosTransactionsSQL::ATTENTE,
+                HeliosStatus::POSTE->value,
+                HeliosStatus::EN_ATTENTE->value,
                 true
             );
 
@@ -97,8 +98,8 @@ class MonitoringMetierCommand extends Command
             $volumeTransmis_helios_pt
             ) = $this->heliosTransactionsSQL->getStatusTransitionStatistics(
                 $date_status_cible,
-                HeliosTransactionsSQL::ATTENTE,
-                HeliosTransactionsSQL::TRANSMIS,
+                HeliosStatus::EN_ATTENTE->value,
+                HeliosStatus::TRANSMIS->value,
                 true
             );
 
@@ -108,8 +109,8 @@ class MonitoringMetierCommand extends Command
             $volumeAcquite_pt
             ) = $this->heliosTransactionsSQL->getStatusTransitionStatistics(
                 $date_status_cible,
-                HeliosTransactionsSQL::TRANSMIS,
-                HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
+                HeliosStatus::TRANSMIS->value,
+                HeliosStatus::INFORMATION_DISPONIBLE->value,
                 true
             );
 

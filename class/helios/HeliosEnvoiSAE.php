@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class\helios;
 
 use Psr\Log\LoggerInterface;
+use S2low\Enum\HeliosStatus;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
 use S2low\Services\RemoveStoredFilesOnDisk;
@@ -55,7 +56,7 @@ class HeliosEnvoiSAE
         $sigtermHandler = SigTermHandler::getInstance();
         $this->logger->info("Début de l'envoi");
         $info_list = $this->heliosTransactionsSQL->getIdsByStatus(
-            HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             $authority_id
         );
         $this->logger->info(count($info_list) . " transactions à envoyer...");
@@ -78,7 +79,7 @@ class HeliosEnvoiSAE
             $message = "Documents indisponibles pour la transaction $id  : " . $e->getMessage();
             $this->heliosTransactionsSQL->updateStatus(
                 $id,
-                HeliosStatusSQL::STATUS_ERREUR_SAE_DOC_INDISPONIBLES,
+                HeliosStatus::ERREUR_SAE_DOCUMENTS_INDISPONIBLES->value,
                 $message
             );
             $this->logger->error($message);
@@ -87,7 +88,7 @@ class HeliosEnvoiSAE
             $message = "La transaction $id n'a pas pu être envoyée sur Pastell : " . $e->getMessage();
             $this->heliosTransactionsSQL->updateStatus(
                 $id,
-                HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
+                HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
                 $message
             );
             $this->logger->error($message);
@@ -145,7 +146,7 @@ class HeliosEnvoiSAE
             }
             $this->heliosTransactionsSQL->updateStatus(
                 $transaction_id,
-                HeliosStatusSQL::ENVOYER_AU_SAE,
+                HeliosStatus::ENVOYE_AU_SAE->value,
                 "Envoie de la transaction $transaction_id à Pastell"
             );
             $this->heliosTransactionsSQL->setSAETransferIdentifier($transaction_id, $id_d);

@@ -3,11 +3,11 @@
 namespace S2lowLegacy\Controller;
 
 use Exception;
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\actes\ActesPrepareSaeWorker;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\helios\HeliosPrepareSaeWorker;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Class\PastellWrapperFactory;
 use S2lowLegacy\Lib\RedirectException;
 use S2lowLegacy\Model\AuthoritySQL;
@@ -149,17 +149,17 @@ class AdminSAEController extends Controller
 
         $this->helios_nb_en_attente_transmission_sae = (int)
             $heliosTransactionsSQL->getNbByStatusAndAuthority(
-                HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+                HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
                 $authority_id
             );
         $this->helios_nb_envoye_au_sae = (int)
             $heliosTransactionsSQL->getNbByStatusAndAuthority(
-                HeliosStatusSQL::ENVOYER_AU_SAE,
+                HeliosStatus::ENVOYE_AU_SAE->value,
                 $authority_id
             );
         $this->helios_erreur_lors_de_lenvoi_sae = (int)
             $heliosTransactionsSQL->getNbByStatusAndAuthority(
-                HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
+                HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
                 $authority_id
             );
 

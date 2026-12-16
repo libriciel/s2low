@@ -1,7 +1,7 @@
 <?php
 
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Class\Helpers;
 
 ?>
@@ -105,7 +105,7 @@ use S2lowLegacy\Class\Helpers;
         <td>Fichiers PES à archiver (dans l'état information disponible)</td>
         <td><span class="label label-<?php echo $this->helios_nb_en_retard ? "danger" : "success" ?>"><?php echo $this->helios_nb_en_retard ?></span></td>
         <td>
-            <a href="/modules/helios/index.php?status=<?php echo HeliosStatusSQL::INFORMATION_DISPONIBLE ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
+            <a href="/modules/helios/index.php?status=<?php echo HeliosStatus::INFORMATION_DISPONIBLE->value ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -116,7 +116,7 @@ use S2lowLegacy\Class\Helpers;
         <td>Fichiers PES en attente de transmission au SAE</td>
         <td><span class="label label-<?php echo $this->helios_nb_en_attente_transmission_sae ? "danger" : "success" ?>"><?php echo $this->helios_nb_en_attente_transmission_sae ?></span></td>
         <td>
-            <a href="/modules/helios/index.php?status=<?php echo HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
+            <a href="/modules/helios/index.php?status=<?php echo HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -126,7 +126,7 @@ use S2lowLegacy\Class\Helpers;
         <td>Fichiers PES en attente d'acceptation par le SAE </td>
         <td><span class="label label-<?php echo $this->helios_nb_envoye_au_sae ? "danger" : "success" ?>"><?php echo $this->helios_nb_envoye_au_sae ?></span></td>
         <td>
-            <a href="/modules/helios/index.php?status=<?php echo HeliosStatusSQL::ENVOYER_AU_SAE ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
+            <a href="/modules/helios/index.php?status=<?php echo HeliosStatus::ENVOYE_AU_SAE->value ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -137,14 +137,14 @@ use S2lowLegacy\Class\Helpers;
         <td>Fichiers PES erreur lors de l'envoi au SAE</td>
         <td><span class="label label-<?php echo $this->helios_erreur_lors_de_lenvoi_sae ? "danger" : "success" ?>"><?php echo $this->helios_erreur_lors_de_lenvoi_sae ?></span></td>
         <td>
-            <a href="/modules/helios/index.php?status=<?php echo HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
+            <a href="/modules/helios/index.php?status=<?php echo HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
                 Liste
             </a>
         </td>
         <td>
         <form action="/modules/helios/helios_transac_change_status_sae_bulk.php" method="post" onsubmit="return confirm('Voulez-vous vraiment modifier ces transactions ? ')">
             <input type="hidden" name="authority_id" value="<?php echo $this->authority_id ?>" />
-            <input type="hidden" name="status_id_from" value="<?php echo HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ?>" />
+            <input type="hidden" name="status_id_from" value="<?php echo HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ?>" />
             <input type="hidden" name="status_id_to" value="<?php echo ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ?>" />
             <input type="submit" class="btn btn-warning" value="Relancer" />
         </form>

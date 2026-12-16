@@ -4,6 +4,7 @@ namespace S2lowLegacy\Class\helios;
 
 use Exception;
 use Psr\Log\LoggerInterface;
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
 use S2low\Security\Voter\ArchiveRequester;
 use S2low\Security\Voter\ArchiveSendingRule;
@@ -65,7 +66,7 @@ class HeliosPrepareEnvoiSAE
 
         $this->heliosTransactionsSQL->updateStatus(
             $transaction_id,
-            HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             "En attente de l'envoi au SAE"
         );
         $this->logger->info("La transaction $transaction_id passe en attente de transmission au SAE");
@@ -124,8 +125,8 @@ class HeliosPrepareEnvoiSAE
             $authority_id,
             false,
             [
-                HeliosStatusSQL::INFORMATION_DISPONIBLE,
-                HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE
+                HeliosStatus::INFORMATION_DISPONIBLE->value,
+                HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value
             ]
         );
 

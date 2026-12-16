@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class\helios;
 
 use Psr\Log\LoggerInterface;
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\PastellWrapperFactory;
 use S2lowLegacy\Class\RecoverableException;
 use Exception;
@@ -77,7 +78,7 @@ class HeliosVerificationSAE
 
             $this->heliosTransactionsSQL->updateStatus(
                 $transaction_info['id'],
-                HeliosStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
+                HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
                 $msg
             );
             $this->logger->info($msg);
