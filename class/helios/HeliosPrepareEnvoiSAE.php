@@ -4,6 +4,10 @@ namespace S2lowLegacy\Class\helios;
 
 use Exception;
 use Psr\Log\LoggerInterface;
+use S2low\Enum\UserRole;
+use S2low\Security\Voter\ArchiveRequester;
+use S2low\Security\Voter\ArchiveSendingRule;
+use S2low\Security\Voter\TransactionToArchive;
 use S2lowLegacy\Lib\UnrecoverableException;
 use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -24,7 +28,8 @@ class HeliosPrepareEnvoiSAE
         LoggerInterface $logger,
         UserSQL $userSQL,
         AuthoritySQL $authoritySQL,
-        HeliosTransactionsSQL $heliosTransactionsSQL
+        HeliosTransactionsSQL $heliosTransactionsSQL,
+        private readonly ArchiveSendingRule $archiveSendingRule,
     ) {
 
         $this->heliosTransactionsSQL = $heliosTransactionsSQL;
@@ -89,18 +94,20 @@ class HeliosPrepareEnvoiSAE
      */
     private function isAllowToSendArchive($user_id, $transactionsInfo)
     {
-        if ($transactionsInfo['user_id'] == $user_id) {
+        $transaction = new TransactionToArchive(
+            isset($transactionsInfo['user_id']) ? (int)$transactionsInfo['user_id'] : null,
+            isset($transactionsInfo[HeliosTransactionsSQL::AUTHORITY_ID]) ? (int)$transactionsInfo[HeliosTransactionsSQL::AUTHORITY_ID] : null
+        );
+        if ($transaction->isAuthoredBy((int)$user_id)) {
             return true;
         }
         $user_info = $this->userSQL->getInfo($user_id);
-
-        if ($user_info['role'] == 'SADM') {
-            return true;
-        }
-        if ($user_info['role'] != 'ADM') {
-            throw new UnrecoverableException("Accès interdit");
-        }
-        if ($user_info[UserSQL::AUTHORITY_ID] == $transactionsInfo[HeliosTransactionsSQL::AUTHORITY_ID]) {
+        $requester = new ArchiveRequester(
+            (int)$user_id,
+            UserRole::fromRole($user_info['role'] ?? null),
+            isset($user_info[UserSQL::AUTHORITY_ID]) ? (int)$user_info[UserSQL::AUTHORITY_ID] : null
+        );
+        if ($this->archiveSendingRule->allows($requester, $transaction)) {
             return true;
         }
 
