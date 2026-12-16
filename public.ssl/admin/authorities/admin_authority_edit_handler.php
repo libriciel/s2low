@@ -1,5 +1,7 @@
 <?php
 
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
 use S2low\Security\Voter\AdministrationAttribute;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use S2low\DTO\ModuleActivationRequest;
@@ -123,15 +125,15 @@ if (isset($id) && ! empty($id)) {
 
 // Mode ajout => interdit aux admins simples
 // et modif de sa collectivité uniquement
-if (! $me->isGroupAdminOrSuper()) {
-    if ($authority->isNew() || $authority->getId() != $me->get("authority_id")) {
+$authorityScope = $authority->isNew()
+    ? AuthorityScope::unknown()
+    : AuthorityScope::existing((int)$authority->getId(), $authority->getAdministeringGroups());
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::GroupOrSuperAdmin)) {
+    if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AuthorityAttribute::Own, $authorityScope)) {
         \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->exitOrDisplayError($api, "Accès refusé", $form_location);
     }
-} elseif ($me->isGroupAdmin()) {
-  // Si mode modif on vérifie que la collectivité appartient bien au groupe dont l'utilisateur est admin
-    if (! $authority->isNew() && ! $authority->isInGroup($me->get("authority_group_id"))) {
-        \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->exitOrDisplayError($api, "Accès refusé.", $form_location);
-    }
+} elseif (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AuthorityAttribute::AdministerWithoutGrouplessRestriction, $authorityScope)) {
+    \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->exitOrDisplayError($api, "Accès refusé.", $form_location);
 }
 
 
@@ -151,7 +153,7 @@ $isHeliosAdmin = $moduleAdministration->isHeliosAdmin((int)$id);
 
 $savePerms = false;
 
-if ($me->isGroupAdminOrSuper()) {
+if (LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::GroupOrSuperAdmin)) {
     $savePerms = true;
     $requeteHelper = LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class);
 
@@ -297,7 +299,7 @@ if (isset($_FILES['convention_actes']) && $isActesAdmin) {
     }
 }
 
-if ($me->isSuper()) {
+if (LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     $authoritySQL->updateDoNotVerifyNomFicUnicity($authority->getId(), $helios_do_not_verify_nom_fic_unicity);
 }
 

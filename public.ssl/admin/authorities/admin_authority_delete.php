@@ -17,6 +17,11 @@
  */
 
 // Suppression collectivité désactivée
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Log;
@@ -37,7 +42,7 @@ if (! $me->authenticate()) {
 }
 
 // Seul un super administrateur peut effectuer cette action
-if (! $me->isGroupAdminOrSuper()) {
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::GroupOrSuperAdmin)) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();
@@ -48,7 +53,8 @@ $id = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(
 if (isset($id) && ! empty($id)) {
     $authority = new Authority($id);
 
-    if ($me->isGroupAdmin() && ! $authority->isInGroup($me->get("authority_group_id"))) {
+    $authorityScope = AuthorityScope::existing((int)$id, $authority->getAdministeringGroups());
+    if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AuthorityAttribute::AdministerWithoutGrouplessRestriction, $authorityScope)) {
         $_SESSION["error"] = "Accès refusé pour la collectivité spécifiée";
         header("Location: " . \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(\S2low\Helpers\RequeteHelper::class)->getLink("/admin/authorities/admin_authorities.php"));
         exit();

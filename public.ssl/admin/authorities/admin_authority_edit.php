@@ -1,5 +1,7 @@
 <?php
 
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
 use S2low\Security\Voter\AdministrationAttribute;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -68,14 +70,17 @@ if (isset($id)) {
     }
 }
 
-if (! $mod && ! $me->isGroupAdminOrSuper()) {
+if (! $mod && ! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::GroupOrSuperAdmin)) {
     $_SESSION["error"] = "Accès refusé.";
     header("Location: " . WEBSITE_SSL);
     exit();
 }
 
 // Vérification permission sur la collectivité
-if (($mod && $me->isGroupAdmin() && ! $authority->isInGroup($me->get("authority_group_id"))) || ($me->isAuthorityAdmin() && $authority->getId() != $me->get("authority_id"))) {
+$authorityScope = $mod
+    ? AuthorityScope::existing((int)$authority->getId(), $authority->getAdministeringGroups())
+    : AuthorityScope::unknown();
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AuthorityAttribute::AdministerWithoutGrouplessRestriction, $authorityScope)) {
     $_SESSION["error"] = "Accès refusé pour la modification de cette collectivité";
     header("Location: " . WEBSITE_SSL);
     exit();

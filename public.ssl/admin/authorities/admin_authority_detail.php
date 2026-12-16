@@ -1,5 +1,7 @@
 <?php
 
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
 use S2low\Security\Voter\AdministrationAttribute;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -35,10 +37,8 @@ $authority->setId($id);
 $authority->init();
 
 // Vérification permission sur la collectivité
-if (
-    ($me->isGroupAdmin() && ! $authority->isInGroup($me->get("authority_group_id")))
-    || ($me->isAuthorityAdmin() && $authority->getId() != $me->get("authority_id"))
-) {
+$authorityScope = AuthorityScope::existing((int)$authority->getId(), $authority->getAdministeringGroups());
+if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AuthorityAttribute::AdministerWithoutGrouplessRestriction, $authorityScope)) {
     $jsonOutput->displayErrorAndExit("Accès refusé pour la consultation de cette collectivité");
 }
 
