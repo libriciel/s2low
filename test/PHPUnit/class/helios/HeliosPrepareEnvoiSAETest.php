@@ -101,6 +101,45 @@ class HeliosPrepareEnvoiSAETest extends S2lowTestCase
         );
     }
 
+    /**
+     * @dataProvider requestersAllowedToArchive
+     */
+    public function testAllowsTheArchivingRequestOfASuperAdminOrOfAnAdminOfTheTransactionAuthority(int $requesterId): void
+    {
+        $this->configurePastell();
+        $transactionId = $this->createTransaction();
+
+        $isPutOnHold = $this->getHeliosPrepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA($requesterId, $transactionId);
+
+        static::assertTrue($isPutOnHold);
+    }
+
+    public static function requestersAllowedToArchive(): iterable
+    {
+        yield 'super administrateur' => [1];
+        yield 'administrateur de la collectivité de la transaction' => [2];
+    }
+
+    /**
+     * @dataProvider requestersForbiddenToArchive
+     */
+    public function testRefusesTheArchivingRequestOfAnyoneElse(int $requesterId): void
+    {
+        $this->configurePastell();
+        $transactionId = $this->createTransaction();
+
+        $isPutOnHold = $this->getHeliosPrepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA($requesterId, $transactionId);
+
+        static::assertFalse($isPutOnHold);
+    }
+
+    public static function requestersForbiddenToArchive(): iterable
+    {
+        yield 'administrateur d\'une autre collectivité' => [3];
+        yield 'utilisateur de la collectivité de la transaction' => [5];
+        yield 'utilisateur inconnu' => [999];
+    }
+
     public function testsetArchiveEnAttenteEnvoiSEAManuellement()
     {
         $this->configurePastell();
