@@ -34,7 +34,39 @@ final readonly class AuthorityVoter implements VoterInterface
             AuthorityAttribute::Administer => $this->canAdminister($user, $authority),
             AuthorityAttribute::AccessHelios => $this->canAccessHelios($user, $authority),
             AuthorityAttribute::Own => $this->isTheAuthorityOf($user, $authority),
+            AuthorityAttribute::AdministerWithoutGrouplessRestriction => $this->canAdministerWithoutGrouplessRestriction($user, $authority),
+            AuthorityAttribute::AdministerActes => $this->canAdministerActes($user, $authority),
         };
+    }
+
+    private function canAdministerWithoutGrouplessRestriction(SecurityUser $user, AuthorityScope $authority): bool
+    {
+        if (! $user->isAnyAdmin()) {
+            return false;
+        }
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+        if ($user->isGroupAdmin()) {
+            $administeredGroupId = $user->getAdministeredGroupId();
+
+            return $administeredGroupId === null
+                || $authority->authorityId === null
+                || $authority->administeringGroups->isAdministeredBy($administeredGroupId);
+        }
+
+        return $this->isTheAuthorityOf($user, $authority);
+    }
+
+    private function canAdministerActes(SecurityUser $user, AuthorityScope $authority): bool
+    {
+        if ($user->isSuperAdmin()) {
+            return true;
+        }
+        $administeredGroupId = $user->getAdministeredGroupId();
+
+        return $administeredGroupId !== null
+            && $authority->administeringGroups->administers(AdministeredModule::ACTES, $administeredGroupId);
     }
 
     private function canAdminister(SecurityUser $user, AuthorityScope $authority): bool

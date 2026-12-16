@@ -9,4 +9,6 @@ enum AuthorityAttribute
     case Administer;
     case AccessHelios;
     case Own;
+    case AdministerWithoutGrouplessRestriction;
+    case AdministerActes;
 }
