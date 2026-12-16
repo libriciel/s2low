@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 use S2low\Enum\UserRole;
 use S2low\Security\Voter\ArchiveRequester;
@@ -71,7 +72,7 @@ class ActesPrepareEnvoiSAE
         }
         $actes_transaction_workflow_id = $this->actesTransactionsSQL->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
             "En attente de l'envoi au SAE"
         );
 

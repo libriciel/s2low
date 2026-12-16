@@ -4,6 +4,7 @@ namespace S2lowLegacy\Class\actes;
 
 /* Archive au sens SEDA et pas au sens Actes ... */
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
@@ -107,7 +108,7 @@ class ActesArchiveControler
             $this->logger->error($message);
             $this->actesTransactionsSQL->updateStatus(
                 $transaction_id,
-                ActesStatusSQL::STATUS_ERREUR_SAE_DOC_INDISPONIBLES,
+                ActesStatus::ERREUR_SAE_DOCUMENTS_INDISPONIBLES->value,
                 $message
             );
         } catch (Exception $e) {
@@ -119,7 +120,7 @@ class ActesArchiveControler
             $this->logger->error($message);
             $this->actesTransactionsSQL->updateStatus(
                 $transaction_id,
-                ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
+                ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
                 $message
             );
         }
@@ -362,7 +363,7 @@ class ActesArchiveControler
         }
         $this->actesTransactionsSQL->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+            ActesStatus::ENVOYE_AU_SAE->value,
             "Envoie de la transaction $transaction_id à Pastell"
         );
         $this->actesTransactionsSQL->setSAETransferIdentifier($transaction_id, $id_d);
@@ -376,7 +377,7 @@ class ActesArchiveControler
     private function isTransactionInGoodStatus(int $transaction_id)
     {
         $transactionsInfo = $this->actesTransactionsSQL->getInfo($transaction_id);
-        if ($transactionsInfo['last_status_id'] != ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE) {
+        if ($transactionsInfo['last_status_id'] != ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value) {
             $this->logger->error(sprintf(
                 "La transaction %d à envoyer au SAE n'est pas dans le bon status ! %d trouvé",
                 $transaction_id,

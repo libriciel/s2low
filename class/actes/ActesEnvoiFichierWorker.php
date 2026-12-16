@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 use S2low\Services\LocalFileResolver;
 use S2lowLegacy\Class\IWorker;
@@ -54,7 +55,7 @@ class ActesEnvoiFichierWorker implements IWorker
     public function getAllId(): array
     {
         return $this->actesTransactionsSQL->getEnveloppeIdByTransactionsStatus(
-            ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value
         );
     }
 
@@ -72,7 +73,7 @@ class ActesEnvoiFichierWorker implements IWorker
         //celle-ci peut être envoyé deux fois.
         foreach ($transaction_ids as $transaction_id) {
             $transaction_info = $this->actesTransactionsSQL->getInfo($transaction_id);
-            if ($transaction_info['last_status_id'] != ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION) {
+            if ($transaction_info['last_status_id'] != ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value) {
                 $this->logger->error(
                     "La transaction $transaction_id à poster n'est pas en attente de transmission : état {$transaction_info['last_status_id']} trouvé"
                 );
@@ -102,7 +103,7 @@ class ActesEnvoiFichierWorker implements IWorker
 
         $this->actesScriptHelper->updateStatusAndLog(
             $transaction_ids,
-            ActesStatusSQL::STATUS_TRANSMIS,
+            ActesStatus::TRANSMIS->value,
             "Transmis au {$this->actes_ministere_acronyme}"
         );
 

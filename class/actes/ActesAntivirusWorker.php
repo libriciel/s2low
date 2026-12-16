@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 use S2low\Services\LocalFileResolver;
 use S2lowLegacy\Class\Antivirus;
@@ -100,7 +101,7 @@ class ActesAntivirusWorker implements IWorker
             );
             $this->actesTransactionSQL->updateStatus(
                 $transaction_id,
-                ActesStatusSQL::STATUS_EN_ERREUR,
+                ActesStatus::ERREUR->value,
                 $message
             );
             return false;

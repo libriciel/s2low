@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 
 class ActesTransactionsCloser
@@ -26,7 +27,7 @@ class ActesTransactionsCloser
         $date = date("Y-m-d", strtotime("-30 days"));
         $this->s2lowLogger->info("Toutes les transactions transmises avant le $date vont être fermés");
         $transaction_id_list = $this->actesTransactionsSQL->getByStatusSinceDate(
-            ActesStatusSQL::STATUS_TRANSMIS,
+            ActesStatus::TRANSMIS->value,
             $date
         );
         $this->s2lowLogger->info(count($transaction_id_list) . " transactions ont été trouvé");
@@ -34,7 +35,7 @@ class ActesTransactionsCloser
             $this->s2lowLogger->info("Fermeture de la transaction $transaction_id");
             $this->actesScriptHelper->updateStatusAndLog(
                 [$transaction_id],
-                ActesStatusSQL::STATUS_EN_ERREUR,
+                ActesStatus::ERREUR->value,
                 "Fermeture automatique de la transaction de plus de 30 jours"
             );
         }

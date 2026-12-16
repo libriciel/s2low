@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 use S2lowLegacy\Class\IWorker;
 use S2lowLegacy\Class\PastellWrapperFactory;
@@ -45,7 +46,7 @@ class ActesVerifSaeWorker implements IWorker
     public function getAllId(): array
     {
         return $this->actesTransactionsSQL->getTransactionToSendSAE(
-            ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+            ActesStatus::ENVOYE_AU_SAE->value,
             true
         );
     }
@@ -86,7 +87,7 @@ class ActesVerifSaeWorker implements IWorker
 
             $this->actesTransactionsSQL->updateStatus(
                 $transaction_info['id'],
-                ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE,
+                ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value,
                 $msg
             );
             $this->logger->info($msg);
@@ -108,7 +109,7 @@ class ActesVerifSaeWorker implements IWorker
             $msg = "La transaction {$transaction_info['id']} a été refusé par le SAE.\n" . $this->getXMLMessage($xml);
             $this->actesTransactionsSQL->updateStatus(
                 $transaction_info['id'],
-                ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE,
+                ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value,
                 $msg,
                 $xml->asXML()
             );
@@ -120,7 +121,7 @@ class ActesVerifSaeWorker implements IWorker
         $msg = "La transaction {$transaction_info['id']} a été acceptée par le SAE : \n" . $this->getXMLMessage($xml);
         $this->actesTransactionsSQL->updateStatus(
             $transaction_info['id'],
-            ActesStatusSQL::STATUS_ARCHIVE_PAR_LE_SAE,
+            ActesStatus::ARCHIVE_PAR_LE_SAE->value,
             $msg,
             $reply_sae
         );
