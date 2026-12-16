@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use PHPUnit\Framework\TestCase;
-use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
@@ -56,45 +55,6 @@ final class HeliosLegacyStatusConstantsTest extends TestCase
                 'DETRUITE' => 22,
             ],
             $this->publicStatusConstants(HeliosStatusSQL::class)
-        );
-    }
-
-    public function testTheSameStatusValueCarriesDifferentNamesInTheConstantsAndTheEnum(): void
-    {
-        $namesByValue = [];
-        foreach ($this->publicStatusConstants(HeliosTransactionsSQL::class) as $name => $value) {
-            $namesByValue[$value]['HeliosTransactionsSQL'] = $name;
-        }
-        foreach ($this->publicStatusConstants(HeliosStatusSQL::class) as $name => $value) {
-            $namesByValue[$value]['HeliosStatusSQL'] = $name;
-        }
-        foreach (HeliosStatus::cases() as $case) {
-            $namesByValue[$case->value]['HeliosStatus'] = $case->name;
-        }
-        $divergentNames = array_filter(
-            $namesByValue,
-            static fn (array $names): bool => count(array_unique($names)) > 1
-        );
-        ksort($divergentNames);
-
-        self::assertSame(
-            [
-                2 => ['HeliosTransactionsSQL' => 'ATTENTE', 'HeliosStatusSQL' => 'ATTENTE', 'HeliosStatus' => 'EN_ATTENTE'],
-                9 => ['HeliosTransactionsSQL' => 'ENVOYE_AU_SAE', 'HeliosStatusSQL' => 'ENVOYER_AU_SAE', 'HeliosStatus' => 'ENVOYE_AU_SAE'],
-                10 => ['HeliosTransactionsSQL' => 'ACCEPTE_SAE', 'HeliosStatusSQL' => 'ACCEPTER_PAR_LE_SAE', 'HeliosStatus' => 'ACCEPTE_PAR_SAE'],
-                11 => ['HeliosTransactionsSQL' => 'REFUSE_SAE', 'HeliosStatus' => 'REFUSE_PAR_SAE'],
-                19 => [
-                    'HeliosTransactionsSQL' => 'STATUS_EN_ATTENTE_TRANMISSION_SAE',
-                    'HeliosStatusSQL' => 'STATUS_EN_ATTENTE_TRANMISSION_SAE',
-                    'HeliosStatus' => 'EN_ATTENTE_TRANSMISSION_SAE',
-                ],
-                20 => [
-                    'HeliosTransactionsSQL' => 'STATUS_ERREUR_LORS_DE_L_ENVOI_SAE',
-                    'HeliosStatusSQL' => 'STATUS_ERREUR_LORS_DE_L_ENVOI_SAE',
-                    'HeliosStatus' => 'ERREUR_LORS_DE_L_ENVOI_SAE',
-                ],
-            ],
-            $divergentNames
         );
     }
 

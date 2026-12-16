@@ -36,32 +36,52 @@ final class HeliosStatusTest extends TestCase
                 'ATTENTE_POSTEE' => 14,
                 'EN_ATTENTE_TRANSMISSION_SAE' => 19,
                 'ERREUR_LORS_DE_L_ENVOI_SAE' => 20,
+                'A_DETRUIRE' => 21,
                 'DETRUITE' => 22,
+                'ERREUR_SAE_DOCUMENTS_INDISPONIBLES' => 23,
                 'TRANSMIS_SANS_ACK' => 24,
             ],
             $cases
         );
     }
 
-    public function testHeliosStatusEnumHasNoCaseFor21And23(): void
+    public function testHeliosStatusEnumHasCasesFor21And23(): void
     {
-        self::assertNull(HeliosStatus::tryFrom(21));
-        self::assertNull(HeliosStatus::tryFrom(23));
+        self::assertSame(HeliosStatus::A_DETRUIRE, HeliosStatus::from(21));
+        self::assertSame(HeliosStatus::ERREUR_SAE_DOCUMENTS_INDISPONIBLES, HeliosStatus::from(23));
     }
 
-    public function testHeliosStatusFromRejects23WithAValueError(): void
+    public function testStatusApiRejects23WithTheValueErrorOfAnUnknownValue(): void
     {
         $this->expectException(ValueError::class);
         $this->expectExceptionMessage('23 is not a valid backing value for enum S2low\Enum\HeliosStatus');
 
-        HeliosStatus::from(23);
+        HeliosStatus::fromStatusApi(23);
     }
 
-    public function testHeliosStatusFromRejects21WithAValueError(): void
+    public function testStatusApiRejects21WithTheValueErrorOfAnUnknownValue(): void
     {
         $this->expectException(ValueError::class);
         $this->expectExceptionMessage('21 is not a valid backing value for enum S2low\Enum\HeliosStatus');
 
-        HeliosStatus::from(21);
+        HeliosStatus::fromStatusApi(21);
+    }
+
+    public function testStatusApiRejectsAValueOutsideTheEnum(): void
+    {
+        $this->expectException(ValueError::class);
+        $this->expectExceptionMessage('12 is not a valid backing value for enum S2low\Enum\HeliosStatus');
+
+        HeliosStatus::fromStatusApi(12);
+    }
+
+    public function testStatusApiAcceptsEveryOtherCase(): void
+    {
+        $refusedValues = [21, 23];
+        foreach (HeliosStatus::cases() as $case) {
+            if (! in_array($case->value, $refusedValues, true)) {
+                self::assertSame($case, HeliosStatus::fromStatusApi($case->value));
+            }
+        }
     }
 }
