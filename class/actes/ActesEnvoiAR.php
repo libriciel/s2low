@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
@@ -59,7 +60,7 @@ class ActesEnvoiAR
     {
         $sigtermHandler = SigTermHandler::getInstance();
         $this->logger->info("Lancement du script");
-        $transaction_ids = $this->actesTransactionsSQL->getArchiveFStatus(ActesStatusSQL::STATUS_DOCUMENT_RECU);
+        $transaction_ids = $this->actesTransactionsSQL->getArchiveFStatus(ActesStatus::DOCUMENT_RECU->value);
         $this->logger->info("Envoie de " . count($transaction_ids) . " enveloppes de transaction à l'état DOCUMENT RECU");
         foreach ($transaction_ids as $transaction_id) {
             $this->envoiAR($transaction_id['id']);
@@ -151,7 +152,7 @@ class ActesEnvoiAR
 
         $this->actesScriptHelper->updateStatusAndLog(
             array($transaction_id),
-            ActesStatusSQL::STATUS_ACQUITTEMENT_ENVOYE,
+            ActesStatus::ACQUITTEMENT_ENVOYE->value,
             "Acquittement envoyé"
         );
     }

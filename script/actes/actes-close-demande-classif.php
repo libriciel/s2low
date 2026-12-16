@@ -1,6 +1,6 @@
 <?php
 
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Lib\SQLQuery;
 
@@ -24,7 +24,7 @@ foreach ($all_transaction as $info) {
     echo $info['transaction_id'];
     $actesTransactionSQL->updateStatus(
         $info['transaction_id'],
-        ActesStatusSQL::STATUS_EN_ERREUR,
+        ActesStatus::ERREUR->value,
         'Transaction passé en erreur'
     );
     echo " [OK]\n";

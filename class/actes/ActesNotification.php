@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
@@ -221,10 +222,10 @@ class ActesNotification
 
         $last_status_id = $transaction_info['last_status_id'];
 
-        if ($last_status_id == ActesStatusSQL::STATUS_ACQUITTEMENT_RECU) {
+        if ($last_status_id == ActesStatus::ACQUITTEMENT_RECU->value) {
             $status_info = $this->actesTransactionsSQL->getStatusInfo($transaction_info['id'], $last_status_id);
         } else {
-            $status_info = $this->actesTransactionsSQL->getStatusInfo($transaction_info['id'], ActesStatusSQL::STATUS_DOCUMENT_RECU);
+            $status_info = $this->actesTransactionsSQL->getStatusInfo($transaction_info['id'], ActesStatus::DOCUMENT_RECU->value);
         }
 
         $envelope_info = $this->actesEnveloppeSQL->getInfo($transaction_info['envelope_id']);

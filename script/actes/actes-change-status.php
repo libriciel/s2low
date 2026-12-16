@@ -2,6 +2,7 @@
 
 use Psr\Log\LoggerInterface;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 require_once(__DIR__ . "/../../init/init.php");
@@ -73,7 +74,7 @@ if (!$actesTransactions->getInfo($transaction_id)) {
 if (checkChange($transaction_id, $status_id, $actesTransactions, $actesStatuts)) {
     $arActes = '';
 
-    if ($status_id === ActesStatusSQL::STATUS_ACQUITTEMENT_RECU) {
+    if ($status_id === ActesStatus::ACQUITTEMENT_RECU->value) {
         $actesTransactionsStatusInfo = $actesTransactions->getStatusInfoWithFluxRetour($transaction_id, 4);
         $arActes = $actesTransactionsStatusInfo['flux_retour'] ?: '';
     }

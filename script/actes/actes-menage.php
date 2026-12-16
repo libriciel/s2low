@@ -1,7 +1,7 @@
 <?php
 
 use S2lowLegacy\Class\actes\ActesFiles;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Lib\ObjectInstancier;
@@ -32,7 +32,7 @@ foreach ($allEnvelopes as $envelopeInfo) {
 
     $actesTransactionsSQL->updateStatus(
         $envelopeInfo['transaction_id'],
-        ActesStatusSQL::STATUS_DETRUITE,
+        ActesStatus::DETRUITE->value,
         $msg
     );
     Log::newEntry(LOG_ISSUER_NAME, $msg, 1, false, 'USER', "actes", false, $envelopeInfo['user_id']);

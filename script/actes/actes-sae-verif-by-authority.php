@@ -1,7 +1,7 @@
 <?php
 
 use Psr\Log\LoggerInterface;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesVerifSaeWorker;
 use S2lowLegacy\Lib\ObjectInstancier;
@@ -25,7 +25,7 @@ $authority_id = $argv[1];
 
 $actesTransactionsSQL = $objectInstancier->get(ActesTransactionsSQL::class);
 
-$transaction_list = $actesTransactionsSQL->getListByStatusAndAuthority(ActesStatusSQL::STATUS_ENVOYE_AU_SAE, $authority_id, 0, 100000);
+$transaction_list = $actesTransactionsSQL->getListByStatusAndAuthority(ActesStatus::ENVOYE_AU_SAE->value, $authority_id, 0, 100000);
 
 
 $actesVerifSAEWorker = $objectInstancier->get(ActesVerifSaeWorker::class);

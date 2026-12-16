@@ -6,6 +6,7 @@ use S2low\Security\Voter\TransactionAttribute;
 use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesIncludedFileSQL;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesTypePJSQL;
 use S2lowLegacy\Class\actes\TypeTransaction;
@@ -379,7 +380,7 @@ if (count($workflow) > 0) {
     foreach ($workflow as $stage) {
         $html .= "<tr>\n";
 
-        if (in_array($stage["status_id"], array(4,11))) {
+        if (in_array($stage["status_id"], [ActesStatus::ACQUITTEMENT_RECU->value, ActesStatus::ACQUITTEMENT_DE_DOCUMENT_RECU->value])) {
               $html .= "  <td headers=\"status\">" . $status_list[$stage["status_id"]] . $create_pdf_html . "</td>\n";
         } else {
             $html .= "  <td headers=\"status\">" . $status_list[$stage["status_id"]] . "</td>\n";
@@ -545,7 +546,7 @@ if (!$trans->hasPendingCancelTrans()) {
 }//fin if qui verifie qu'il n'y a pas d'annulation en cours
 
 
-if ($me->isSuper() && $transStatus == ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE) {
+if ($me->isSuper() && $transStatus == ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value) {
     $actionHtml .= "<div class=\"action\">\n";
     $actionHtml .= "<form action=\"" . Helpers::getLink("/modules/actes/actes_transac_force_send_sae.php") . "\" method=\"post\">\n";
     $actionHtml .= "<div class=\"form-group row align-items-center\">\n<label class=\"col-md-4 control-label\">Versement SEDA : </label>\n";
@@ -557,7 +558,7 @@ if ($me->isSuper() && $transStatus == ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISS
     $actionHtml .= "</div>\n";
 }
 
-if ($me->isSuper() && $transStatus == ActesStatusSQL::STATUS_ENVOYE_AU_SAE) {
+if ($me->isSuper() && $transStatus == ActesStatus::ENVOYE_AU_SAE->value) {
     $actionHtml .= "<div class=\"action\">\n";
     $actionHtml .= "<form action=\"" . Helpers::getLink("/modules/actes/actes_transac_verif_sae.php") . "\" method=\"post\">\n";
     $actionHtml .= "<div class=\"form-group row align-items-center\">\n<label class=\"col-md-4 control-label\">Versement SEDA : </label>\n";
@@ -608,7 +609,7 @@ if ($trans->isType(TypeTransaction::TransmissionActe) && $transStatus == 4  && $
 
 // Boutons de réponse à un courrier
 
-if (in_array($transStatus, [7,8,21]) && !$trans->isType(TypeTransaction::DefereAuTribunalAdministratif)  && $me->checkDroit('actes', 'CS')) {
+if (in_array($transStatus, [ActesStatus::DOCUMENT_RECU->value, ActesStatus::ACQUITTEMENT_ENVOYE->value, ActesStatus::DOCUMENT_RECU_SANS_AR->value]) && !$trans->isType(TypeTransaction::DefereAuTribunalAdministratif)  && $me->checkDroit('actes', 'CS')) {
       $actionHtml .= "<form action=\"" . Helpers::getLink("/modules/actes/actes_transac_repondre.php") . "\" method=\"post\">\n";
       $actionHtml .= "<div class=\"form-group row align-items-center\">\n<label class=\"col-md-4 control-label\">Répondre : </label>\n";
       $actionHtml .= "<div class=\"col-md-8\">\n";
@@ -656,7 +657,7 @@ if ($me->isSuper()) {
     $actionHtml .= "</div>\n";
     $actionHtml .= "</div></form>\n";
 
-    if (in_array($transStatus, [3,-1])  && $trans->isType(TypeTransaction::TransmissionActe)  && $me->checkDroit("actes", "CS")) {
+    if (in_array($transStatus, [ActesStatus::TRANSMIS->value, ActesStatus::ERREUR->value])  && $trans->isType(TypeTransaction::TransmissionActe)  && $me->checkDroit("actes", "CS")) {
         $actionHtml .= "<form action=\"" . Helpers::getLink("/modules/actes/actes_transac_rolback_attente.php") . "\" onsubmit=\"return confirm('Êtes-vous certain de vouloir faire cela ? ')\" method=\"post\">\n";
         $actionHtml .= "<div class=\"form-group row align-items-center\">\n<label class=\"col-md-4 control-label\">Passer à En attente de transmission </label>\n";
         $actionHtml .= "<div class=\"col-md-8\">\n";

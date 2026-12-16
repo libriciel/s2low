@@ -5,7 +5,7 @@ namespace S2lowLegacy\Controller;
 use Exception;
 use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\actes\ActesPrepareSaeWorker;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\helios\HeliosPrepareSaeWorker;
 use S2lowLegacy\Class\PastellWrapperFactory;
@@ -117,23 +117,23 @@ class AdminSAEController extends Controller
             ));
         $this->actes_nb_en_attente_transmission_sae = (int)
             $actesTransactionsSQL->getNbByStatusAndAuthority(
-                ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+                ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
                 $authority_id
             );
 
         $this->actes_nb_envoye_sae = (int)
             $actesTransactionsSQL->getNbByStatusAndAuthority(
-                ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+                ActesStatus::ENVOYE_AU_SAE->value,
                 $authority_id
             );
         $this->actes_erreur_lors_de_larchivage = (int)
             $actesTransactionsSQL->getNbByStatusAndAuthority(
-                ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE,
+                ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value,
                 $authority_id
             );
         $this->actes_erreur_lors_de_lenvoi_sae = (int)
             $actesTransactionsSQL->getNbByStatusAndAuthority(
-                ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
+                ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
                 $authority_id
             );
 

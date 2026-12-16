@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Enum\ActesStatus;
 use S2low\Security\Voter\AdministrationAttribute;
 use S2low\Security\Voter\ModuleAttribute;
 use S2low\Security\Voter\TransactionAttribute;
@@ -58,11 +59,11 @@ $myAuthority = new Authority($me->get('authority_id'));
 
 $new_status_id = null;
 if ($status == 'valid') {
-    $new_status_id = 5;
+    $new_status_id = ActesStatus::VALIDE->value;
 } elseif ($status == 'invalid') {
-    $new_status_id = 6;
+    $new_status_id = ActesStatus::REFUSE->value;
 } elseif ($status == 'sae') {
-    $new_status_id = 19;
+    $new_status_id = ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value;
 } else {
     Helpers::returnAndExit(1, 'État incorrect.', Helpers::getLink('/modules/actes/index.php'));
 }
@@ -71,6 +72,15 @@ if ($status == 'valid') {
 if ($status != 'sae' && $authorizationChecker->isGranted(AdministrationAttribute::GroupOrSuperAdmin)) {
     Helpers::returnAndExit(1, 'Accès refusé', WEBSITE_SSL);
 }
+
+$closableStatuses = [
+    ActesStatus::ACQUITTEMENT_RECU->value,
+    ActesStatus::VALIDE->value,
+    ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value,
+    ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+    ActesStatus::EN_ATTENTE_D_ETRE_SIGNEE->value,
+];
+$closedStatuses = [ActesStatus::VALIDE->value, ActesStatus::REFUSE->value];
 
 foreach ($liste_id as $id) {
     $trans = new ActesTransaction();
@@ -86,23 +96,23 @@ foreach ($liste_id as $id) {
         Helpers::returnAndExit(1, 'Ce type de transaction ne peut pas être cloturé.', Helpers::getLink('/modules/actes/actes_transac_show.php?id=') . $id);
     }
 
-    if (! in_array($trans->get('last_status_id'), [4,5,14,20,18])) {
+    if (! in_array($trans->get('last_status_id'), $closableStatuses)) {
         $last_status_id = $trans->get('last_status_id');
         $sortie .= "Cette transaction $id ne peut pas encore être clôturée (statut $last_status_id)\n";
         continue;
     }
 
-    if ($trans->get('last_status_id') == 18 && $new_status_id != 6) {
+    if ($trans->get('last_status_id') == ActesStatus::EN_ATTENTE_D_ETRE_SIGNEE->value && $new_status_id != ActesStatus::REFUSE->value) {
         $sortie .= "La transaction $id en attente de signature peut seulement être rejeté\n";
         continue;
     }
 
-    if (! $trans->canValidate() && $new_status_id != 19 && $trans->get('last_status_id') != 18) {
+    if (! $trans->canValidate() && $new_status_id != ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value && $trans->get('last_status_id') != ActesStatus::EN_ATTENTE_D_ETRE_SIGNEE->value) {
         $sortie .= "Cette transaction $id ne peut pas encore être clôturée\n";
         continue;
     }
 
-    if (in_array($new_status_id, [5,6]) && in_array($trans->get('last_status_id'), [5,6])) {
+    if (in_array($new_status_id, $closedStatuses) && in_array($trans->get('last_status_id'), $closedStatuses)) {
         $sortie .= "La transaction $id est déjà terminée et ne peut l'être de nouveau directement\n";
         continue;
     }
@@ -117,7 +127,7 @@ foreach ($liste_id as $id) {
         Helpers::returnAndExit(1, 'Accès refusé.', Helpers::getLink('/modules/actes/index.php'));
     }
 
-    if ($new_status_id == 19) {
+    if ($new_status_id == ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value) {
         $result = $actesPrepareEnvoiSAE->setArchiveEnAttenteEnvoiSEA($me->getId(), $id);
         if ($result) {
             $msg = "Programmation de l'envoi de la transaction $id à Pastell\n";

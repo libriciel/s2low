@@ -13,7 +13,7 @@ use S2low\DTO\SAEStateTransitionRequest;
 use S2low\Enum\UserRole;
 use S2low\Kernel;
 use S2low\Services\Actes\ActesSAEStateTransitionner;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Controller\Controller;
@@ -66,12 +66,12 @@ class ActesSAEApiControllerTest extends S2lowIntegrationTestCase
         $this->setUserAuthority(2);
 
         $created_trans_id = $this->createTransaction(
-            status: ActesStatusSQL::STATUS_ACQUITTEMENT_RECU
+            status: ActesStatus::ACQUITTEMENT_RECU->value
         );
 
         static::assertSame(
             '{"error":"Mauvaise collectivite"}',
-            $this->actesSAEApiController->manageSAEState(new SAEStateTransitionRequest($created_trans_id, ActesStatusSQL::STATUS_POSTE))
+            $this->actesSAEApiController->manageSAEState(new SAEStateTransitionRequest($created_trans_id, ActesStatus::POSTE->value))
                 ->getContent()
         );
     }
@@ -95,13 +95,13 @@ class ActesSAEApiControllerTest extends S2lowIntegrationTestCase
     public function wrongStatuses(): iterable
     {
         yield [
-            ActesStatusSQL::STATUS_POSTE,ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+            ActesStatus::POSTE->value,ActesStatus::ENVOYE_AU_SAE->value,
             'Transition depuis le statut 1 impossible'];
 
-        yield [ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,ActesStatusSQL::STATUS_POSTE,
+        yield [ActesStatus::ACQUITTEMENT_RECU->value,ActesStatus::POSTE->value,
             'Transition vers le statut 1 impossible'];
 
-        yield [ActesStatusSQL::STATUS_ENVOYE_AU_SAE,ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+        yield [ActesStatus::ENVOYE_AU_SAE->value,ActesStatus::ENVOYE_AU_SAE->value,
             'Transition entre deux status identiques (12) impossible'];
     }
 
@@ -111,20 +111,20 @@ class ActesSAEApiControllerTest extends S2lowIntegrationTestCase
     public function testSuccessfulStatusSwitch(): void
     {
         $this->setUserWithRole(UserRole::Archiviste);
-        $created_trans_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $created_trans_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
 
         static::assertSame(
             '{"status":"ok"}',
             $this->actesSAEApiController
                 ->manageSAEState(new SAEStateTransitionRequest(
                     $created_trans_id,
-                    ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE
+                    ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value
                 ))
                 ->getContent()
         );
 
         static::assertSame(
-            ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
             $this->actesTransactionsSQL->getInfo($created_trans_id)['last_status_id']
         );
     }

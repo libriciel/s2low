@@ -5,7 +5,7 @@ use Psr\Log\LoggerInterface;
 use S2low\Services\PdfValidator;
 use S2lowLegacy\Class\actes\ActesAnalyseFichierAEnvoyerWorker;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesTypePJSQL;
 use S2lowLegacy\Class\actes\ActesUpdateClassificationSQL;
@@ -82,7 +82,7 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $filePath = $this->createFilePath($archivepath, $this->tmp_dir);
         $lastEnveloppeId = $this->createEnveloppe($filePath);
         $transaction_id = $this->createTransactionWithTmpDir(
-            ActesStatusSQL::STATUS_POSTE,
+            ActesStatus::POSTE->value,
             $archivepath,
             $this->tmp_dir,
             $lastEnveloppeId,
@@ -106,9 +106,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $transaction_id = $this->validateAll($this->projectDir . "/test/PHPUnit/fixtures/ok/abc-TACT--000000000--20181024-4.tar.gz");
         $actesTransactionsSQL = self::getContainer()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, $transaction_info['status_id']);
         $this->assertEquals(
             "Accepté par le TdT : validation OK",
             $transaction_info['message']
@@ -146,9 +146,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
 
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['status_id']);
         $this->assertEquals(
             "Enveloppe invalide : La typologie 10_DE n'est pas permise sur le fichier 10_DE-002-000000000-20181001-201810241655-CC-1-1_1.pdf",
             $transaction_info['message']
@@ -175,9 +175,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $transaction_id = $this->validateAll(__DIR__ . "/../../fixtures/ok/abc-TACT--000000000--20181024-4.tar.gz");
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, $transaction_info['status_id']);
         $this->assertEquals(
             "Accepté par le TdT : validation OK",
             $transaction_info['message']
@@ -196,9 +196,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $transaction_id = $this->validateAll(__DIR__ . "/../../fixtures/bad/SLO-EACT--214502494--20170717-5.tar.gz");
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['status_id']);
         $this->assertEquals(
             "Enveloppe invalide : Le format text/plain du fichier 045-214502494-20170717-D201717-DE-1-1_1.txt n'est pas autorisé",
             $transaction_info['message']
@@ -224,9 +224,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $transaction_id = $data["transaction_id"];
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_POSTE, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::POSTE->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_POSTE, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::POSTE->value, $transaction_info['status_id']);
     }
 
     /**
@@ -246,9 +246,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
 
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_POSTE, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::POSTE->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_POSTE, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::POSTE->value, $transaction_info['status_id']);
     }
 
     /**
@@ -263,9 +263,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
 
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['status_id']);
         $this->assertEquals(
             "Enveloppe invalide : Problème sur 10_DE-002-000000000-20181001-201810241655-CC-1-1_1.pdf : erreur de test",
             $transaction_info['message']
@@ -288,9 +288,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
 
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, $transaction_info['status_id']);
         $this->assertEquals(
             "Accepté par le TdT : validation OK",
             $transaction_info['message']
@@ -308,7 +308,7 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $transaction_id = $this->validateAll(__DIR__ . "/../../fixtures/ok/abc-TACT--000000000--20181024-4.tar.gz");
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, $transaction_info['last_status_id']);
     }
 
     /**
@@ -327,9 +327,9 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
 
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['status_id']);
         $this->assertEquals(
             "Enveloppe invalide : La typologie 99_AU n'est pas permise sur le fichier 99_AU-002-000000000-20181001-201810241655-CC-1-1_2.pdf pour la nature 4",
             $transaction_info['message']
@@ -355,7 +355,7 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
 
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value, $transaction_info['last_status_id']);
     }
 
     public function testErrorIsHandled()
@@ -390,7 +390,7 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
         $worker->work($data['envelope_id']);
         $actesTransactionsSQL = self::getContainer()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($data['transaction_id']);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['last_status_id']);
         $statusInfo = $actesTransactionsSQL->getLastTransactionWorkflowInfo($data['transaction_id']);
         $this->assertEquals("Enveloppe invalide : oupsie", $statusInfo['message']);
     }

@@ -3,7 +3,7 @@
 use S2low\Security\Voter\ModuleAttribute;
 use S2low\Security\Voter\TransactionAttribute;
 use S2low\Security\Voter\TransactionScope;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Initialisation;
@@ -66,7 +66,7 @@ if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)
     Helpers::returnAndExit(1, 'Accès refusé', Helpers::getLink('/modules/actes/index.php'));
 }
 
-$info = $actesTransactionSQL->getStatusInfoWithFluxRetour($id, ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+$info = $actesTransactionSQL->getStatusInfoWithFluxRetour($id, ActesStatus::ACQUITTEMENT_RECU->value);
 
 if (!$info) {
     Helpers::returnAndExit(1, "Cette transaction n'existe pas", 'index.php');

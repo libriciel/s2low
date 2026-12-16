@@ -1,7 +1,7 @@
 <?php
 
 use S2lowLegacy\Class\actes\ActesPrepareSaeWorker;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\SQLQuery;
@@ -25,11 +25,11 @@ $actesTransactionsSQL = $objectInstancier->get(ActesTransactionsSQL::class);
 
 
 $status_info = [
-    ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE => 'En attente de transmission au SAE',
-    ActesStatusSQL::STATUS_ENVOYE_AU_SAE => 'Envoyé au SAE',
-    ActesStatusSQL::STATUS_ARCHIVE_PAR_LE_SAE => 'Archivé par le SAE',
-    ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE => "Erreur lors de l'envoi au SAE",
-    ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE => 'Erreur lors de l\'archivage',
+    ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value => 'En attente de transmission au SAE',
+    ActesStatus::ENVOYE_AU_SAE->value => 'Envoyé au SAE',
+    ActesStatus::ARCHIVE_PAR_LE_SAE->value => 'Archivé par le SAE',
+    ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value => "Erreur lors de l'envoi au SAE",
+    ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value => 'Erreur lors de l\'archivage',
 
 ];
 

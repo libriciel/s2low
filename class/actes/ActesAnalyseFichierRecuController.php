@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Exception;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use finfo;
@@ -239,7 +240,7 @@ class ActesAnalyseFichierRecuController
                                                     //Est-on sûr que l'acte est toujours en ISO-8859-1 ??
         $this->updateStatus(
             $transaction_ids,
-            ActesStatusSQL::STATUS_EN_ERREUR,
+            ActesStatus::ERREUR->value,
             $message,
             $xml
         );
@@ -349,10 +350,10 @@ class ActesAnalyseFichierRecuController
             )
         ) {
             $message = "Reçu par le Tdt (pas d'AR envoyé)";
-            $status = ActesStatusSQL::STATUS_DOCUMENT_RECU_PAS_DAR;
+            $status = ActesStatus::DOCUMENT_RECU_SANS_AR->value;
         } else {
             $message = "Reçu par le Tdt";
-            $status = ActesStatusSQL::STATUS_DOCUMENT_RECU;
+            $status = ActesStatus::DOCUMENT_RECU->value;
         }
         $this->updateStatus(
             $related_transaction_id,
@@ -388,10 +389,10 @@ class ActesAnalyseFichierRecuController
 
         $transaction_id = $this->getBySirenAndNumeroInterne($fichierXML->siren, $fichierXML->numero_interne);
 
-        $acteDejaEuLeStatutAcquitte = $this->actesTransactionsSQL->acteAlreadyHadStatut($transaction_id, ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $acteDejaEuLeStatutAcquitte = $this->actesTransactionsSQL->acteAlreadyHadStatut($transaction_id, ActesStatus::ACQUITTEMENT_RECU->value);
 
         if ($acteDejaEuLeStatutAcquitte) {
-            $savedARXML = $this->actesTransactionsSQL->getStatusInfoWithFluxRetour($transaction_id, ActesStatusSQL::STATUS_ACQUITTEMENT_RECU)['flux_retour'];
+            $savedARXML = $this->actesTransactionsSQL->getStatusInfoWithFluxRetour($transaction_id, ActesStatus::ACQUITTEMENT_RECU->value)['flux_retour'];
             $currentARXML = file_get_contents($fichierXML->file_path);
 
             $acquittementDejaRecu = ($savedARXML === $currentARXML);
@@ -410,7 +411,7 @@ class ActesAnalyseFichierRecuController
 
         $this->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             $message,
             $xml
         );
@@ -433,7 +434,7 @@ class ActesAnalyseFichierRecuController
 
         $this->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             $message,
             $xml
         );
@@ -456,7 +457,7 @@ class ActesAnalyseFichierRecuController
 
         $this->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             $message,
             $xml
         );
@@ -473,7 +474,7 @@ class ActesAnalyseFichierRecuController
         $message = "Anomalie signalee par le {$this->actes_ministere_acronyme} : " . $fichierXML->nature_anomalie . " - " . $fichierXML->detail_anomalie;
 
         $info_transaction = $this->actesTransactionsSQL->getInfo($transaction_id);
-        if ($info_transaction['last_status_id'] != ActesStatusSQL::STATUS_TRANSMIS) {
+        if ($info_transaction['last_status_id'] != ActesStatus::TRANSMIS->value) {
             $this->s2lowLogger->info("$message");
             $exception_message  = "Message d'anomalie reçu alors que le status de l'acte n'est plus transmis ({$info_transaction['last_status_id']} trouvé)";
             $this->s2lowLogger->error($exception_message);
@@ -483,7 +484,7 @@ class ActesAnalyseFichierRecuController
         $xml = file_get_contents($fichierXML->file_path);
         $this->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_EN_ERREUR,
+            ActesStatus::ERREUR->value,
             $message,
             $xml
         );
@@ -505,7 +506,7 @@ class ActesAnalyseFichierRecuController
 
         $this->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             $message,
             $xml
         );
@@ -526,7 +527,7 @@ class ActesAnalyseFichierRecuController
         $xml = file_get_contents($fichierXML->file_path);
         $this->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             $message,
             $xml
         );
@@ -549,7 +550,7 @@ class ActesAnalyseFichierRecuController
 
         $this->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_ANNULER,
+            ActesStatus::ANNULE->value,
             $message,
             $xml
         );
@@ -557,7 +558,7 @@ class ActesAnalyseFichierRecuController
 
         $this->updateStatus(
             $transaction_annulation_id,
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             $message,
             $xml
         );

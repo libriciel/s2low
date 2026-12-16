@@ -1,7 +1,7 @@
 <?php
 
+use S2low\Enum\ActesStatus;
 use S2low\Enum\HeliosStatus;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
 
 ?>
 
@@ -91,7 +91,7 @@ use S2lowLegacy\Class\actes\ActesStatusSQL;
         <td>Actes en attente de transmission au SAE</td>
         <td><span class="label label-<?php echo $this->actes_nb_en_attente_sae_4h ? "danger" : "success" ?>"><?php echo $this->actes_nb_en_attente_sae_4h ?></span></td>
         <td>
-            <a href="/modules/actes/index.php?status=<?php echo ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ?>" class="icon">
+            <a href="/modules/actes/index.php?status=<?php echo ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -101,7 +101,7 @@ use S2lowLegacy\Class\actes\ActesStatusSQL;
         <td>Actes en attente d'acceptation par le SAE</td>
         <td><span class="label label-<?php echo $this->actes_nb_envoye_sae_4h ? "danger" : "success" ?>"><?php echo $this->actes_nb_envoye_sae_4h ?></span></td>
         <td>
-            <a href="/modules/actes/index.php?status=<?php echo ActesStatusSQL::STATUS_ENVOYE_AU_SAE ?>" class="icon">
+            <a href="/modules/actes/index.php?status=<?php echo ActesStatus::ENVOYE_AU_SAE->value ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -111,7 +111,7 @@ use S2lowLegacy\Class\actes\ActesStatusSQL;
         <td>Actes erreur lors de l'envoi au SAE</td>
         <td><span class="label label-<?php echo $this->actes_erreur_lors_de_lenvoi_sae ? "danger" : "success" ?>"><?php echo $this->actes_erreur_lors_de_lenvoi_sae ?></span></td>
         <td>
-            <a href="/modules/actes/index.php?status=<?php echo ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ?>" class="icon">
+            <a href="/modules/actes/index.php?status=<?php echo ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -121,7 +121,7 @@ use S2lowLegacy\Class\actes\ActesStatusSQL;
         <td>Actes erreur lors de l'archivage</td>
         <td><span class="label label-<?php echo $this->actes_erreur_lors_de_larchivage ? "danger" : "success" ?>"><?php echo $this->actes_erreur_lors_de_larchivage ?></span></td>
         <td>
-            <a href="/modules/actes/index.php?status=<?php echo ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE ?>" class="icon">
+            <a href="/modules/actes/index.php?status=<?php echo ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value ?>" class="icon">
                 Liste
             </a>
         </td>

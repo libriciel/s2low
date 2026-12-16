@@ -8,7 +8,7 @@ use HeliosUtilitiesTestTrait;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Lib\Environnement;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -102,7 +102,7 @@ final class ModuleStatisticsTest extends S2lowIntegrationTestCase
     public function testCountsTheActesOfTheAuthoritiesWhoseActesGroupIsTheGroup(): void
     {
         $this->sqlQuery->query('UPDATE authorities SET actes_group_id = ? WHERE id = 1', [self::OTHER_GROUP]);
-        $this->createTransactionOfType(ActesStatusSQL::STATUS_POSTE);
+        $this->createTransactionOfType(ActesStatus::POSTE->value);
 
         $nbActesPerAuthority = $this->getActesTransactionsSQL()->getNbActesByAuthorityGroupIdBeetweenDate(
             self::OTHER_GROUP,

@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Error;
 use Psr\Log\LoggerInterface;
 use S2low\Services\CloudFileStorageInterface;
@@ -75,7 +76,7 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
 
     public function getAllId(): array
     {
-        return $this->actesTransactionsSQL->getEnveloppeIdByTransactionsStatus(ActesStatusSQL::STATUS_POSTE);
+        return $this->actesTransactionsSQL->getEnveloppeIdByTransactionsStatus(ActesStatus::POSTE->value);
     }
 
     /**
@@ -138,7 +139,7 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
             $tmpFolder->delete($tmp_dir);
             $message = $e->getMessage();
             $this->logger->notice("[$envelope_libelle] L'archive n'est valide : $message");
-            $this->actesScriptHelper->updateStatusAndLog($transaction_ids, ActesStatusSQL::STATUS_EN_ERREUR, "Enveloppe invalide : $message");
+            $this->actesScriptHelper->updateStatusAndLog($transaction_ids, ActesStatus::ERREUR->value, "Enveloppe invalide : $message");
             return false;
         }
 
@@ -147,7 +148,7 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
 
         $this->actesScriptHelper->updateStatusAndLog(
             $transaction_ids,
-            ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION,
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value,
             "Accepté par le TdT : validation OK"
         );
 
@@ -216,7 +217,7 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
         foreach ($transaction_ids as $transaction_id) {
             $transaction_info = $this->actesTransactionsSQL->getInfo($transaction_id);
             /* bof... */
-            $result = $result || ($transaction_info['last_status_id'] == ActesStatusSQL::STATUS_POSTE);
+            $result = $result || ($transaction_info['last_status_id'] == ActesStatus::POSTE->value);
         }
         return $result;
     }

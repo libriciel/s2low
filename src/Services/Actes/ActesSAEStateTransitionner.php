@@ -6,22 +6,22 @@ use ActesTransaction;
 use Exception;
 use OpenStack\ObjectStore\v1\Models\Account;
 use S2low\DTO\SAEStateTransitionRequest;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class ActesSAEStateTransitionner
 {
     private const ALLOWED_OUTPUT_STATUS = [
-        ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
-        ActesStatusSQL::STATUS_ARCHIVE_PAR_LE_SAE,
-        ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
-        ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE
+        ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
+        ActesStatus::ARCHIVE_PAR_LE_SAE->value,
+        ActesStatus::ENVOYE_AU_SAE->value,
+        ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value
     ];
     private const ALLOWED_INPUT_STATUS = [
-        ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
-        ActesStatusSQL::STATUS_VALIDE,
-        ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
-        ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE
+        ActesStatus::ACQUITTEMENT_RECU->value,
+        ActesStatus::VALIDE->value,
+        ActesStatus::ENVOYE_AU_SAE->value,
+        ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value
     ];
     private ActesTransactionsSQL $actesTransactionsSQL;
 

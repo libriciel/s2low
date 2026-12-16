@@ -2,7 +2,7 @@
 
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2lowLegacy\Class\actes\ActesPdfLegacy;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\BordereauPdfGenerator;
 use S2lowLegacy\Class\actes\IActesPdf;
@@ -20,7 +20,7 @@ class BordereauPdfGeneratorTest extends S2lowTestCase
         $filepath = $tmp_folder . "/bordereau.pdf";
 
         $transaction_id = $this->createTransaction(
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             __DIR__ . "/fixtures/abc-TACT--000000000--20170803-16.tar.gz"
         );
 

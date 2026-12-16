@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 use S2low\Enum\UserRole;
 use S2low\Security\Voter\ArchiveRequester;
@@ -16,6 +17,13 @@ use S2lowLegacy\Model\UserSQL;
 
 class ActesPrepareEnvoiSAE
 {
+    private const array ARCHIVABLE_STATUSES = [
+        ActesStatus::ACQUITTEMENT_RECU->value,
+        ActesStatus::VALIDE->value,
+        ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value,
+        ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+    ];
+
     private $actesTransactionsSQL;
     private $logger;
     private $authoritySQL;
@@ -60,7 +68,7 @@ class ActesPrepareEnvoiSAE
             $user->init();
             $this->isAllowToSendArchive($user_id, $transactionsInfo);
 
-            if (!in_array($transactionsInfo['last_status_id'], array(4, 5, 14, 20)) || $transactionsInfo['type'] != 1) {
+            if (!in_array($transactionsInfo['last_status_id'], self::ARCHIVABLE_STATUSES) || $transactionsInfo['type'] != 1) {
                 throw new UnrecoverableException("Impossible d'archiver une transaction qui n'est pas en état « Acquittement reçu » ou « Validé ».");
             }
             $this->authoritySQL->verifHasPastell($transactionsInfo[ActesTransactionsSQL::AUTHORITY_ID]);
@@ -71,7 +79,7 @@ class ActesPrepareEnvoiSAE
         }
         $actes_transaction_workflow_id = $this->actesTransactionsSQL->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
             "En attente de l'envoi au SAE"
         );
 

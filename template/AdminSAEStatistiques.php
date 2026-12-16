@@ -1,7 +1,7 @@
 <?php
 
+use S2low\Enum\ActesStatus;
 use S2low\Enum\HeliosStatus;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\Helpers;
 
 ?>
@@ -19,7 +19,7 @@ use S2lowLegacy\Class\Helpers;
         <td>Actes à archiver (dans l'état acquittement reçu)</td>
         <td><span class="label label-<?php echo $this->actes_nb_en_retard ? "danger" : "success" ?>"><?php echo $this->actes_nb_en_retard ?></span></td>
         <td>
-            <a href="/modules/actes/index.php?status=<?php echo ActesStatusSQL::STATUS_ACQUITTEMENT_RECU ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
+            <a href="/modules/actes/index.php?status=<?php echo ActesStatus::ACQUITTEMENT_RECU->value ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -32,7 +32,7 @@ use S2lowLegacy\Class\Helpers;
         <td>Actes en attente de transmission au SAE</td>
         <td><span class="label label-<?php echo $this->actes_nb_en_attente_transmission_sae ? "danger" : "success" ?>"><?php echo $this->actes_nb_en_attente_transmission_sae ?></span></td>
         <td>
-            <a href="/modules/actes/index.php?status=<?php echo ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
+            <a href="/modules/actes/index.php?status=<?php echo ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -45,7 +45,7 @@ use S2lowLegacy\Class\Helpers;
         <td>Actes en attente d'acceptation par le SAE</td>
         <td><span class="label label-<?php echo $this->actes_nb_envoye_sae ? "danger" : "success" ?>"><?php echo $this->actes_nb_envoye_sae ?></span></td>
         <td>
-            <a href="/modules/actes/index.php?status=<?php echo ActesStatusSQL::STATUS_ENVOYE_AU_SAE ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
+            <a href="/modules/actes/index.php?status=<?php echo ActesStatus::ENVOYE_AU_SAE->value ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -58,15 +58,15 @@ use S2lowLegacy\Class\Helpers;
         <td>Actes erreur lors de l'envoi au SAE</td>
         <td><span class="label label-<?php echo $this->actes_erreur_lors_de_lenvoi_sae ? "danger" : "success" ?>"><?php echo $this->actes_erreur_lors_de_lenvoi_sae ?></span></td>
         <td>
-            <a href="/modules/actes/index.php?status=<?php echo ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
+            <a href="/modules/actes/index.php?status=<?php echo ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
                 Liste
             </a>
         </td>
         <td>
             <form action="/modules/actes/actes_transac_change_status_sae_bulk.php" method="post" onsubmit="return confirm('Voulez-vous vraiment modifier ces transactions ?')">
                 <input type="hidden" name="authority_id" value="<?php echo $this->authority_id ?>" />
-                <input type="hidden" name="status_id_from" value="<?php echo ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ?>" />
-                <input type="hidden" name="status_id_to" value="<?php echo ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ?>" />
+                <input type="hidden" name="status_id_from" value="<?php echo ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ?>" />
+                <input type="hidden" name="status_id_to" value="<?php echo ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ?>" />
                 <input type="submit" class="btn btn-warning" value="Relancer" />
             </form>
         </td>
@@ -76,7 +76,7 @@ use S2lowLegacy\Class\Helpers;
         <td>Actes erreur lors de l'archivage</td>
         <td><span class="label label-<?php echo $this->actes_erreur_lors_de_larchivage ? "danger" : "success" ?>"><?php echo $this->actes_erreur_lors_de_larchivage ?></span></td>
         <td>
-            <a href="/modules/actes/index.php?status=<?php echo ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
+            <a href="/modules/actes/index.php?status=<?php echo ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value ?>&authority=<?php hecho($this->authority_id) ?>" class="icon">
                 Liste
             </a>
         </td>
@@ -84,8 +84,8 @@ use S2lowLegacy\Class\Helpers;
             <?php if ($this->actes_erreur_lors_de_larchivage > 0) : ?>
             <form action="/modules/actes/actes_transac_change_status_sae_bulk.php" method="post" onsubmit="return confirm('Voulez-vous vraiment modifier ces transactions ?')">
                 <input type="hidden" name="authority_id" value="<?php echo $this->authority_id ?>" />
-                <input type="hidden" name="status_id_from" value="<?php echo ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE ?>" />
-                <input type="hidden" name="status_id_to" value="<?php echo ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ?>" />
+                <input type="hidden" name="status_id_from" value="<?php echo ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value ?>" />
+                <input type="hidden" name="status_id_to" value="<?php echo ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ?>" />
                 <input type="submit" class="btn btn-warning" value="Relancer" />
             </form>
             <?php endif; ?>
@@ -145,7 +145,7 @@ use S2lowLegacy\Class\Helpers;
         <form action="/modules/helios/helios_transac_change_status_sae_bulk.php" method="post" onsubmit="return confirm('Voulez-vous vraiment modifier ces transactions ? ')">
             <input type="hidden" name="authority_id" value="<?php echo $this->authority_id ?>" />
             <input type="hidden" name="status_id_from" value="<?php echo HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ?>" />
-            <input type="hidden" name="status_id_to" value="<?php echo ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ?>" />
+            <input type="hidden" name="status_id_to" value="<?php echo ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ?>" />
             <input type="submit" class="btn btn-warning" value="Relancer" />
         </form>
         </td>

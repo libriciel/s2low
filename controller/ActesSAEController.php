@@ -4,7 +4,7 @@ namespace S2lowLegacy\Controller;
 
 use Exception;
 use S2lowLegacy\Class\actes\ActesArchiveControler;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesVerifSaeWorker;
 use S2lowLegacy\Lib\RedirectException;
@@ -58,23 +58,23 @@ class ActesSAEController extends Controller
     public function getActionPossible($status)
     {
         $all_status = [
-            ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE => [
-                ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
-                ActesStatusSQL::STATUS_ARCHIVE_PAR_LE_SAE
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value => [
+                ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+                ActesStatus::ARCHIVE_PAR_LE_SAE->value
             ],
-            ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE => [
-                ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
-                ActesStatusSQL::STATUS_ARCHIVE_PAR_LE_SAE
+            ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value => [
+                ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
+                ActesStatus::ARCHIVE_PAR_LE_SAE->value
             ],
-            ActesStatusSQL::STATUS_ENVOYE_AU_SAE => [
-                ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
-                ActesStatusSQL::STATUS_ARCHIVE_PAR_LE_SAE,
-                ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
+            ActesStatus::ENVOYE_AU_SAE->value => [
+                ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
+                ActesStatus::ARCHIVE_PAR_LE_SAE->value,
+                ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
             ],
-            ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE => [
-                ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
-                ActesStatusSQL::STATUS_ARCHIVE_PAR_LE_SAE,
-                ActesStatusSQL::STATUS_ENVOYE_AU_SAE
+            ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value => [
+                ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
+                ActesStatus::ARCHIVE_PAR_LE_SAE->value,
+                ActesStatus::ENVOYE_AU_SAE->value
             ]
         ];
         return $all_status[$status] ?? [];

@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class GetAllFilesOfAnActeTest extends S2lowIntegrationTestCase
@@ -40,7 +40,7 @@ class GetAllFilesOfAnActeTest extends S2lowIntegrationTestCase
     {
         $this->setUserWithRole(UserRole::Utilisateur);
         if ($isRealTransaction) {
-            $transactionId = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+            $transactionId = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
             $this->createActeIncludedFiles($transactionId);
         } else {
             $transactionId = 121414;

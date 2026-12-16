@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class GetNumberOfActeByAuthoritiesAndDateTest extends S2lowIntegrationTestCase
@@ -61,7 +61,7 @@ class GetNumberOfActeByAuthoritiesAndDateTest extends S2lowIntegrationTestCase
     public function testShouldReturnNumberOfTransactions($data): void
     {
         for ($i = $data['nbTransactionToCreate']; $i > 0; $i--) {
-            $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+            $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         }
 
         $collectiviteGroupId = 1;
@@ -98,7 +98,7 @@ class GetNumberOfActeByAuthoritiesAndDateTest extends S2lowIntegrationTestCase
 
     public function testShouldExitIfNotAdmin(): void
     {
-        $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
 
         $collectiviteGroupId = 1;
         $month = 7;

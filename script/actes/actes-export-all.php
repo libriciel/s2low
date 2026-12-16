@@ -2,7 +2,7 @@
 
 use Psr\Log\LoggerInterface;
 use S2lowLegacy\Class\actes\ActesExport;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Lib\SQLQuery;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -44,7 +44,7 @@ try {
         $sql,
         $min_transaction_date,
         $max_transaction_date,
-        ActesStatusSQL::STATUS_POSTE
+        ActesStatus::POSTE->value
     );
 
     foreach ($authority_info_list as $authority_info) {

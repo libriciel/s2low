@@ -3,7 +3,7 @@
 use S2low\Security\Voter\AdministrationAttribute;
 use S2lowLegacy\Class\actes\ActesAnalyseFichierAEnvoyerWorker;
 use S2lowLegacy\Class\actes\ActesEnvoiFichierWorker;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -29,16 +29,16 @@ $recuperateur = new Recuperateur($_POST);
 
 $id = (int) $recuperateur->get('id');
 
-$status_id = (int) $recuperateur->get('status_id', ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION);
+$status_id = (int) $recuperateur->get('status_id', ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value);
 
 switch ($status_id) {
-    case ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION:
+    case ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value:
         $message = "La transaction $id a été passée manuellement en attente de transmission";
         $workerQueueName = ActesEnvoiFichierWorker::QUEUE_NAME;
         $queueTTR = ActesEnvoiFichierWorker::PHEANSTALK_TTR;
         break;
 
-    case ActesStatusSQL::STATUS_POSTE:
+    case ActesStatus::POSTE->value:
         $message = "La transaction $id a été passée manuellement en posté";
         $workerQueueName = ActesAnalyseFichierAEnvoyerWorker::QUEUE_NAME;
         $queueTTR = ActesAnalyseFichierAEnvoyerWorker::PHEANSTALK_TTR;

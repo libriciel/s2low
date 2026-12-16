@@ -7,7 +7,7 @@ use S2lowLegacy\Class\actes\ActesAnalyseFichierRecuController;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
 use S2lowLegacy\Class\actes\ActesIncludedFileSQL;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesUpdateClassificationSQL;
 use S2lowLegacy\Class\Database;
@@ -122,7 +122,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
      */
     public function testAnalyseAll()
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
 
         $actesTransactionsSQL = $this->mockGetBySirenAndNumeroInterne($transaction_id);
 
@@ -132,9 +132,9 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
         $actesAnalyseFichierRecuController->analyseAll();
 
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ACQUITTEMENT_RECU->value, $transaction_info['last_status_id']);
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::ACQUITTEMENT_RECU->value, $transaction_info['status_id']);
 
         $this->assertMatchesRegularExpression(
             "#Reçu par le {$this->actes_ministere_acronyme} le#",
@@ -230,17 +230,17 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
     public function testEnveloppeAnomalie()
     {
         $this->copyDirectoryToAnalysePath(__DIR__ . "/../fixtures/test-anomalie");
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $actesAnalyseFichierRecuController = $this->createActesAnalyseFichierRecuController();
         $actesAnalyseFichierRecuController->analyseAll();
 
         $actesTransactionsSQL = self::getContainer()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
 
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['last_status_id']);
 
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['status_id']);
 
         $this->assertMatchesRegularExpression(
             "#Enveloppe rejetée par le {$this->actes_ministere_acronyme}#",
@@ -299,17 +299,17 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
     public function testMessageMetierAnomalie()
     {
         $this->copyDirectoryToAnalysePath(__DIR__ . "/../fixtures/test-message-anomalie");
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $actesAnalyseFichierRecuController = $this->createActesAnalyseFichierRecuController();
         $actesAnalyseFichierRecuController->analyseAll();
 
         $actesTransactionsSQL = self::getContainer()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
 
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['last_status_id']);
 
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_EN_ERREUR, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::ERREUR->value, $transaction_info['status_id']);
         $this->assertMatchesRegularExpression(
             "#Anomalie signalee par le MI : 042 - Ca ne fonctionne pas#",
             $transaction_info['message']
@@ -324,7 +324,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
     {
         $this->copyDirectoryToAnalysePath(self::TEST_ARCHIVE_MISILCL_PATH);
 
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $actesAnalyseFichierRecuController = $this->createActesAnalyseFichierRecuController();
         $actesAnalyseFichierRecuController->analyseAll();
 
@@ -335,7 +335,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
         $actesTransactionsSQL = self::getContainer()->get(ActesTransactionsSQL::class);
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
 
-        $this->assertEquals(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ACQUITTEMENT_RECU->value, $transaction_info['last_status_id']);
     }
 
     /**
@@ -343,7 +343,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
      */
     public function testCourrierSimple()
     {
-        $transaction_id_orig = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id_orig = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $this->mockGetBySirenAndNumeroInterne($transaction_id_orig);
         mkdir($this->actes_files_upload_root . "/000000000/20170725A/", 0777, true);
         $this->copyDirectoryToAnalysePath(__DIR__ . "/../fixtures/test-courrier-simple");
@@ -381,7 +381,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
      */
     public function testCourrierSimpleApres15J()
     {
-        $transaction_id_orig = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id_orig = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $this->mockGetBySirenAndNumeroInterne($transaction_id_orig);
 
         $this->copyDirectoryToAnalysePath($this->projectDir . "/test/PHPUnit/class/fixtures/test-courrier-simple");
@@ -414,7 +414,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
     {
         mkdir($this->actes_files_upload_root . "/000000000/", 0777, true);
         file_put_contents($this->actes_files_upload_root . "/000000000/20170725A", "pouet", true);
-        $transaction_id_orig = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id_orig = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $this->mockGetBySirenAndNumeroInterne($transaction_id_orig);
         $this->copyDirectoryToAnalysePath(__DIR__ . "/../fixtures/test-courrier-simple");
 
@@ -437,7 +437,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
      */
     public function testDefereTA()
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $this->mockGetBySirenAndNumeroInterne($transaction_id);
         mkdir($this->actes_files_upload_root . "/000000000/20170725A/", 0777, true);
         $this->copyDirectoryToAnalysePath(__DIR__ . "/../fixtures/test-defere-ta");
@@ -457,7 +457,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
      */
     public function testCourrierSimpleRenumerote()
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $this->mockGetBySirenAndNumeroInterne($transaction_id);
 
         mkdir($this->actes_files_upload_root . "/000000000/20170725A/", 0777, true);
@@ -511,7 +511,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
      */
     public function testMessageMultiCanal()
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $this->mockGetBySirenAndNumeroInterne($transaction_id);
         mkdir($this->actes_files_upload_root . "/000000000/20170725A/", 0777, true);
         $this->copyDirectoryToAnalysePath(__DIR__ . "/fixtures/mail-suite-multicanal/");
@@ -534,7 +534,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
         );
 
         $transaction_info = self::getContainer()->get(ActesTransactionsSQL::class)->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_TRANSMIS, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::TRANSMIS->value, $transaction_info['last_status_id']);
     }
 
     /**
@@ -543,7 +543,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
      */
     public function testARActeBienPriseEnCompte(): void
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
 
         $actesTransactionsSQL = $this->mockGetBySirenAndNumeroInterne($transaction_id);
 
@@ -553,10 +553,10 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
         $actesAnalyseFichierRecuController->analyseAll();
 
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ACQUITTEMENT_RECU->value, $transaction_info['last_status_id']);
 
         $transaction_info = $actesTransactionsSQL->getLastTransactionWorkflowInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, $transaction_info['status_id']);
+        $this->assertEquals(ActesStatus::ACQUITTEMENT_RECU->value, $transaction_info['status_id']);
 
         $this->assertMatchesRegularExpression(
             "#Reçu par le {$this->actes_ministere_acronyme} le#",
@@ -573,7 +573,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
      */
     public function testDeuxARDifferentesBienPrisesEnCompte(): void
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
 
         $actesTransactionsSQL = $this->mockGetBySirenAndNumeroInterne($transaction_id);
 
@@ -583,7 +583,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
         $actesAnalyseFichierRecuController->analyseAll();
 
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ACQUITTEMENT_RECU->value, $transaction_info['last_status_id']);
 
         // Deuxième AR différente (on modifie la date de réception)
         $this->copyDirectoryToAnalysePath(self::TEST_ARCHIVE_MISILCL_PATH);
@@ -596,11 +596,11 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
 
         // Vérifie que le statut a bien été mis à jour (la deuxième AR est traitée)
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
-        $this->assertEquals(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, $transaction_info['last_status_id']);
+        $this->assertEquals(ActesStatus::ACQUITTEMENT_RECU->value, $transaction_info['last_status_id']);
 
         // Vérifie qu'il y a bien deux entrées dans le workflow avec le statut acquittement
         $sql = "SELECT COUNT(*) FROM actes_transactions_workflow WHERE transaction_id = ? AND status_id = ?";
-        $count = $this->getSQLQuery()->queryOne($sql, $transaction_id, ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $count = $this->getSQLQuery()->queryOne($sql, $transaction_id, ActesStatus::ACQUITTEMENT_RECU->value);
         $this->assertEquals(2, $count);
 
         // Vérifie que le répertoire a été supprimé
@@ -613,7 +613,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
      */
     public function testARNonPriseEnCompteSiDejaRecue(): void
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
 
         $this->mockGetBySirenAndNumeroInterne($transaction_id);
 

@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use Psr\Log\LoggerInterface;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
@@ -177,7 +178,7 @@ class ActesExport
         }
         $status_info = $this->actesTransactionsSQL->getStatusInfoWithFluxRetour(
             $transaction_info['id'],
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU
+            ActesStatus::ACQUITTEMENT_RECU->value
         );
         if (isset($status_info['flux_retour']) && $status_info['flux_retour']) {
             $acquit_filepath = $directory . "/ACK_{$directory_name}.xml";

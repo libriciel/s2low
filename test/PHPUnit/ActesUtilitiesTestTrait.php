@@ -6,7 +6,7 @@ namespace PHPUnit;
 
 use Exception;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Lib\SQLQuery;
@@ -64,7 +64,7 @@ trait ActesUtilitiesTestTrait
         );
 
         $flux_retour = '';
-        if ($status === ActesStatusSQL::STATUS_ACQUITTEMENT_RECU) {
+        if ($status === ActesStatus::ACQUITTEMENT_RECU->value) {
             $flux_retour = 'Acquittement très officiel';
         }
         $this->getActesTransactionsSQL()->updateStatus($transaction_id, $status, '', $flux_retour, $date);

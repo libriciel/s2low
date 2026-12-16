@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Lib\SQL;
 use S2lowLegacy\Model\ModuleSQL;
 
@@ -304,7 +305,7 @@ WHERE
         $sql = "SELECT actes_transactions.id FROM actes_transactions " .
             " JOIN actes_envelopes ON actes_transactions.envelope_id = actes_envelopes.id " .
             " WHERE siren=? AND type='7' AND last_status_id=? ORDER BY submission_date DESC";
-        return $this->queryOne($sql, $siren, ActesStatusSQL::STATUS_TRANSMIS);
+        return $this->queryOne($sql, $siren, ActesStatus::TRANSMIS->value);
     }
 
     public function setUniqueID($acteID, $unique_id)
@@ -509,7 +510,7 @@ WHERE
         return $this->queryOneCol($sql, $limit);
     }
 
-    public function getTransactionToSendSAE($status_id = ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE, $is_auto = true)
+    public function getTransactionToSendSAE($status_id = ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value, $is_auto = true)
     {
         $sql = "SELECT at.id FROM actes_transactions AS at " .
             " JOIN authorities ON authorities.id=at.authority_id " .

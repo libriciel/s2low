@@ -7,7 +7,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class GetDocumentOfTransactionTest extends S2lowIntegrationTestCase
@@ -42,7 +42,7 @@ class GetDocumentOfTransactionTest extends S2lowIntegrationTestCase
      */
     public function testShouldGetDocument(int $transactionType, string $strInHeader, string $strNotInHeader): void
     {
-        $transactionId = $this->createTransactionOfType(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, $transactionType);
+        $transactionId = $this->createTransactionOfType(ActesStatus::ACQUITTEMENT_RECU->value, $transactionType);
 
         $_GET['id'] = $transactionId;
 
@@ -63,14 +63,14 @@ class GetDocumentOfTransactionTest extends S2lowIntegrationTestCase
     {
         $userOfAnotherAuthority = 51;
         $transactionId = $this->createTransactionOfType(
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             self::TRANSMISSION_D_ACTE,
             '',
             '2017-07-01',
             '2017-07-01',
             $userOfAnotherAuthority
         );
-        $courrierId = $this->createTransactionOfType(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, self::DEMANDE_PIECE_COMPLEMENTAIRES);
+        $courrierId = $this->createTransactionOfType(ActesStatus::ACQUITTEMENT_RECU->value, self::DEMANDE_PIECE_COMPLEMENTAIRES);
         $this->sqlQuery->query('UPDATE actes_transactions SET related_transaction_id = ? WHERE id = ?', $transactionId, $courrierId);
         $this->setUserWithRole(UserRole::Utilisateur);
         $_GET['id'] = $transactionId;

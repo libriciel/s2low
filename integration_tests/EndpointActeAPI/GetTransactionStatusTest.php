@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class GetTransactionStatusTest extends S2lowIntegrationTestCase
@@ -30,19 +30,19 @@ class GetTransactionStatusTest extends S2lowIntegrationTestCase
         return [
             [
                 UserRole::Utilisateur,
-                ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+                ActesStatus::ACQUITTEMENT_RECU->value,
                 'Acquittement très officiel',
                 null
             ],
             [
                 UserRole::Utilisateur,
-                ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+                ActesStatus::ACQUITTEMENT_RECU->value,
                 'Numéro de transaction invalide',
                 12314
             ],
             [
                 UserRole::SuperAdministrateur,
-                ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+                ActesStatus::ACQUITTEMENT_RECU->value,
                 'KO',
                 null
             ],

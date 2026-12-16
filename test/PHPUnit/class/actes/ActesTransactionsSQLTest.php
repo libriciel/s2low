@@ -2,7 +2,7 @@
 
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class ActesTransactionsSQLTest extends S2lowTestCase
@@ -39,7 +39,7 @@ class ActesTransactionsSQLTest extends S2lowTestCase
         $transaction_id = $this->createTransaction('14');
         $this->getActesTransactionsSQL()->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+            ActesStatus::ENVOYE_AU_SAE->value,
             "test"
         );
 
@@ -55,8 +55,8 @@ class ActesTransactionsSQLTest extends S2lowTestCase
      */
     public function testGetNbByStatus()
     {
-        $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
-        $this->assertEquals(1, $this->getActesTransactionsSQL()->getNbByStatus(ActesStatusSQL::STATUS_POSTE));
+        $this->createTransaction(ActesStatus::POSTE->value);
+        $this->assertEquals(1, $this->getActesTransactionsSQL()->getNbByStatus(ActesStatus::POSTE->value));
     }
 
     /**
@@ -64,7 +64,7 @@ class ActesTransactionsSQLTest extends S2lowTestCase
      */
     public function testCreateRelatedTransaction()
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transaction_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         $transaction_info = $this->getActesTransactionsSQL()->getInfo($transaction_id);
         $related_transaction_id = $this->getActesTransactionsSQL()->createRelatedTransaction(
             $transaction_info['envelope_id'],
@@ -82,7 +82,7 @@ class ActesTransactionsSQLTest extends S2lowTestCase
      */
     public function testGuessUniqueId()
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transaction_id = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         $unique_id = $this->getActesTransactionsSQL()->guessUniqueId($transaction_id);
         $this->assertEquals("034-000000000-20170701-20170728C-AI", $unique_id);
     }
@@ -93,7 +93,7 @@ class ActesTransactionsSQLTest extends S2lowTestCase
     public function testUpdateStatus()
     {
         $transaction_id = $this->createTransaction(14);
-        $this->getActesTransactionsSQL()->updateStatus($transaction_id, ActesStatusSQL::STATUS_POSTE, "foo");
+        $this->getActesTransactionsSQL()->updateStatus($transaction_id, ActesStatus::POSTE->value, "foo");
         $info = $this->getActesTransactionsSQL()->getStatusInfo($transaction_id, 1);
         $this->assertEquals("foo", $info['message']);
     }
@@ -105,7 +105,7 @@ class ActesTransactionsSQLTest extends S2lowTestCase
     {
         $transaction_id = $this->createTransaction(14);
         $message = str_repeat("1234567890", 53);
-        $this->getActesTransactionsSQL()->updateStatus($transaction_id, ActesStatusSQL::STATUS_POSTE, $message);
+        $this->getActesTransactionsSQL()->updateStatus($transaction_id, ActesStatus::POSTE->value, $message);
         $info = $this->getActesTransactionsSQL()->getStatusInfo($transaction_id, 1);
         $this->assertEquals(512, mb_strlen($info['message']));
     }
@@ -120,7 +120,7 @@ class ActesTransactionsSQLTest extends S2lowTestCase
         $flux_retour = file_get_contents(__DIR__ . '/../fixtures/classification.xml');
         $this->getActesTransactionsSQL()->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_POSTE,
+            ActesStatus::POSTE->value,
             $message,
             $flux_retour
         );
@@ -133,17 +133,17 @@ class ActesTransactionsSQLTest extends S2lowTestCase
      */
     public function testgetByStatusSinceDate()
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_TRANSMIS);
+        $transaction_id = $this->createTransaction(ActesStatus::TRANSMIS->value);
         $this->assertEmpty(
             $this->getActesTransactionsSQL()->getByStatusSinceDate(
-                ActesStatusSQL::STATUS_TRANSMIS,
+                ActesStatus::TRANSMIS->value,
                 "1970-01-01"
             )
         );
         $this->assertEquals(
             [$transaction_id],
             $this->getActesTransactionsSQL()->getByStatusSinceDate(
-                ActesStatusSQL::STATUS_TRANSMIS,
+                ActesStatus::TRANSMIS->value,
                 date("Y-m-d", strtotime("+2 days"))
             )
         );
@@ -250,10 +250,10 @@ class ActesTransactionsSQLTest extends S2lowTestCase
             // TEST 1
             [
                 [
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ]
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ]
                 ],
                 4,
                 ["1" => 4]
@@ -261,10 +261,10 @@ class ActesTransactionsSQLTest extends S2lowTestCase
             // TEST 2
             [
                 [
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 1, self::NON_ENVOYABLE, ActesStatusSQL::STATUS_ENVOYE_AU_SAE ],
-                    [ 1, self::NON_ENVOYABLE, ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE ],
-                    [ 1, self::NON_ENVOYABLE, ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ]
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 1, self::NON_ENVOYABLE, ActesStatus::ENVOYE_AU_SAE->value ],
+                    [ 1, self::NON_ENVOYABLE, ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value ],
+                    [ 1, self::NON_ENVOYABLE, ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ]
                 ],
                 4,
                 ["1" => 1]
@@ -272,10 +272,10 @@ class ActesTransactionsSQLTest extends S2lowTestCase
             // testSAEDifferentsEtatsAvecLimite
             [
                 [
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 1, self::NON_ENVOYABLE,ActesStatusSQL::STATUS_ENVOYE_AU_SAE ],
-                    [ 1, self::NON_ENVOYABLE,ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ARCHIVAGE ],
-                    [ 1, self::NON_ENVOYABLE,ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ]
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 1, self::NON_ENVOYABLE,ActesStatus::ENVOYE_AU_SAE->value ],
+                    [ 1, self::NON_ENVOYABLE,ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value ],
+                    [ 1, self::NON_ENVOYABLE,ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ]
                 ],
                 3,
                 ["1" => 0]
@@ -283,10 +283,10 @@ class ActesTransactionsSQLTest extends S2lowTestCase
             // testSAEDeuxAutoritesAvecLimite
             [
                 [
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 2, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 2, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ]
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 2, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 2, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ]
                 ],
                 1,
                 ["1" => 1,"2" => 1]
@@ -294,10 +294,10 @@ class ActesTransactionsSQLTest extends S2lowTestCase
             // testSAEDeuxAutoritesAvecLimite2
             [
                 [
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 2, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 2, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ]
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 2, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 2, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ]
                 ],
                 2,
                 ["1" => 2,"2" => 2]
@@ -305,10 +305,10 @@ class ActesTransactionsSQLTest extends S2lowTestCase
             // testSAEDeuxAutorites3
             [
                 [
-                    [ 1, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 1, self::NON_ENVOYABLE, ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ],
-                    [ 2, self::ENVOYABLE, ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE ],
-                    [ 2, self::NON_ENVOYABLE, ActesStatusSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE ]
+                    [ 1, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 1, self::NON_ENVOYABLE, ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ],
+                    [ 2, self::ENVOYABLE, ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value ],
+                    [ 2, self::NON_ENVOYABLE, ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value ]
                 ],
                 2,
                 ["1" => 1,"2" => 1]
@@ -321,16 +321,16 @@ class ActesTransactionsSQLTest extends S2lowTestCase
      */
     public function testGetStatusInfoWithFluxRetour(): void
     {
-        $transactionId = $this->createTransaction(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU);
+        $transactionId = $this->createTransaction(ActesStatus::ACQUITTEMENT_RECU->value);
         $this->getActesTransactionsSQL()->updateStatus(
             $transactionId,
-            ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+            ActesStatus::ENVOYE_AU_SAE->value,
             'test',
             'test'
         );
         $result = $this->getActesTransactionsSQL()->getStatusInfoWithFluxRetour(
             $transactionId,
-            ActesStatusSQL::STATUS_ENVOYE_AU_SAE
+            ActesStatus::ENVOYE_AU_SAE->value
         );
         self::assertSame('test', $result['flux_retour']);
         self::assertSame($transactionId, $result['transaction_id']);

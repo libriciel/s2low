@@ -8,7 +8,7 @@ use Exception;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\TypeTransaction;
 use S2lowLegacy\Controller\ActesAPIController;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
@@ -55,9 +55,9 @@ class ActesApiControllerTest extends S2lowIntegrationTestCase
      */
     public function testListActesWithActe(): void
     {
-        $transaction_id = $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
+        $transaction_id = $this->createTransaction(ActesStatus::POSTE->value);
         $this->setUserWithRole(UserRole::Utilisateur);
-        $this->getEnvironment()->get()->set('status_id', ActesStatusSQL::STATUS_POSTE);
+        $this->getEnvironment()->get()->set('status_id', ActesStatus::POSTE->value);
 
         $this->getActesAPIController()->listActesAction();
 
@@ -77,8 +77,8 @@ class ActesApiControllerTest extends S2lowIntegrationTestCase
         int $status,
         string $string
     ): void {
-        $id = $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
-        $this->updateStatus($id, ActesStatusSQL::STATUS_TRANSMIS, 'message', '2017-08-01');
+        $id = $this->createTransaction(ActesStatus::POSTE->value);
+        $this->updateStatus($id, ActesStatus::TRANSMIS->value, 'message', '2017-08-01');
         $this->setUserWithRole(UserRole::Utilisateur);
         $this->getEnvironment()->get()->set('status_id', $status);
         $this->getEnvironment()->get()->set('min_date', $minDate);
@@ -99,48 +99,48 @@ class ActesApiControllerTest extends S2lowIntegrationTestCase
 
         // si min_date est antérieure à la date de soumission, la transaction apparaitra dans la liste
         yield [
-            '2017-06-30',null, ActesStatusSQL::STATUS_TRANSMIS,
-            $this->responseWithTransaction(ActesStatusSQL::STATUS_TRANSMIS)];
+            '2017-06-30',null, ActesStatus::TRANSMIS->value,
+            $this->responseWithTransaction(ActesStatus::TRANSMIS->value)];
         // si min_date est null, elle apparaitra dans la liste
-        yield [null,null, ActesStatusSQL::STATUS_TRANSMIS,
-            $this->responseWithTransaction(ActesStatusSQL::STATUS_TRANSMIS)];
+        yield [null,null, ActesStatus::TRANSMIS->value,
+            $this->responseWithTransaction(ActesStatus::TRANSMIS->value)];
         // si min_date est égale à la date de soumission, elle apparaitra dans la liste
-        yield ['2017-07-01',null, ActesStatusSQL::STATUS_TRANSMIS,
-            $this->responseWithTransaction(ActesStatusSQL::STATUS_TRANSMIS)];
+        yield ['2017-07-01',null, ActesStatus::TRANSMIS->value,
+            $this->responseWithTransaction(ActesStatus::TRANSMIS->value)];
         // si min_date est postérieure à la date de soumission, on ne verra aucune transaction,
         // même si elle est antérieure à la date de transmission
-        yield ['2017-07-02',null, ActesStatusSQL::STATUS_TRANSMIS,
-            $this->emptyResponse(ActesStatusSQL::STATUS_TRANSMIS)];
-        yield ['2017-08-02',null, ActesStatusSQL::STATUS_TRANSMIS,
-            $this->emptyResponse(ActesStatusSQL::STATUS_TRANSMIS)];
+        yield ['2017-07-02',null, ActesStatus::TRANSMIS->value,
+            $this->emptyResponse(ActesStatus::TRANSMIS->value)];
+        yield ['2017-08-02',null, ActesStatus::TRANSMIS->value,
+            $this->emptyResponse(ActesStatus::TRANSMIS->value)];
 
         // si max_date est antérieure à la date de soumission, aucune transaction n'apparaitra dans la liste
-        yield [null, '2017-06-30', ActesStatusSQL::STATUS_TRANSMIS,
-            $this->emptyResponse(ActesStatusSQL::STATUS_TRANSMIS)];
+        yield [null, '2017-06-30', ActesStatus::TRANSMIS->value,
+            $this->emptyResponse(ActesStatus::TRANSMIS->value)];
         // si max_date est null, la transaction apparaitra
-        yield [null, null, ActesStatusSQL::STATUS_TRANSMIS,
-            $this->responseWithTransaction(ActesStatusSQL::STATUS_TRANSMIS)];
+        yield [null, null, ActesStatus::TRANSMIS->value,
+            $this->responseWithTransaction(ActesStatus::TRANSMIS->value)];
         // si max_date est égale à la date de soumission, la transaction apparaitra
-        yield [null, '2017-07-01', ActesStatusSQL::STATUS_TRANSMIS,
-            $this->responseWithTransaction(ActesStatusSQL::STATUS_TRANSMIS)];
+        yield [null, '2017-07-01', ActesStatus::TRANSMIS->value,
+            $this->responseWithTransaction(ActesStatus::TRANSMIS->value)];
         // si max_date est postérieure à la date de soumission mais antérieure à la date de transmission,
         // la transaction apparaitra tout de même
-        yield [null, '2017-07-02', ActesStatusSQL::STATUS_TRANSMIS,
-            $this->responseWithTransaction(ActesStatusSQL::STATUS_TRANSMIS)];
-        yield [null, '2017-08-02',ActesStatusSQL::STATUS_TRANSMIS,
-            $this->responseWithTransaction(ActesStatusSQL::STATUS_TRANSMIS)];
+        yield [null, '2017-07-02', ActesStatus::TRANSMIS->value,
+            $this->responseWithTransaction(ActesStatus::TRANSMIS->value)];
+        yield [null, '2017-08-02',ActesStatus::TRANSMIS->value,
+            $this->responseWithTransaction(ActesStatus::TRANSMIS->value)];
 
         // la transaction n'est plus au statut « posté », elle n'apparait dans aucune liste de ce statut
-        yield [null, '2017-06-30',ActesStatusSQL::STATUS_POSTE,
-            $this->emptyResponse(ActesStatusSQL::STATUS_POSTE)];
-        yield [null, '2017-07-02', ActesStatusSQL::STATUS_POSTE,
-            $this->emptyResponse(ActesStatusSQL::STATUS_POSTE)];
-        yield [null, '2017-08-02', ActesStatusSQL::STATUS_POSTE,
-            $this->emptyResponse(ActesStatusSQL::STATUS_POSTE)];
+        yield [null, '2017-06-30',ActesStatus::POSTE->value,
+            $this->emptyResponse(ActesStatus::POSTE->value)];
+        yield [null, '2017-07-02', ActesStatus::POSTE->value,
+            $this->emptyResponse(ActesStatus::POSTE->value)];
+        yield [null, '2017-08-02', ActesStatus::POSTE->value,
+            $this->emptyResponse(ActesStatus::POSTE->value)];
 
         // Si max_date est antérieure à min_date, la liste est vide ...
-        yield ['2017-08-02','2017-07-02' , ActesStatusSQL::STATUS_TRANSMIS,
-            $this->emptyResponse(ActesStatusSQL::STATUS_TRANSMIS)];
+        yield ['2017-08-02','2017-07-02' , ActesStatus::TRANSMIS->value,
+            $this->emptyResponse(ActesStatus::TRANSMIS->value)];
     }
 
     /**
@@ -152,8 +152,8 @@ class ActesApiControllerTest extends S2lowIntegrationTestCase
         int $status,
         string $string
     ): void {
-        $id = $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
-        $this->updateStatus($id, ActesStatusSQL::STATUS_TRANSMIS, 'message', '2017-08-01');
+        $id = $this->createTransaction(ActesStatus::POSTE->value);
+        $this->updateStatus($id, ActesStatus::TRANSMIS->value, 'message', '2017-08-01');
         $this->setUserWithRole(UserRole::Utilisateur);
         $this->getEnvironment()->get()->set('status_id', $status);
         $this->getEnvironment()->get()->set('type_acte', $type);
@@ -169,20 +169,20 @@ class ActesApiControllerTest extends S2lowIntegrationTestCase
     {
         // Une transaction est crée avec le type TransmissionActes
         yield [
-            TypeTransaction::TransmissionActe->value, ActesStatusSQL::STATUS_TRANSMIS,
-            $this->responseWithTransaction(ActesStatusSQL::STATUS_TRANSMIS)];
+            TypeTransaction::TransmissionActe->value, ActesStatus::TRANSMIS->value,
+            $this->responseWithTransaction(ActesStatus::TRANSMIS->value)];
         //Il n'y a aucune transaction de type Annulation
         yield [
-            TypeTransaction::Annulation->value, ActesStatusSQL::STATUS_TRANSMIS,
-            $this->emptyResponse(ActesStatusSQL::STATUS_TRANSMIS)];
+            TypeTransaction::Annulation->value, ActesStatus::TRANSMIS->value,
+            $this->emptyResponse(ActesStatus::TRANSMIS->value)];
     }
 
     public function testListActesWithWrongType(): void
     {
-        $id = $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
-        $this->updateStatus($id, ActesStatusSQL::STATUS_TRANSMIS, 'message', '2017-08-01');
+        $id = $this->createTransaction(ActesStatus::POSTE->value);
+        $this->updateStatus($id, ActesStatus::TRANSMIS->value, 'message', '2017-08-01');
         $this->setUserWithRole(UserRole::Utilisateur);
-        $this->getEnvironment()->get()->set('status_id', ActesStatusSQL::STATUS_TRANSMIS);
+        $this->getEnvironment()->get()->set('status_id', ActesStatus::TRANSMIS->value);
         $this->getEnvironment()->get()->set('type_acte', 99);
         $this->getActesAPIController()->listActesAction();
 
@@ -231,7 +231,7 @@ class ActesApiControllerTest extends S2lowIntegrationTestCase
     public function testNbCreatedActesByAuthoritiesAndMonth(): void
     {
         $this->setUserWithRole(UserRole::AdministrateurGroupe);
-        $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
+        $this->createTransaction(ActesStatus::POSTE->value);
         $this->getEnvironment()->get()->set('month', '7');
         $this->getEnvironment()->get()->set('year', '2017');
 
@@ -254,7 +254,7 @@ class ActesApiControllerTest extends S2lowIntegrationTestCase
     public function testNbCreatedActesByAuthoritiesAndMonthGroupProvided(): void
     {
         $this->setUserWithRole(UserRole::SuperAdministrateur);
-        $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
+        $this->createTransaction(ActesStatus::POSTE->value);
 
         $this->getEnvironment()->get()->set('month', '7');
         $this->getEnvironment()->get()->set('year', '2017');
@@ -278,7 +278,7 @@ class ActesApiControllerTest extends S2lowIntegrationTestCase
      */
     public function testNbCreatedActesByAuthoritiesAndMonthNoGroupProvided(): void
     {
-        $this->createTransaction(ActesStatusSQL::STATUS_POSTE);
+        $this->createTransaction(ActesStatus::POSTE->value);
         $this->setUserWithRole(UserRole::AdministrateurGroupe);
         // Le groupe interrogé est celui de l'appelant : c'est le sien qu'il faut retirer.
         $sql = 'UPDATE users SET authority_group_id=NULL';

@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class OrderTransmissionToMinistereTest extends S2lowIntegrationTestCase
@@ -27,7 +27,7 @@ class OrderTransmissionToMinistereTest extends S2lowIntegrationTestCase
 
     public function testShouldReturnRightHeader(): void
     {
-        $transactionId = $this->createTransaction(ActesStatusSQL::STATUS_EN_ATTENTE_D_ETRE_POSTE);
+        $transactionId = $this->createTransaction(ActesStatus::EN_ATTENTE_D_ETRE_POSTEE->value);
 
         $id = $transactionId;
         $urlReturn = 'index.php';

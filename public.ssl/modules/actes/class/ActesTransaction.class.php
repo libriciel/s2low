@@ -1,7 +1,7 @@
 <?php
 
 use S2lowLegacy\Class\actes\ActesClassificationCodesSQL;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\TypeTransaction;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DataObject;
@@ -1483,11 +1483,11 @@ class ActesTransaction extends DataObject
         if ($new) {
           // Ajout de l'état initial
             if ($this->en_attente) {
-                $result_set_status = $this->setNewStatus(ActesStatusSQL::STATUS_EN_ATTENTE_D_ETRE_POSTE, "Dépôt dans un état d'attente");
+                $result_set_status = $this->setNewStatus(ActesStatus::EN_ATTENTE_D_ETRE_POSTEE->value, "Dépôt dans un état d'attente");
             } elseif ($this->is_en_attente_de_signature) {
-                $result_set_status = $this->setNewStatus(ActesStatusSQL::STATUS_EN_ATTENTE_D_ETRE_SIGNEE, "En attente d'être signé");
+                $result_set_status = $this->setNewStatus(ActesStatus::EN_ATTENTE_D_ETRE_SIGNEE->value, "En attente d'être signé");
             } else {
-                $result_set_status = $this->setNewStatus(ActesStatusSQL::STATUS_POSTE, "Dépôt initial");
+                $result_set_status = $this->setNewStatus(ActesStatus::POSTE->value, "Dépôt initial");
             }
             if (!$result_set_status) {
                 $this->errorMsg = "Erreur lors de la définition de l'état initial de la transaction.";

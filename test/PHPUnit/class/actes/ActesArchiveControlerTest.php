@@ -12,7 +12,7 @@ use S2low\Services\CloudFileStorageInterface;
 use S2lowLegacy\Class\actes\ActesArchiveControler;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
 use S2lowLegacy\Class\actes\ActesIncludedFileSQL;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesTypePJSQL;
 use S2lowLegacy\Class\actes\ActeTamponne;
@@ -107,7 +107,7 @@ class ActesArchiveControlerTest extends S2lowTestCase
         $acteTransactionSQL = self::getContainer()->get(ActesTransactionsSQL::class);
         $last_status_info = $acteTransactionSQL->getLastStatusInfo($transaction_id);
         static::assertSame(
-            ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+            ActesStatus::ENVOYE_AU_SAE->value,
             $last_status_info['status_id']
         );
 
@@ -171,7 +171,7 @@ class ActesArchiveControlerTest extends S2lowTestCase
         // Assert
         $last_status_info = $this->getActesTransactionsSQL()->getLastStatusInfo($transaction_id);
         static::assertSame(
-            ActesStatusSQL::STATUS_ENVOYE_AU_SAE,
+            ActesStatus::ENVOYE_AU_SAE->value,
             $last_status_info['status_id']
         );
 
@@ -208,7 +208,7 @@ class ActesArchiveControlerTest extends S2lowTestCase
 
         $projectDir = self::getContainer()->getParameter('kernel.project_dir');
         $transaction_id = $this->createTransaction(
-            ActesStatusSQL::STATUS_POSTE,
+            ActesStatus::POSTE->value,
             $projectDir . '/test/PHPUnit/class/actes/fixtures/abc-TACT--000000000--20170803-16.tar.gz'
         );
         /** @var ActesIncludedFileSQL $actesIncludedFileSQL */
@@ -235,7 +235,7 @@ class ActesArchiveControlerTest extends S2lowTestCase
 
         $actesTransactionsSQL->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            ActesStatus::ACQUITTEMENT_RECU->value,
             'test',
             file_get_contents(
                 $projectDir . '/test/PHPUnit/class/actes/fixtures/001-000000000-20170130-TEST42-DE-1-2_0.xml'
@@ -243,7 +243,7 @@ class ActesArchiveControlerTest extends S2lowTestCase
         );
         $actesTransactionsSQL->updateStatus(
             $transaction_id,
-            ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value,
             'test'
         );
         return $transaction_id;
@@ -280,7 +280,7 @@ class ActesArchiveControlerTest extends S2lowTestCase
         $actesTransactionsSQL = $this->getObjectInstancier()->get(ActesTransactionsSQL::class);
 
         $last_status_info = $actesTransactionsSQL->getLastStatusInfo($transaction_id);
-        static::assertSame(ActesStatusSQL::STATUS_ERREUR_SAE_DOC_INDISPONIBLES, $last_status_info['status_id']);
+        static::assertSame(ActesStatus::ERREUR_SAE_DOCUMENTS_INDISPONIBLES->value, $last_status_info['status_id']);
 
         $this->assertTrue(
             $this->testHandler->hasRecord(

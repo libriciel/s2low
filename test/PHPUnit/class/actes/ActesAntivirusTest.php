@@ -5,7 +5,7 @@ use PHPUnit\ActesUtilitiesTestTrait;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
 use S2lowLegacy\Class\actes\ActesRetriever;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Antivirus;
 use S2lowLegacy\Class\WorkerScript;
@@ -135,7 +135,7 @@ class ActesAntivirusTest extends S2lowTestCase
         parent::setUp();
 
         $this->transaction_id = $this->createTransactionWithStatus(
-            ActesStatusSQL::STATUS_POSTE,
+            ActesStatus::POSTE->value,
             __DIR__ . "/fixtures/abc-TACT--000000000--20170803-16.tar.gz",
         );
     }

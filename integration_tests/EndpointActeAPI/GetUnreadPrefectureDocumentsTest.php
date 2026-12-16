@@ -5,7 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class GetUnreadPrefectureDocumentsTest extends S2lowIntegrationTestCase
@@ -28,8 +28,8 @@ class GetUnreadPrefectureDocumentsTest extends S2lowIntegrationTestCase
 
     public function testShouldListUnreadPrefectureDocuments(): void
     {
-        $this->createTransactionOfType(ActesStatusSQL::STATUS_ACQUITTEMENT_RECU, self::DEMANDE_PIECES_COMPLEMENTAIRES);
-        $this->createTransactionOfType(ActesStatusSQL::STATUS_VALIDE, self::DEMANDE_PIECES_COMPLEMENTAIRES);
+        $this->createTransactionOfType(ActesStatus::ACQUITTEMENT_RECU->value, self::DEMANDE_PIECES_COMPLEMENTAIRES);
+        $this->createTransactionOfType(ActesStatus::VALIDE->value, self::DEMANDE_PIECES_COMPLEMENTAIRES);
 
 
         $client = $this->client;
