@@ -1,6 +1,9 @@
 <?php
 
 // Configuration
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesEnvelopeSerialSQL;
 use S2lowLegacy\Class\actes\TypeTransaction;
@@ -12,6 +15,7 @@ use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Class\WorkerScript;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $workerScript = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(WorkerScript::class);
 
@@ -28,7 +32,9 @@ if (! $me->authenticate()) {
 }
 
 // Un super admin ne peut pas accéder à cette page
-if (! $module->isActive() || $me->isGroupAdminOrSuper() || ! $me->checkDroit($module->get("name"), 'TT')) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentTransmit, $moduleRights)) {
     Helpers::returnAndExit(1, "Accès refusé", WEBSITE_SSL);
 }
 
@@ -62,10 +68,12 @@ $rel_envelope = new ActesEnvelope($rel_trans->get("envelope_id"));
 $rel_envelope->init();
 
 // Vérification des permissions
-if (
-    ! ($me->isAnyAdmin() && $me->get("authority_id") == $owner->get("authority_id"))
-    && ! ($me->getId() == $rel_envelope->get("user_id") && $me->checkDroit($module->get("name"), 'TT'))
-) {
+$transaction = new TransactionScope(
+    $rel_envelope->get('user_id') === null ? null : (int)$rel_envelope->get('user_id'),
+    $owner->get('authority_id') === null ? null : (int)$owner->get('authority_id'),
+    $moduleRights
+);
+if (! $authorizationChecker->isGranted(TransactionAttribute::Cancel, $transaction)) {
     Helpers::returnAndExit(1, "Accès refusé.", Helpers::getLink("/modules/actes/index.php"));
 }
 

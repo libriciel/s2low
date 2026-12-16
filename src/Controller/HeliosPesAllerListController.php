@@ -2,6 +2,7 @@
 
 namespace S2low\Controller;
 
+use S2low\Security\Voter\AdministrationAttribute;
 use S2lowLegacy\Controller\Controller;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -22,7 +23,7 @@ class HeliosPesAllerListController extends AbstractController
     public function list(): JsonResponse
     {
         $this->legacyController->verifUser();
-        if (!$this->legacyController->getUser()->isArchivist()) {
+        if (! $this->isGranted(AdministrationAttribute::Archivist)) {
             return $this->json(['error' => 'L\'utilisateur n\'est pas archiviste'], 400);
         }
 

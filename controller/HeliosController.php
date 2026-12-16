@@ -204,7 +204,7 @@ class HeliosController extends Controller
 
         $userId = $me->getId();
 
-        if (!$module->isActive() || !$me->checkDroit(self::MODULE_NAME, 'CS')) {
+        if (! $this->isGranted(ModuleAttribute::Create, $me->getModuleRights(self::MODULE_NAME))) {
             echo "KO\nAccès refusé";
             exit_wrapper();
         }

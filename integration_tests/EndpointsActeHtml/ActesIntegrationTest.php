@@ -7,6 +7,7 @@ namespace IntegrationTests\EndpointsActeHtml;
 use Exception;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
+use S2low\Enum\ModulePermission;
 use S2low\Enum\UserRole;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
@@ -365,6 +366,40 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
         $this->client->request('POST', 'modules/actes/actes_transac_notify.php');
 
         static::assertSame('Accès refusé.', $_SESSION['error']);
+        static::assertNull(
+            $this->sqlQuery->queryOne('SELECT broadcast_emails FROM actes_transactions WHERE id = ?;', $transactionId)
+        );
+    }
+
+    public static function usersRefusedByTheNotifyModuleGuardProvider(): array
+    {
+        return [
+            'administrateur de groupe' => [UserRole::AdministrateurGroupe, ModulePermission::Modification],
+            'super administrateur' => [UserRole::SuperAdministrateur, ModulePermission::Modification],
+            'utilisateur en lecture seule' => [UserRole::Utilisateur, ModulePermission::Visualisation],
+        ];
+    }
+
+    /**
+     * @dataProvider usersRefusedByTheNotifyModuleGuardProvider
+     * @throws Exception
+     */
+    public function testActesTransacNotifyRefusesUserWithoutAgentModificationRight(
+        UserRole $role,
+        ModulePermission $permission
+    ): void {
+        $transactionId = $this->createTransaction(
+            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU,
+            __DIR__ . '/../fixtures/abc-TACT--123456789--20250313-0.tar.gz'
+        );
+        $this->setUserWithRole($role);
+        $this->setUserWithPermission($permission);
+        $_POST['id'] = $transactionId;
+        $_POST['broadcast_email'] = ['collegue@example.invalid'];
+
+        $this->client->request('POST', 'modules/actes/actes_transac_notify.php');
+
+        static::assertSame('Accès refusé', $_SESSION['error']);
         static::assertNull(
             $this->sqlQuery->queryOne('SELECT broadcast_emails FROM actes_transactions WHERE id = ?;', $transactionId)
         );

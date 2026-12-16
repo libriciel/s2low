@@ -1,20 +1,21 @@
 <?php
 
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
 use S2lowLegacy\Class\RgsConnexion;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Class\WorkerScript;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 /** @var WorkerScript $workerScript */
 /** @var ActesScriptHelper $actesScriptHelper */
@@ -53,7 +54,9 @@ if (!$me->authenticate()) {
     return_error_api_api_multi("Échec de l'authentification");
 }
 
-if (!$module->isActive() || !$me->checkDroit($module->get('name'), 'TT')) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::Transmit, $moduleRights)) {
     return_error_api_api_multi('Accès refusé');
 }
 
@@ -88,10 +91,12 @@ foreach ($id_list as $id) {
     $owner = new User($envelope->get('user_id'));
     $owner->init();
 
-    $serviceUser = new ServiceUser(LegacyObjectsManager::getObject(Database::class));
-    $permission = new ModulePermission($serviceUser, 'actes');
-
-    if (! $permission->canView($me, $owner)) {
+    $transaction = new TransactionScope(
+        $owner->getId() === null ? null : (int)$owner->getId(),
+        $owner->get('authority_id') === null ? null : (int)$owner->get('authority_id'),
+        $moduleRights
+    );
+    if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)) {
         continue;
     }
 

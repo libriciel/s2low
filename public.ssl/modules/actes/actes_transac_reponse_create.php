@@ -1,5 +1,8 @@
 <?php
 
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesEnvelopeSerialSQL;
 use S2lowLegacy\Class\Authority;
@@ -8,10 +11,9 @@ use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Class\WorkerScript;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $errorMsg = "";
 
@@ -53,7 +55,9 @@ if (!$me->authenticate()) {
     sortir_atrc("Échec de l'authentification", $api);
 }
 
-if ($me->isGroupAdminOrSuper() || !$module->isActive() || !$me->checkDroit($module->get("name"), 'CS')) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentCreate, $moduleRights)) {
     sortir_atrc("Accès refusé", $api);
 }
 
@@ -70,8 +74,12 @@ if (!$related_trans->init()) {
 }
 $related_owner = new User($related_trans->get('user_id'));
 $related_owner->init();
-$permission = new ModulePermission(new ServiceUser(LegacyObjectsManager::getObject(Database::class)), 'actes');
-if (!$permission->canView($me, $related_owner)) {
+$transaction = new TransactionScope(
+    $related_owner->getId() === null ? null : (int)$related_owner->getId(),
+    $related_owner->get('authority_id') === null ? null : (int)$related_owner->get('authority_id'),
+    $moduleRights
+);
+if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)) {
     sortir_atrc("Accès refusé", $api);
 }
 

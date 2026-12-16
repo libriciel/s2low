@@ -13,7 +13,7 @@ use S2lowLegacy\Lib\Recuperateur;
     ->getArray([Initialisation::class,ActesPrepareEnvoiSAE::class]);
 
 $initData = $initialisation->doInit();
-$initialisation->initModule($initData, Initialisation::MODULENAMEACTES, Initialisation::DROITSACTES);
+$initialisation->initModule($initData, Initialisation::MODULENAMEACTES);
 
 $recuperateur = new Recuperateur($_POST);
 $id = $recuperateur->getInt('id');

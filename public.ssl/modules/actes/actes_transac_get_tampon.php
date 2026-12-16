@@ -10,10 +10,16 @@
  */
 
 // Instanciation du module courant
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Helpers;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 $module = new Module();
 if (! $module->initByName("actes")) {
@@ -28,7 +34,9 @@ if (! $me->authenticate()) {
     exit();
 }
 
-if ($me->isGroupAdminOrSuper() || ! $module->isActive() || !$me->canEdit($module->get("name"))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+$moduleRights = $me->getModuleRights('actes');
+if (! $authorizationChecker->isGranted(ModuleAttribute::AgentEdit, $moduleRights)) {
     echo "KO\nAccès refusé";
     exit();
 }
@@ -72,8 +80,13 @@ if (! $zeEnv->init()) {
 }
 
 // Vérification des permissions
-if (! $me->isSuper()) {
-    if (! ($me->isAnyAdmin() && $me->get("authority_id") == $owner->get("authority_id")) && ! ($me->getId() == $zeEnv->get("user_id") && $me->canAccess($module->get("name")))) {
+if (! $authorizationChecker->isGranted(AdministrationAttribute::SuperAdmin)) {
+    $transaction = new TransactionScope(
+        $zeEnv->get('user_id') === null ? null : (int)$zeEnv->get('user_id'),
+        $owner->get('authority_id') === null ? null : (int)$owner->get('authority_id'),
+        $moduleRights
+    );
+    if (! $authorizationChecker->isGranted(TransactionAttribute::DownloadStamp, $transaction)) {
         echo "KO\nAccès refusé";
         exit();
     }

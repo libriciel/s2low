@@ -4,13 +4,13 @@ namespace S2low\Controller;
 
 use ActesTransaction;
 use Exception;
+use S2low\Security\Voter\ModuleAttribute;
+use S2low\Security\Voter\TransactionAttribute;
+use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesNotification;
 use S2lowLegacy\Class\actes\TypeTransaction;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Module;
-use S2lowLegacy\Class\ModulePermission;
-use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Annotation\Route;
@@ -21,7 +21,6 @@ class ActesNotificationController extends \Symfony\Bundle\FrameworkBundle\Contro
 
     public function __construct(
         ActesNotification $actesNotification,
-        private readonly Database $database,
         #[Autowire('%app.website_ssl_url%')]
         private readonly string $websiteSslUrl,
     ) {
@@ -49,7 +48,8 @@ class ActesNotificationController extends \Symfony\Bundle\FrameworkBundle\Contro
         }
 
 // Un super admin ne peut pas accéder à cette page
-        if (!$module->isActive() || $me->isGroupAdminOrSuper() || !$me->canEdit($module->get("name"))) {
+        $moduleRights = $me->getModuleRights('actes');
+        if (! $this->isGranted(ModuleAttribute::AgentEdit, $moduleRights)) {
             Helpers :: returnAndExit(1, "Accès refusé", $this->websiteSslUrl);
         }
 
@@ -89,8 +89,12 @@ class ActesNotificationController extends \Symfony\Bundle\FrameworkBundle\Contro
             }
 
             // Vérification des permissions
-            $permission = new ModulePermission(new ServiceUser($this->database), $module->get('name'));
-            if (!$permission->canWrite($me, $owner)) {
+            $transaction = new TransactionScope(
+                $owner->getId() === null ? null : (int)$owner->getId(),
+                $owner->get('authority_id') === null ? null : (int)$owner->get('authority_id'),
+                $moduleRights
+            );
+            if (! $this->isGranted(TransactionAttribute::Write, $transaction)) {
                 Helpers :: returnAndExit(1, "Accès refusé.", Helpers::getLink("/modules/actes/index.php"));
             }
 

@@ -16,12 +16,16 @@
  */
 
 // Configuration
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\actes\ActesEnvoiFichierWorker;
 use S2lowLegacy\Class\Helpers;
+use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\Module;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Class\WorkerScript;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 list($workerScript, $worker) = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()
     ->getArray(
@@ -44,7 +48,11 @@ if (! $me->authenticate()) {
     exit();
 }
 
-if (! $me->isSuper() || ! $module->isActive() || ! $me->canAccess($module->get("name"))) {
+$authorizationChecker = LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class);
+if (
+    ! $authorizationChecker->isGranted(AdministrationAttribute::SuperAdmin)
+    || ! $authorizationChecker->isGranted(ModuleAttribute::Access, $me->getModuleRights('actes'))
+) {
     $_SESSION["error"] = "Accès refusé";
     header("Location: " . WEBSITE_SSL);
     exit();
