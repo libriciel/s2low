@@ -15,21 +15,25 @@ final class SeparateProcess
     private const string RECORD_FILE_VARIABLE = 'GOLDEN_MASTER_SEPARATE_PROCESS_RECORD';
     private const int TIMEOUT_SECONDS = 120;
     private const string TEST_FILE = 'integration_tests/GoldenMaster/GoldenMasterTest.php';
+    private const string XDEBUG_MODE_VARIABLE = 'XDEBUG_MODE';
+    // Le mode de la CI, celui des références ; il relève les en-têtes de header(), quel que soit le mode du parent.
+    private const string CHILD_XDEBUG_MODE = 'coverage';
 
     public static function isTheChild(): bool
     {
         return getenv(self::RECORD_FILE_VARIABLE) !== false;
     }
 
-    // Côté enfant : header() brut n'est relevé, en CLI, que par Xdebug (headers_list() y est toujours vide).
+    // Côté enfant.
     /**
      * @return list<string>
      */
     public static function headersSentByThePage(): array
     {
-        if (!function_exists('xdebug_get_headers')) {
+        if (!XdebugModes::ofThisProcess()->recordsRawHeaders()) {
             throw new RuntimeException(
-                'Un scénario « processus: séparé » lit les en-têtes de header() par Xdebug : lancer PHPUnit avec XDEBUG_MODE=coverage ou develop'
+                'Un scénario « processus: séparé » lit les en-têtes de header() par Xdebug, que le sous-processus lance en mode '
+                . self::CHILD_XDEBUG_MODE . " : l'extension Xdebug doit être chargée"
             );
         }
 
@@ -55,7 +59,7 @@ final class SeparateProcess
             $process = new Process(
                 [PHP_BINARY, ...self::localSessionStore(), 'vendor/bin/phpunit', '--stderr', '--do-not-cache-result', '--no-coverage', '--filter', self::filter($scenario), self::TEST_FILE],
                 $projectDir,
-                [self::RECORD_FILE_VARIABLE => $recordPath],
+                [self::RECORD_FILE_VARIABLE => $recordPath, self::XDEBUG_MODE_VARIABLE => self::CHILD_XDEBUG_MODE],
                 null,
                 self::TIMEOUT_SECONDS
             );

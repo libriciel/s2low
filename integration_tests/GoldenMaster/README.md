@@ -89,8 +89,9 @@ modules/actes/admin/delete-response.php:
     processus: séparé
 ```
 
-- En CLI, `headers_list()` est toujours vide : les en-têtes de `header()` sont lus par `xdebug_get_headers()`. Il faut
-  donc Xdebug en mode `coverage` (CI) ou `develop` ; sans lui, le scénario échoue avec un message qui le dit.
+- En CLI, `headers_list()` est toujours vide : les en-têtes de `header()` sont lus par `xdebug_get_headers()`, qui ne
+  relève rien en mode `off`. L'enfant est donc toujours lancé avec `XDEBUG_MODE=coverage`, quel que soit le mode du
+  parent ; si l'extension Xdebug n'est pas chargée, le scénario échoue avec un message qui le dit.
 - Quand la page appelle `exit()`, une fonction d'arrêt de l'enfant relève la sortie restée dans les tampons (celle que
   PHP enverrait), avec `Content-Type: text/html; charset=UTF-8` sauf en-tête contraire, comme PHP ; session, tables et
   stockage sont relevés au même moment, puis le stockage est remis en état.
@@ -212,12 +213,24 @@ modules/actes/actes_transac_import.php:
 - Sans la clé, rien n'est remplacé : la page voit le magasin de la machine.
 - Aucun certificat n'a été créé pour le harnais ; aucun fichier `.p12` n'est lu.
 
+## Mode Xdebug
+
+Le golden master tourne avec `XDEBUG_MODE=coverage` (CI) ou `XDEBUG_MODE=off`, sans écart entre les deux. En mode
+`develop`, le mode par défaut de l'image, il échoue dès le démarrage : Xdebug y garde les variables locales des fonctions
+traversées par les dernières exceptions levées, et ne les détruit que plusieurs exceptions plus tard. Un diagnostic
+émis à la destruction (dépréciation de `curl_close()` dans `CurlWrapper::__destruct`, quand Pastell répond une erreur)
+sort alors de la page qui l'émet en production : `admin_authority_sae_test_connexion.php` perdait sa dépréciation.
+
+```bash
+XDEBUG_MODE=coverage vendor/bin/phpunit integration_tests/GoldenMaster --no-coverage
+```
+
 ## Enregistrer ou régénérer une référence
 
 Dans le conteneur `app` :
 
 ```bash
-GOLDEN_MASTER_UPDATE=1 vendor/bin/phpunit integration_tests/GoldenMaster/GoldenMasterTest.php --filter 'admin/groups/'
+GOLDEN_MASTER_UPDATE=1 XDEBUG_MODE=coverage vendor/bin/phpunit integration_tests/GoldenMaster/GoldenMasterTest.php --filter 'admin/groups/'
 ```
 
 Chaque scénario joué réécrit `references/<page sans .php>/<id>.txt` et sort en « incomplete » : une exécution
@@ -260,8 +273,6 @@ Mode test (`TESTING_ENVIRONNEMENT`) ramené à ce que verrait un navigateur :
 
 Environnement :
 
-- Xdebug en mode `develop` préfixe les `var_dump` de `fichier:ligne` et ajoute une pile d'appels avec durées et
-  mémoire ; la CI tourne en mode `coverage`, sans ces ajouts. Les deux sont neutralisés.
 - Les avertissements affichés (`Deprecated: …`) passent dans `diagnostics PHP` sans leur numéro de ligne
   (dépréciations de `fputcsv` dans l'export CSV).
 - Les valeurs de `WEBSITE_SSL`, `WEBSITE_MAIL` et `WEBSITE` deviennent `{WEBSITE_SSL}`… : elles viennent de

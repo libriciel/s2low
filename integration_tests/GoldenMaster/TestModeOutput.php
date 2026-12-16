@@ -10,10 +10,8 @@ use RuntimeException;
 final readonly class TestModeOutput
 {
     private const string EMITTED_HEADER = "/^header\('(.*)','1?','-?\d+'\) called\n/m";
-    private const string XDEBUG_VAR_DUMP_LOCATION = '#/[\w./-]+\.php:\d+:\n(?=string\(\d+\) ")#';
     private const string DUMPED_STRING = '/string\((\d+)\) "/';
-    private const string PHP_DIAGNOSTIC = '/\n(Deprecated|Notice|Warning|Fatal error|Recoverable fatal error): (.*) in (\S+) on line \d+\n'
-        . '(?:\nCall Stack:\n(?:[ \t]+\d.*\n)*\n)?/';
+    private const string PHP_DIAGNOSTIC = '/\n(Deprecated|Notice|Warning|Fatal error|Recoverable fatal error): (.*) in (\S+) on line \d+\n/';
     private const array EXIT_MESSAGES = ['exit() called', 'Exit !'];
     private const string HEADERS_ALREADY_SENT = '/\(output started at \S+\)/';
 
@@ -43,7 +41,6 @@ final readonly class TestModeOutput
             $diagnostics[] = "$match[1]: $match[2] in $match[3]";
         });
 
-        $output = self::replace(self::XDEBUG_VAR_DUMP_LOCATION, '', $output);
         [$interceptedErrors, $output] = self::extractDumpedStrings($output);
 
         return new self($emittedHeaders, $interceptedErrors, $diagnostics, $output);
