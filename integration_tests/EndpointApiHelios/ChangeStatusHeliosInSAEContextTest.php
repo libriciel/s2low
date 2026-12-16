@@ -4,6 +4,7 @@ namespace EndpointApiHelios;
 
 use HeliosUtilitiesTestTrait;
 use IntegrationTests\S2lowIntegrationTestCase;
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -31,72 +32,72 @@ class ChangeStatusHeliosInSAEContextTest extends S2lowIntegrationTestCase
             [
                 [
                     'user_role' => UserRole::Archiviste,
-                    'status_transaction_cree' => HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
-                    'status_transaction_cible' => HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+                    'status_transaction_cree' => HeliosStatus::INFORMATION_DISPONIBLE->value,
+                    'status_transaction_cible' => HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
                     'string_in_response' => '{"status":"ok","message":"Le status de la transaction a \u00e9t\u00e9 modifi\u00e9e"}',
                 ]
             ],
             [
                 [
                     'user_role' => UserRole::Archiviste,
-                    'status_transaction_cree' => HeliosTransactionsSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
-                    'status_transaction_cible' => HeliosTransactionsSQL::ACCEPTE_SAE,
+                    'status_transaction_cree' => HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+                    'status_transaction_cible' => HeliosStatus::ACCEPTE_PAR_SAE->value,
                     'string_in_response' => '{"status":"ok","message":"Le status de la transaction a \u00e9t\u00e9 modifi\u00e9e"}',
                 ]
             ],
             [
                 [
                     'user_role' => UserRole::Archiviste,
-                    'status_transaction_cree' => HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
-                    'status_transaction_cible' => HeliosTransactionsSQL::STATUS_ERREUR_LORS_DE_L_ENVOI_SAE,
+                    'status_transaction_cree' => HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
+                    'status_transaction_cible' => HeliosStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
                     'string_in_response' => '{"status":"ok","message":"Le status de la transaction a \u00e9t\u00e9 modifi\u00e9e"}',
                 ]
             ],
             [
                 [
                     'user_role' => UserRole::Archiviste,
-                    'status_transaction_cree' => HeliosTransactionsSQL::ENVOYE_AU_SAE,
-                    'status_transaction_cible' => HeliosTransactionsSQL::ACCEPTE_SAE,
+                    'status_transaction_cree' => HeliosStatus::ENVOYE_AU_SAE->value,
+                    'status_transaction_cible' => HeliosStatus::ACCEPTE_PAR_SAE->value,
                     'string_in_response' => '{"status":"ok","message":"Le status de la transaction a \u00e9t\u00e9 modifi\u00e9e"}',
                 ]
             ],
             [
                 [
                     'user_role' => UserRole::Archiviste,
-                    'status_transaction_cree' => HeliosTransactionsSQL::ENVOYE_AU_SAE,
-                    'status_transaction_cible' => HeliosTransactionsSQL::TRANSMIS,
+                    'status_transaction_cree' => HeliosStatus::ENVOYE_AU_SAE->value,
+                    'status_transaction_cible' => HeliosStatus::TRANSMIS->value,
                     'string_in_response' => '{"status":"error","error-message":"Impossible de changer le status de la transaction"}',
                 ]
             ],
             [
                 [
                     'user_role' => UserRole::Archiviste,
-                    'status_transaction_cree' => HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
-                    'status_transaction_cible' => HeliosTransactionsSQL::ACCEPTE_SAE,
+                    'status_transaction_cree' => HeliosStatus::INFORMATION_DISPONIBLE->value,
+                    'status_transaction_cible' => HeliosStatus::ACCEPTE_PAR_SAE->value,
                     'string_in_response' => '{"status":"error","error-message":"Impossible de changer le status de la transaction"}',
                 ]
             ],
             [
                 [
                     'user_role' => UserRole::Utilisateur,
-                    'status_transaction_cree' => HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
-                    'status_transaction_cible' => HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+                    'status_transaction_cree' => HeliosStatus::INFORMATION_DISPONIBLE->value,
+                    'status_transaction_cible' => HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
                     'string_in_response' => '{"status":"error","error-message":"Acc\u00e8s refus\u00e9"}',
                 ]
             ],
             [
                 [
                     'user_role' => UserRole::AdministrateurCollectivite,
-                    'status_transaction_cree' => HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
-                    'status_transaction_cible' => HeliosTransactionsSQL::ACCEPTE_SAE,
+                    'status_transaction_cree' => HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
+                    'status_transaction_cible' => HeliosStatus::ACCEPTE_PAR_SAE->value,
                     'string_in_response' => '{"status":"ok","message":"Le status de la transaction a \u00e9t\u00e9 modifi\u00e9e"}',
                 ]
             ],
             [
                 [
                     'user_role' => UserRole::AdministrateurGroupe,
-                    'status_transaction_cree' => HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
-                    'status_transaction_cible' => HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+                    'status_transaction_cree' => HeliosStatus::INFORMATION_DISPONIBLE->value,
+                    'status_transaction_cible' => HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
                     'string_in_response' => '{"status":"error","error-message":"Impossible de changer le status de la transaction"}',
                 ]
             ],
@@ -138,10 +139,10 @@ class ChangeStatusHeliosInSAEContextTest extends S2lowIntegrationTestCase
     public function testRefusesToChangeStatusOfTransactionOfAnotherAuthority(): void
     {
         $userOfAnotherAuthority = 51;
-        $transactionId = $this->createTransaction(2, HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE);
+        $transactionId = $this->createTransaction(2, HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value);
         $this->getSQLQuery()->query('UPDATE helios_transactions SET user_id = ? WHERE id = ?', $userOfAnotherAuthority, $transactionId);
         $this->setUserWithRole(UserRole::AdministrateurCollectivite);
-        $postedData = ['api' => 1, 'transaction_id' => $transactionId, 'status_id' => HeliosTransactionsSQL::ACCEPTE_SAE];
+        $postedData = ['api' => 1, 'transaction_id' => $transactionId, 'status_id' => HeliosStatus::ACCEPTE_PAR_SAE->value];
         $_POST = $postedData;
 
         $this->client->request('POST', '/modules/helios/helios_transac_change_status_sae.php', $postedData);
@@ -151,7 +152,7 @@ class ChangeStatusHeliosInSAEContextTest extends S2lowIntegrationTestCase
             $this->client->getResponse()->getContent()
         );
         static::assertSame(
-            HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             $this->heliosTransactionsSQL->getLastStatusInfo($transactionId)['status_id']
         );
     }

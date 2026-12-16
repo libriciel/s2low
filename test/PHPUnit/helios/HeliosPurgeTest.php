@@ -5,6 +5,7 @@ namespace PHPUnit\helios;
 use HeliosDirectoriesManager;
 use IntegrationTests\S2lowIntegrationTestCase;
 use Psr\Log\LoggerInterface;
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
 use S2low\Infrastructure\Directory;
 use S2low\Services\LocalFileResolver;
@@ -143,7 +144,7 @@ class HeliosPurgeTest extends S2lowIntegrationTestCase
 
         $heliosTransactionSQL = self::getContainer()->get(HeliosTransactionsSQL::class);
         $this->assertEquals(
-            HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
             $heliosTransactionSQL->getLatestStatusId($id_t)
         );
 

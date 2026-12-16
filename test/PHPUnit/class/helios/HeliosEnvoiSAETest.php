@@ -2,12 +2,12 @@
 
 use Monolog\Level;
 use org\bovigo\vfs\vfsStream;
+use S2low\Enum\HeliosStatus;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
 use S2low\Services\RemoveStoredFilesOnDisk;
 use S2lowLegacy\Class\helios\HeliosEnvoiSAE;
 use S2lowLegacy\Class\helios\HeliosPrepareEnvoiSAE;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Class\PastellWrapper;
 use S2lowLegacy\Class\PastellWrapperFactory;
 use S2lowLegacy\Model\AuthoritySQL;
@@ -112,7 +112,7 @@ class HeliosEnvoiSAETest extends S2lowTestCase
         );
         $heliosTransactionsSQL = $this->getHeliosTransactionsSQL();
         $this->assertEquals(
-            HeliosStatusSQL::STATUS_ERREUR_SAE_DOC_INDISPONIBLES,
+            HeliosStatus::ERREUR_SAE_DOCUMENTS_INDISPONIBLES->value,
             $heliosTransactionsSQL->getLatestStatusId($transaction_id)
         );
     }

@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\HeliosRetourSQL;
@@ -52,7 +53,7 @@ trait HeliosUtilitiesTestTrait
     {
         $this->heliosTransactionsSQL->updateStatus(
             $transactionId,
-            HeliosTransactionsSQL::ACQUITTE,
+            HeliosStatus::ACQUITTE->value,
             "sample message",
         );
 

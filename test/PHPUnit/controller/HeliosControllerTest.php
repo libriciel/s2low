@@ -2,6 +2,7 @@
 
 use IntegrationTests\S2lowIntegrationTestCase;
 use Psr\Log\LoggerInterface;
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\ModulePermission;
 use S2low\Enum\UserRole;
 use S2low\Services\LocalFileResolver;
@@ -96,7 +97,7 @@ class HeliosControllerTest extends S2lowIntegrationTestCase
         $xml = simplexml_load_string($output);
         $transaction_id = $xml->id;
         $info = $this->heliosTransactionSQL->getInfo($transaction_id);
-        $this->assertEquals(HeliosTransactionsSQL::POSTE, $info['last_status_id']);
+        $this->assertEquals(HeliosStatus::POSTE->value, $info['last_status_id']);
         $info_wf = $this->heliosTransactionSQL->getWorkflow($transaction_id);
         $this->assertEquals(1, $info_wf[0]['status_id']);
     }
@@ -132,9 +133,9 @@ class HeliosControllerTest extends S2lowIntegrationTestCase
         $xml = simplexml_load_string($output);
         $transaction_id = $xml->id;
         $info = $this->heliosTransactionSQL->getInfo($transaction_id);
-        $this->assertEquals(HeliosTransactionsSQL::ATTENTE_POSTEE, $info['last_status_id']);
+        $this->assertEquals(HeliosStatus::ATTENTE_POSTEE->value, $info['last_status_id']);
         $info_wf = $this->heliosTransactionSQL->getWorkflow($transaction_id);
-        $this->assertEquals(HeliosTransactionsSQL::ATTENTE_POSTEE, $info_wf[0]['status_id']);
+        $this->assertEquals(HeliosStatus::ATTENTE_POSTEE->value, $info_wf[0]['status_id']);
     }
 
     public function testImportApiError()

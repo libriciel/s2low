@@ -4,6 +4,7 @@ namespace IntegrationTests\EndpointApiHelios;
 
 use IntegrationTests\S2lowIntegrationTestCase;
 use HeliosUtilitiesTestTrait;
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
@@ -29,7 +30,7 @@ class DownloadAcquitFileTest extends S2lowIntegrationTestCase
         return [
             [
                 [
-                    'status' => HeliosTransactionsSQL::ACQUITTE,
+                    'status' => HeliosStatus::ACQUITTE->value,
                 ]
             ],
         ];

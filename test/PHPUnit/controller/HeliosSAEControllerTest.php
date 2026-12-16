@@ -7,8 +7,8 @@ namespace PHPUnit\controller;
 use Exception;
 use HeliosUtilitiesTestTrait;
 use IntegrationTests\S2lowIntegrationTestCase;
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Controller\HeliosSAEController;
 use S2lowLegacy\Lib\Environnement;
 use S2lowLegacy\Lib\RedirectException;
@@ -62,7 +62,7 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         $this->expectExceptionMessage('Redirect to / with message : Cette transaction n\'existe pas');
 
         $this->heliosSAEController->getRecuperateurPost()->set('transaction_id', 1);
-        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatusSQL::POSTE);
+        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatus::POSTE->value);
 
         $this->heliosSAEController->changeStatusAction();
     }
@@ -72,10 +72,10 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         $this->setUserWithRole(UserRole::SuperAdministrateur);
         $this->initController();
 
-        $transaction_id = $this->createTransaction(1, HeliosStatusSQL::POSTE);
+        $transaction_id = $this->createTransaction(1, HeliosStatus::POSTE->value);
 
         $this->heliosSAEController->getRecuperateurPost()->set('transaction_id', $transaction_id);
-        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatusSQL::POSTE);
+        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatus::POSTE->value);
 
         try {
             $this->heliosSAEController->changeStatusAction();
@@ -93,7 +93,7 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         );
 
         static::assertSame(
-            HeliosStatusSQL::POSTE,
+            HeliosStatus::POSTE->value,
             $this->getHeliosTransactionsSQL()->getLastStatusInfo($transaction_id)['status_id']
         );
     }
@@ -103,10 +103,10 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         $this->setUserWithRole(UserRole::SuperAdministrateur);
         $this->initController();
 
-        $transaction_id = $this->createTransaction(1, HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE);
+        $transaction_id = $this->createTransaction(1, HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value);
 
         $this->heliosSAEController->getRecuperateurPost()->set('transaction_id', $transaction_id);
-        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatusSQL::ACCEPTER_PAR_LE_SAE);
+        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatus::ACCEPTE_PAR_SAE->value);
 
         try {
             $this->heliosSAEController->changeStatusAction();
@@ -123,7 +123,7 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         );
 
         static::assertSame(
-            HeliosStatusSQL::ACCEPTER_PAR_LE_SAE,
+            HeliosStatus::ACCEPTE_PAR_SAE->value,
             $this->getHeliosTransactionsSQL()->getLastStatusInfo($transaction_id)['status_id']
         );
     }
@@ -135,7 +135,7 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
 
         $this->heliosSAEController->getRecuperateurPost()->set('api', true);
         $this->heliosSAEController->getRecuperateurPost()->set('transaction_id', 'not working');
-        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatusSQL::ACCEPTER_PAR_LE_SAE);
+        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatus::ACCEPTE_PAR_SAE->value);
 
         try {
             ob_start();
@@ -156,7 +156,7 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
 
         $this->heliosSAEController->getRecuperateurPost()->set('api', true);
         $this->heliosSAEController->getRecuperateurPost()->set('transaction_id', 666);
-        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatusSQL::ACCEPTER_PAR_LE_SAE);
+        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatus::ACCEPTE_PAR_SAE->value);
 
         try {
             ob_start();
@@ -178,11 +178,11 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         $this->setUserWithRole(UserRole::SuperAdministrateur);
         $this->initController();
 
-        $transaction_id = $this->createTransaction(1, HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE);
+        $transaction_id = $this->createTransaction(1, HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value);
 
         $this->heliosSAEController->getRecuperateurPost()->set('api', true);
         $this->heliosSAEController->getRecuperateurPost()->set('transaction_id', $transaction_id);
-        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatusSQL::ACCEPTER_PAR_LE_SAE);
+        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatus::ACCEPTE_PAR_SAE->value);
 
         try {
             ob_start();
@@ -197,7 +197,7 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         );
 
         static::assertSame(
-            HeliosStatusSQL::ACCEPTER_PAR_LE_SAE,
+            HeliosStatus::ACCEPTE_PAR_SAE->value,
             $this->getHeliosTransactionsSQL()->getLastStatusInfo($transaction_id)['status_id']
         );
     }
@@ -207,10 +207,10 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         $this->setUserWithRole(UserRole::Archiviste);
         $this->initController();
 
-        $transaction_id = $this->createTransaction(1, HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE);
+        $transaction_id = $this->createTransaction(1, HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value);
 
         $this->heliosSAEController->getRecuperateurPost()->set('transaction_id', $transaction_id);
-        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatusSQL::ACCEPTER_PAR_LE_SAE);
+        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatus::ACCEPTE_PAR_SAE->value);
 
         try {
             $this->heliosSAEController->changeStatusAction();
@@ -227,7 +227,7 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         );
 
         static::assertSame(
-            HeliosStatusSQL::ACCEPTER_PAR_LE_SAE,
+            HeliosStatus::ACCEPTE_PAR_SAE->value,
             $this->getHeliosTransactionsSQL()->getLastStatusInfo($transaction_id)['status_id']
         );
     }
@@ -238,11 +238,11 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         $this->initController();
 
         // On récupère un transaction_id sans transaction
-        $transaction_id = $this->createTransaction(1, HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE) + 1 ;
+        $transaction_id = $this->createTransaction(1, HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value) + 1 ;
 
         $this->heliosSAEController->getRecuperateurPost()->set('api', true);
         $this->heliosSAEController->getRecuperateurPost()->set('transaction_id', $transaction_id);
-        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatusSQL::ACCEPTER_PAR_LE_SAE);
+        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatus::ACCEPTE_PAR_SAE->value);
 
         try {
             ob_start();
@@ -261,10 +261,10 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         $this->setUserWithRole(UserRole::Archiviste);
         $this->initController();
 
-        $transaction_id = $this->createTransaction(2, HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE);
+        $transaction_id = $this->createTransaction(2, HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value);
 
         $this->heliosSAEController->getRecuperateurPost()->set('transaction_id', $transaction_id);
-        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatusSQL::ACCEPTER_PAR_LE_SAE);
+        $this->heliosSAEController->getRecuperateurPost()->set('status_id', HeliosStatus::ACCEPTE_PAR_SAE->value);
 
         try {
             $this->heliosSAEController->changeStatusAction();
@@ -276,7 +276,7 @@ class HeliosSAEControllerTest extends S2lowIntegrationTestCase
         }
 
         static::assertSame(
-            HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             $this->getHeliosTransactionsSQL()->getLastStatusInfo($transaction_id)['status_id']
         );
     }

@@ -6,6 +6,7 @@ namespace IntegrationTests;
 
 use Exception;
 use HeliosUtilitiesTestTrait;
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 use SplFileInfo;
@@ -120,7 +121,7 @@ class HeliosIntegrationTest extends S2lowIntegrationTestCase
 
         $this->createTransaction(
             1,
-            HeliosTransactionsSQL::TRANSMIS,
+            HeliosStatus::TRANSMIS->value,
             '1970-05-28 16:13:51.945858+02'
         );
 
@@ -163,7 +164,7 @@ class HeliosIntegrationTest extends S2lowIntegrationTestCase
         $this->setUserWithRole(UserRole::SuperAdministrateur);
         $transaction_id = $this->createTransaction(
             1,
-            HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
         );
 
         $_POST['id'] = $transaction_id;
@@ -185,7 +186,7 @@ class HeliosIntegrationTest extends S2lowIntegrationTestCase
         $this->setUserWithRole(UserRole::SuperAdministrateur);
         $transaction_id = $this->createTransaction(
             1,
-            HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
         );
 
         $_POST['liste_id'] = [$transaction_id];
@@ -208,7 +209,7 @@ class HeliosIntegrationTest extends S2lowIntegrationTestCase
         $this->setUserWithRole(UserRole::SuperAdministrateur);
         $transaction_id = $this->createTransaction(
             1,
-            HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
         );
 
         $_POST['id'] = $transaction_id;
@@ -301,26 +302,26 @@ class HeliosIntegrationTest extends S2lowIntegrationTestCase
 
     public function testHeliosTransacSubmitPostsOwnTransaction(): void
     {
-        $transactionId = $this->createTransaction(1, HeliosTransactionsSQL::ATTENTE_POSTEE);
+        $transactionId = $this->createTransaction(1, HeliosStatus::ATTENTE_POSTEE->value);
         $this->setUserWithRole(UserRole::Utilisateur);
         $_POST['id'] = $transactionId;
 
         $this->client->request('GET', 'modules/helios/helios_transac_submit.php');
 
-        static::assertSame(HeliosTransactionsSQL::POSTE, $this->getLastStatusId($transactionId));
+        static::assertSame(HeliosStatus::POSTE->value, $this->getLastStatusId($transactionId));
     }
 
     public function testHeliosTransacSubmitRefusesTransactionOfAnotherAuthority(): void
     {
         $userOfAnotherAuthority = 51;
-        $transactionId = $this->createTransaction(2, HeliosTransactionsSQL::ATTENTE_POSTEE);
+        $transactionId = $this->createTransaction(2, HeliosStatus::ATTENTE_POSTEE->value);
         $this->sqlQuery->query('UPDATE helios_transactions SET user_id = ? WHERE id = ?', $userOfAnotherAuthority, $transactionId);
         $this->setUserWithRole(UserRole::Utilisateur);
         $_POST['id'] = $transactionId;
 
         $this->client->request('GET', 'modules/helios/helios_transac_submit.php');
 
-        static::assertSame(HeliosTransactionsSQL::ATTENTE_POSTEE, $this->getLastStatusId($transactionId));
+        static::assertSame(HeliosStatus::ATTENTE_POSTEE->value, $this->getLastStatusId($transactionId));
         static::assertSame('Accès refusé', $_SESSION['error']);
     }
 

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Model\GroupSQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -51,7 +52,7 @@ class HeliosTransactionTest extends S2lowTestCase
      */
     public function testCountTransactionsWithOneTransaction()
     {
-        $this->createTransaction(1, HeliosTransactionsSQL::POSTE);
+        $this->createTransaction(1, HeliosStatus::POSTE->value);
 
         $this->assertEquals(
             1,
@@ -71,8 +72,8 @@ class HeliosTransactionTest extends S2lowTestCase
      */
     public function testCountTransactionsWithTwoTransactions()
     {
-        $this->createTransaction(1, HeliosTransactionsSQL::POSTE);
-        $this->createTransaction(1, HeliosTransactionsSQL::POSTE);
+        $this->createTransaction(1, HeliosStatus::POSTE->value);
+        $this->createTransaction(1, HeliosStatus::POSTE->value);
 
         $this->assertEquals(
             2,
@@ -92,7 +93,7 @@ class HeliosTransactionTest extends S2lowTestCase
      */
     public function testCountTransactionsWithOnePostedTransaction()
     {
-        $this->createTransaction(1, HeliosTransactionsSQL::POSTE);
+        $this->createTransaction(1, HeliosStatus::POSTE->value);
 
         $this->assertEquals(
             0,
@@ -112,7 +113,7 @@ class HeliosTransactionTest extends S2lowTestCase
      */
     public function testCountTransactionsWithOneTransmittedTransaction()
     {
-        $this->createTransaction(1, HeliosTransactionsSQL::TRANSMIS);
+        $this->createTransaction(1, HeliosStatus::TRANSMIS->value);
 
         $this->assertEquals(
             1,
@@ -135,7 +136,7 @@ class HeliosTransactionTest extends S2lowTestCase
         int $expectedNumber,
         int $expectedVolume
     ): void {
-        $this->createTransaction(1, HeliosTransactionsSQL::POSTE, $date->format("Y-m-d H:i:s"));
+        $this->createTransaction(1, HeliosStatus::POSTE->value, $date->format("Y-m-d H:i:s"));
 
         $this->assertEquals(
             $expectedNumber,
@@ -164,7 +165,7 @@ class HeliosTransactionTest extends S2lowTestCase
 
     public function testCountTransactionsWithOneTransactionAndGroupAdmin()
     {
-        $this->createTransaction(1, HeliosTransactionsSQL::POSTE);
+        $this->createTransaction(1, HeliosStatus::POSTE->value);
 
         $author_filter = "authorities.authority_group_id=1";
 
@@ -185,7 +186,7 @@ class HeliosTransactionTest extends S2lowTestCase
 
         $beforeFirstDayOfYear = $FirstDayOfYear->add(DateInterval::createFromDateString("3 day"));
 
-        $this->createTransaction(1, HeliosTransactionsSQL::TRANSMIS, $beforeFirstDayOfYear->format("Y-m-d H:i:s"));
+        $this->createTransaction(1, HeliosStatus::TRANSMIS->value, $beforeFirstDayOfYear->format("Y-m-d H:i:s"));
 
         $author_filter = "authorities.authority_group_id=1";
 
@@ -206,7 +207,7 @@ class HeliosTransactionTest extends S2lowTestCase
     {
         $groupeId = $this->createGroupe();
         $authority_id = $this->createAuthority($groupeId);
-        $transactionId = $this->createTransaction($authority_id, HeliosTransactionsSQL::POSTE);
+        $transactionId = $this->createTransaction($authority_id, HeliosStatus::POSTE->value);
 
         $author_filter = "authorities.authority_group_id= $groupeId";
 

@@ -1,9 +1,9 @@
 <?php
 
 use Monolog\Level;
+use S2low\Enum\HeliosStatus;
 use S2low\Security\Voter\ArchiveSendingRule;
 use S2lowLegacy\Class\helios\HeliosPrepareEnvoiSAE;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Class\helios\PesAllerRetriever;
 use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -44,7 +44,7 @@ class HeliosPrepareEnvoiSAETest extends S2lowTestCase
             $this->getHeliosPrepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA(13, $transaction_id)
         );
         $this->assertEquals(
-            HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             $this->getHeliosTransactionSQL()->getLastStatusInfo($transaction_id)['status_id']
         );
 
@@ -64,7 +64,7 @@ class HeliosPrepareEnvoiSAETest extends S2lowTestCase
             $this->getHeliosPrepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA(11, $transaction_id)
         );
         $this->assertEquals(
-            HeliosStatusSQL::POSTE,
+            HeliosStatus::POSTE->value,
             $this->getHeliosTransactionSQL()->getLastStatusInfo($transaction_id)['status_id']
         );
         $this->assertTrue(
@@ -148,7 +148,7 @@ class HeliosPrepareEnvoiSAETest extends S2lowTestCase
         $transaction_id = $this->createTransaction();
         $this->getHeliosTransactionSQL()->updateStatus(
             $transaction_id,
-            HeliosStatusSQL::INFORMATION_DISPONIBLE,
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
             "n'importe quoi"
         );
 

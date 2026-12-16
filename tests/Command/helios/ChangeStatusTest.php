@@ -6,6 +6,7 @@ namespace S2low\Tests\Command\helios;
 
 use HeliosUtilitiesTestTrait;
 use S2low\Command\Helios\ChangeStatus;
+use S2low\Enum\HeliosStatus;
 use S2low\Kernel;
 use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -50,7 +51,7 @@ class ChangeStatusTest extends S2lowTestCase
 
     public function testCommand(): void
     {
-        $transactionId = $this->createTransaction(1, HeliosStatusSQL::POSTE);
+        $transactionId = $this->createTransaction(1, HeliosStatus::POSTE->value);
         $this->commandTester->execute(['transaction-id' => $transactionId,'status-id' => 1, '--force' => true]);
         static::assertStringContainsString(
             "Modification de la transaction $transactionId : status Posté [1]",
@@ -61,7 +62,7 @@ class ChangeStatusTest extends S2lowTestCase
 
     public function testCommandAnnulee(): void
     {
-        $transactionId = $this->createTransaction(1, HeliosStatusSQL::POSTE);
+        $transactionId = $this->createTransaction(1, HeliosStatus::POSTE->value);
         $this->commandTester->setInputs(['No']);
         $this->commandTester->execute(['transaction-id' => $transactionId,'status-id' => 1]);
         static::assertStringContainsString(

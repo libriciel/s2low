@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
 class HeliosTransactionSQLTest extends S2lowTestCase
@@ -24,7 +24,7 @@ class HeliosTransactionSQLTest extends S2lowTestCase
         parent::setUp();
         $this->heliosTransactionSQL = new HeliosTransactionsSQL($this->getSQLQuery());
         $this->transaction_id = $this->heliosTransactionSQL->create(self::FILENAME, "aaa", 13, 1, 42, 123456789);
-        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosTransactionsSQL::POSTE, "test");
+        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosStatus::POSTE->value, "test");
     }
 
     public function getHeliosTransactionsSQL(): HeliosTransactionsSQL
@@ -40,15 +40,15 @@ class HeliosTransactionSQLTest extends S2lowTestCase
 
     public function testUpdateStatus()
     {
-        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosTransactionsSQL::ANNULE, "Test");
+        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosStatus::ANNULE->value, "Test");
         $info = $this->heliosTransactionSQL->getInfo($this->transaction_id);
-        $this->assertEquals(HeliosTransactionsSQL::ANNULE, $info['last_status_id']);
+        $this->assertEquals(HeliosStatus::ANNULE->value, $info['last_status_id']);
     }
 
     public function testGetLastestStatusId()
     {
         $status_id = $this->heliosTransactionSQL->getLatestStatusId($this->transaction_id);
-        $this->assertEquals(HeliosTransactionsSQL::POSTE, $status_id);
+        $this->assertEquals(HeliosStatus::POSTE->value, $status_id);
     }
 
     public function testSAETransferIdentifier()
@@ -61,7 +61,7 @@ class HeliosTransactionSQLTest extends S2lowTestCase
     public function testGetArchiveFormStatusWithSAE()
     {
         $date = "2017-01-01";
-        $this->assertEmpty($this->heliosTransactionSQL->getArchiveFromStatusWithSAE(HeliosTransactionsSQL::EN_TRAITEMENT, $date));
+        $this->assertEmpty($this->heliosTransactionSQL->getArchiveFromStatusWithSAE(HeliosStatus::EN_TRAITEMENT->value, $date));
     }
 
     public function testSetArchiveURL()
@@ -73,14 +73,14 @@ class HeliosTransactionSQLTest extends S2lowTestCase
 
     public function testGetTransationToDelete()
     {
-        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosTransactionsSQL::ACCEPTE_SAE, "test");
+        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosStatus::ACCEPTE_PAR_SAE->value, "test");
         $transaction_list = $this->heliosTransactionSQL->getTransactionToDelete();
         $this->assertEquals($this->transaction_id, $transaction_list[0]['id']);
     }
 
     public function testGetTransationsADetruireAjd()   // Les transactions crées aujourd'hui ne peuvent pas être détruites ajd
     {
-        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosTransactionsSQL::INFORMATION_DISPONIBLE, "test");
+        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosStatus::INFORMATION_DISPONIBLE->value, "test");
         $transaction_list = $this->heliosTransactionSQL->getTransactionsADetruire(
             (new DateTime())->format("Y-m-d")
         );
@@ -89,7 +89,7 @@ class HeliosTransactionSQLTest extends S2lowTestCase
 
     public function testGetTransationsADetruireDemain() // Les transactions créés aujourd'hui seront à détruire demain
     {
-        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosTransactionsSQL::INFORMATION_DISPONIBLE, "test");
+        $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosStatus::INFORMATION_DISPONIBLE->value, "test");
         $transaction_list = $this->heliosTransactionSQL->getTransactionsADetruire(
             (new DateTime())->modify("+1 day")->format("Y-m-d")
         );
@@ -106,36 +106,36 @@ class HeliosTransactionSQLTest extends S2lowTestCase
 
     public function testUpdateLastStatusId()
     {
-        $this->expectOutputString("{$this->transaction_id} : " . HeliosTransactionsSQL::POSTE . "\n");
+        $this->expectOutputString("{$this->transaction_id} : " . HeliosStatus::POSTE->value . "\n");
         $sql = "UPDATE helios_transactions SET last_status_id=NULL";
         $this->getSQLQuery()->query($sql);
         $this->heliosTransactionSQL->updateLastStatusId();
         $status_id = $this->heliosTransactionSQL->getLatestStatusId($this->transaction_id);
-        $this->assertEquals(HeliosTransactionsSQL::POSTE, $status_id);
+        $this->assertEquals(HeliosStatus::POSTE->value, $status_id);
     }
 
     public function testSetLastStatusId()
     {
         $this->heliosTransactionSQL->setLastStatusId($this->transaction_id);
         $status_id = $this->heliosTransactionSQL->getLatestStatusId($this->transaction_id);
-        $this->assertEquals(HeliosTransactionsSQL::POSTE, $status_id);
+        $this->assertEquals(HeliosStatus::POSTE->value, $status_id);
     }
 
     public function testGetIdByStatus()
     {
-        $id_list = $this->heliosTransactionSQL->getIdsByStatus(HeliosTransactionsSQL::POSTE);
+        $id_list = $this->heliosTransactionSQL->getIdsByStatus(HeliosStatus::POSTE->value);
         $this->assertEquals($this->transaction_id, $id_list[0]);
     }
 
     public function testGetIdByStatusByAuthorityID()
     {
-        $id_list = $this->heliosTransactionSQL->getIdsByStatus(HeliosTransactionsSQL::POSTE, 1);
+        $id_list = $this->heliosTransactionSQL->getIdsByStatus(HeliosStatus::POSTE->value, 1);
         $this->assertEquals($this->transaction_id, $id_list[0]);
     }
 
     public function testGetIdByStatusByAuthorityIDNotExisting()
     {
-        $id_list = $this->heliosTransactionSQL->getIdsByStatus(HeliosTransactionsSQL::POSTE, 2);
+        $id_list = $this->heliosTransactionSQL->getIdsByStatus(HeliosStatus::POSTE->value, 2);
         $this->assertEmpty($id_list);
     }
 
@@ -209,7 +209,7 @@ class HeliosTransactionSQLTest extends S2lowTestCase
     public function testGetWorkflow()
     {
         $info = $this->heliosTransactionSQL->getWorkflow($this->transaction_id);
-        $this->assertEquals(HeliosTransactionsSQL::POSTE, $info[0]['status_id']);
+        $this->assertEquals(HeliosStatus::POSTE->value, $info[0]['status_id']);
     }
 
     public function testIsDuplicate()
@@ -239,7 +239,7 @@ class HeliosTransactionSQLTest extends S2lowTestCase
         $transaction_id = $this->createTransaction();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id,
-            HeliosStatusSQL::INFORMATION_DISPONIBLE,
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
             "test"
         );
         $this->assertEquals(
@@ -254,12 +254,12 @@ class HeliosTransactionSQLTest extends S2lowTestCase
         $transaction_id = $this->createTransaction();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id,
-            HeliosStatusSQL::INFORMATION_DISPONIBLE,
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
             "test"
         );
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id,
-            HeliosStatusSQL::INFORMATION_DISPONIBLE,
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
             "test doublon information disponible"
         );
         $this->assertEquals(
@@ -274,7 +274,7 @@ class HeliosTransactionSQLTest extends S2lowTestCase
         $transaction_id = $this->createTransaction();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id,
-            HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             "test"
         );
         $this->assertEquals(
@@ -289,13 +289,13 @@ class HeliosTransactionSQLTest extends S2lowTestCase
         $transaction_id1 = $this->createTransaction();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id1,
-            HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             "test"
         );
         $transaction_id2 = $this->createTransaction();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id2,
-            HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             "test"
         );
         $this->assertEquals(
@@ -314,13 +314,13 @@ class HeliosTransactionSQLTest extends S2lowTestCase
         $transaction_id1 = $this->createTransaction();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id1,
-            HeliosTransactionsSQL::ENVOYE_AU_SAE,
+            HeliosStatus::ENVOYE_AU_SAE->value,
             "test"
         );
         $transaction_id2 = $this->createTransaction();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id2,
-            HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             "test"
         );
         $this->assertEquals(
@@ -341,25 +341,25 @@ class HeliosTransactionSQLTest extends S2lowTestCase
         $transaction_id1_1 = $this->createTransaction();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id1_1,
-            HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             "test"
         );
         $transaction_id1_2 = $this->createTransaction();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id1_2,
-            HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             "test"
         );
         $transaction_id2_1 = $this->createTransaction(2);
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id2_1,
-            HeliosTransactionsSQL::ENVOYE_AU_SAE,
+            HeliosStatus::ENVOYE_AU_SAE->value,
             "test"
         );
         $transaction_id2_2 = $this->createTransaction(2);
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id2_2,
-            HeliosTransactionsSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE,
+            HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value,
             "test"
         );
         $this->assertEquals(
@@ -407,7 +407,7 @@ class HeliosTransactionSQLTest extends S2lowTestCase
     {
         static::assertSame(
             $this->heliosTransactionSQL->getListByStatusAndAuthority(
-                HeliosTransactionsSQL::POSTE,
+                HeliosStatus::POSTE->value,
                 1,
                 0,
                 100

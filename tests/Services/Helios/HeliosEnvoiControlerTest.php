@@ -7,6 +7,7 @@ namespace S2low\Tests\Services\Helios;
 use Exception;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\Framework\MockObject\MockObject;
+use S2low\Enum\HeliosStatus;
 use S2low\Services\Helios\DGFiPConnection\DGFiPConnection;
 use S2low\Services\Helios\DGFiPConnection\DGFiPConnectionBuilder;
 use S2low\Services\Helios\DGFiPConnection\DGFiPConnectionConfiguration;
@@ -17,7 +18,6 @@ use S2low\Services\LocalFileResolver;
 use S2low\Services\MailActesNotifications\MailerSymfonyFactory;
 use S2lowLegacy\Class\Antivirus;
 use S2lowLegacy\Class\helios\FichierCompteur;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
 use S2lowLegacy\Class\helios\HeliosTransmissionWindowsSQL;
 use Psr\Log\LoggerInterface;
 use S2lowLegacy\Class\RecoverableException;
@@ -139,7 +139,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
         $id_transaction = $this->validatePesAller('pes_aller_utf8.xml');
 
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::ERREUR, $info_transaction['last_status_id']);
+        static::assertEquals(HeliosStatus::ERREUR->value, $info_transaction['last_status_id']);
         $last_status_info = $this->transactionsSQL->getLastStatusInfo($id_transaction);
 
         static::assertEquals(
@@ -157,7 +157,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
         $id_transaction = $this->validatePesAller('pes_aller_CodColTropLong.xml');
 
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::ERREUR, $info_transaction['last_status_id']);
+        static::assertEquals(HeliosStatus::ERREUR->value, $info_transaction['last_status_id']);
         $last_status_info = $this->transactionsSQL->getLastStatusInfo($id_transaction);
         static::assertEquals("Transaction $id_transaction : Le CodCol est trop long", $last_status_info['message']);
     }
@@ -168,7 +168,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
         $id_transaction = $this->validatePesAller('pes_aller_IdColl_trop_long.xml');
 
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::ERREUR, $info_transaction['last_status_id']);
+        static::assertEquals(HeliosStatus::ERREUR->value, $info_transaction['last_status_id']);
         $last_status_info = $this->transactionsSQL->getLastStatusInfo($id_transaction);
         static::assertEquals("Transaction $id_transaction : La balise IdCol est trop longue", $last_status_info['message']);
     }
@@ -182,7 +182,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
         $id_transaction = $this->validatePesAller('pes_aller_PasDeNomFic.xml');
 
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::ERREUR, $info_transaction['last_status_id']);
+        static::assertEquals(HeliosStatus::ERREUR->value, $info_transaction['last_status_id']);
         $last_status_info = $this->transactionsSQL->getLastStatusInfo($id_transaction);
         static::assertEquals(
             "Transaction $id_transaction : La balise Enveloppe/Parametre/NomFic n'est pas présente ou est vide",
@@ -255,7 +255,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
             ->with('helios-envoi', "$id_transaction");
         $this->validate($id_transaction);
         $info_transaction = $this->transactionsSQL->getLastStatusInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::ATTENTE, $info_transaction['status_id']);
+        static::assertEquals(HeliosStatus::EN_ATTENTE->value, $info_transaction['status_id']);
         static::assertMatchesRegularExpression(
             "#Transaction $id_transaction dans la file d'attente#",
             $info_transaction['message']
@@ -273,7 +273,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
             ->with('helios-envoi-passtrans', "$id_transaction");
         $this->validate($id_transaction);
         $info_transaction = $this->transactionsSQL->getLastStatusInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::ATTENTE, $info_transaction['status_id']);
+        static::assertEquals(HeliosStatus::EN_ATTENTE->value, $info_transaction['status_id']);
         static::assertMatchesRegularExpression(
             "#Transaction $id_transaction dans la file d'attente#",
             $info_transaction['message']
@@ -288,7 +288,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
         $this->workerScript->expects(static::never())->method('putJobByQueueName');
         $id_transaction = $this->validatePesAller('/../../lib/fixtures/HELIOS_SIMU_ALR2_bad_signature.xml');
         $info_transaction = $this->transactionsSQL->getLastStatusInfo($id_transaction);
-        static::assertEquals(HeliosStatusSQL::ERREUR, $info_transaction['status_id']);
+        static::assertEquals(HeliosStatus::ERREUR->value, $info_transaction['status_id']);
         static::assertMatchesRegularExpression('#La signature du fichier est invalide#', $info_transaction['message']);
     }
 
@@ -311,7 +311,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
 
         static::assertInstanceOf(RecoverableException::class, $exception);
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
-        static::assertSame(HeliosTransactionsSQL::POSTE, (int)$info_transaction['last_status_id']);
+        static::assertSame(HeliosStatus::POSTE->value, (int)$info_transaction['last_status_id']);
     }
 
     private function getVerifyPemCertificateInterrompue(): VerifyPemCertificate
@@ -424,7 +424,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
         $this->envoiControler->sendOneTransaction($id_transaction, true);
         ob_end_clean();
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::ERREUR, $info_transaction['last_status_id']);
+        static::assertEquals(HeliosStatus::ERREUR->value, $info_transaction['last_status_id']);
         $last_status_info = $this->transactionsSQL->getLastStatusInfo($id_transaction);
 
         static::assertEquals(
@@ -451,7 +451,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
         $this->envoiControler->sendOneTransaction($id_transaction, false);
         ob_end_clean();
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::ERREUR, $info_transaction['last_status_id']);
+        static::assertEquals(HeliosStatus::ERREUR->value, $info_transaction['last_status_id']);
         $last_status_info = $this->transactionsSQL->getLastStatusInfo($id_transaction);
 
         static::assertEquals(
@@ -500,7 +500,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
         $this->envoiControler->sendOneTransaction($id_transaction, false);
         ob_end_clean();
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::TRANSMIS, $info_transaction['last_status_id']);
+        static::assertEquals(HeliosStatus::TRANSMIS->value, $info_transaction['last_status_id']);
         $last_status_info = $this->transactionsSQL->getLastStatusInfo($id_transaction);
         static::assertEquals(
             "Transaction $id_transaction transmise au serveur.",
@@ -552,7 +552,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
         $this->envoiControler->sendOneTransaction($id_transaction, true);
         ob_end_clean();
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
-        static::assertEquals(HeliosTransactionsSQL::TRANSMIS, $info_transaction['last_status_id']);
+        static::assertEquals(HeliosStatus::TRANSMIS->value, $info_transaction['last_status_id']);
         $last_status_info = $this->transactionsSQL->getLastStatusInfo($id_transaction);
         static::assertEquals(
             "Transaction $id_transaction transmise au serveur. [Passtrans]",
@@ -576,7 +576,7 @@ class HeliosEnvoiControlerTest extends S2lowIntegrationTestCase
 
         $info_transaction = $this->transactionsSQL->getInfo($id_transaction);
         static::assertEquals(
-            HeliosTransactionsSQL::TRANSMIS_SANS_ACK,
+            HeliosStatus::TRANSMIS_SANS_ACK->value,
             $info_transaction['last_status_id']
         );
         $last_status_info = $this->transactionsSQL->getLastStatusInfo($id_transaction);

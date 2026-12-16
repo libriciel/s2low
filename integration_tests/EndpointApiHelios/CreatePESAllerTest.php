@@ -5,6 +5,7 @@ namespace EndpointApiHelios;
 use HeliosUtilitiesTestTrait;
 use IntegrationTests\S2lowIntegrationTestCase;
 use org\bovigo\vfs\vfsStream;
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -31,7 +32,7 @@ class CreatePESAllerTest extends S2lowIntegrationTestCase
         return [
             [
                 [
-                    'status' => HeliosTransactionsSQL::ACQUITTE,
+                    'status' => HeliosStatus::ACQUITTE->value,
                     'with_enveloppe' => true,
                     'resultat' => 'OK',
                     'message' => 'Téléchargement du fichier réussi.',
@@ -39,7 +40,7 @@ class CreatePESAllerTest extends S2lowIntegrationTestCase
             ],
             [
                 [
-                    'status' => HeliosTransactionsSQL::ACQUITTE,
+                    'status' => HeliosStatus::ACQUITTE->value,
                     'with_enveloppe' => false,
                     'resultat' => 'KO',
                     'message' => 'Aucune enveloppe trouvée : la taille de l\'enveloppe dépasse probablement la taille maximum',

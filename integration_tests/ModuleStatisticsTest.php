@@ -6,6 +6,7 @@ namespace IntegrationTests;
 
 use HeliosUtilitiesTestTrait;
 use PHPUnit\ActesUtilitiesTestTrait;
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
@@ -46,8 +47,8 @@ final class ModuleStatisticsTest extends S2lowIntegrationTestCase
             'UPDATE authorities SET helios_group_id = ? WHERE id = ?',
             [self::GROUP_OF_THE_ADMIN, self::AUTHORITY_ADMINISTERED_FOR_HELIOS]
         );
-        $this->createTransaction(self::AUTHORITY_ADMINISTERED_FOR_HELIOS, HeliosTransactionsSQL::POSTE);
-        $this->createTransaction(self::AUTHORITY_OF_ANOTHER_HELIOS_GROUP, HeliosTransactionsSQL::POSTE);
+        $this->createTransaction(self::AUTHORITY_ADMINISTERED_FOR_HELIOS, HeliosStatus::POSTE->value);
+        $this->createTransaction(self::AUTHORITY_OF_ANOTHER_HELIOS_GROUP, HeliosStatus::POSTE->value);
 
         $page = $this->client->request('GET', '/modules/helios/helios_stats.php');
 

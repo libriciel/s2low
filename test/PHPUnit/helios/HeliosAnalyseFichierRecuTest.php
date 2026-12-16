@@ -3,6 +3,7 @@
 use Monolog\Level;
 use PHPUnit\helios\PesTestFile;
 use Psr\Log\LoggerInterface;
+use S2low\Enum\HeliosStatus;
 use S2low\Infrastructure\Directory;
 use S2low\Services\FilesAndDirectoriesUtils\DirectoryScanner;
 use S2lowLegacy\Class\helios\IncomingFileProcessor;
@@ -385,7 +386,7 @@ class HeliosAnalyseFichierRecuTest extends S2lowTestCase
         );
         $heliosTransactionSQL = $this->getObjectInstancier()->get(HeliosTransactionsSQL::class);
         static::assertEquals(
-            HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
+            HeliosStatus::INFORMATION_DISPONIBLE->value,
             $heliosTransactionSQL->getLatestStatusId($transaction_id)
         );
     }
@@ -429,7 +430,7 @@ class HeliosAnalyseFichierRecuTest extends S2lowTestCase
         ];
 
         $heliosTransactionSQL->setInfoFromPESAller($transaction_id, $info);
-        $heliosTransactionSQL->updateStatus($transaction_id, HeliosTransactionsSQL::TRANSMIS, 'test');
+        $heliosTransactionSQL->updateStatus($transaction_id, HeliosStatus::TRANSMIS->value, 'test');
         return $transaction_id;
     }
 
@@ -491,7 +492,7 @@ class HeliosAnalyseFichierRecuTest extends S2lowTestCase
         $transaction_id_2 = $this->createPESAller();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id_1,
-            HeliosTransactionsSQL::ACQUITTE,
+            HeliosStatus::ACQUITTE->value,
             'test'
         );
         $this->recupPESAcquit("Transaction $transaction_id_2 : information disponible");
@@ -506,7 +507,7 @@ class HeliosAnalyseFichierRecuTest extends S2lowTestCase
         $transaction_id_2 = $this->createPESAller();
         $this->heliosTransactionSQL->updateStatus(
             $transaction_id_2,
-            HeliosTransactionsSQL::ACQUITTE,
+            HeliosStatus::ACQUITTE->value,
             'test'
         );
 
@@ -603,7 +604,7 @@ class HeliosAnalyseFichierRecuTest extends S2lowTestCase
         ];
 
         $heliosTransactionSQL->setInfoFromPESAller($transaction_id, $info);
-        $heliosTransactionSQL->updateStatus($transaction_id, HeliosTransactionsSQL::TRANSMIS, 'test');
+        $heliosTransactionSQL->updateStatus($transaction_id, HeliosStatus::TRANSMIS->value, 'test');
 
         $this->heliosDirectoriesManager->putInTmpDirectory(PesTestFile::PES_ACQUIT);
         $this->heliosDirectoriesManager->setResponseRootToUnwritable();

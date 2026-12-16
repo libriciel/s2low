@@ -2,6 +2,7 @@
 
 namespace IntegrationTests\EndpointApiHelios;
 
+use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
 use HeliosUtilitiesTestTrait;
 use IntegrationTests\S2lowIntegrationTestCase;
@@ -29,44 +30,44 @@ class GetStatusTest extends S2lowIntegrationTestCase
         return [
             [
                 [
-                    'status' => HeliosTransactionsSQL::ACQUITTE,
-                    'statusEnReponse' => HeliosTransactionsSQL::TRANSMIS
+                    'status' => HeliosStatus::ACQUITTE->value,
+                    'statusEnReponse' => HeliosStatus::TRANSMIS->value
                 ]
             ],
             [
                 [
-                    'status' => HeliosTransactionsSQL::REFUSE,
-                    'statusEnReponse' => HeliosTransactionsSQL::TRANSMIS
+                    'status' => HeliosStatus::REFUSE->value,
+                    'statusEnReponse' => HeliosStatus::TRANSMIS->value
                 ]
             ],
             [
                 [
-                    'status' => HeliosTransactionsSQL::INFORMATION_DISPONIBLE,
-                    'statusEnReponse' => HeliosTransactionsSQL::TRANSMIS
+                    'status' => HeliosStatus::INFORMATION_DISPONIBLE->value,
+                    'statusEnReponse' => HeliosStatus::TRANSMIS->value
                 ]
             ],
             [
                 [
-                    'status' => HeliosTransactionsSQL::POSTE,
-                    'statusEnReponse' => HeliosTransactionsSQL::POSTE
+                    'status' => HeliosStatus::POSTE->value,
+                    'statusEnReponse' => HeliosStatus::POSTE->value
                 ]
             ],
             [
                 [
-                    'status' => HeliosTransactionsSQL::ATTENTE,
-                    'statusEnReponse' => HeliosTransactionsSQL::ATTENTE
+                    'status' => HeliosStatus::EN_ATTENTE->value,
+                    'statusEnReponse' => HeliosStatus::EN_ATTENTE->value
                 ]
             ],
             [
                 [
-                    'status' => HeliosTransactionsSQL::DETRUITE,
-                    'statusEnReponse' => HeliosTransactionsSQL::DETRUITE
+                    'status' => HeliosStatus::DETRUITE->value,
+                    'statusEnReponse' => HeliosStatus::DETRUITE->value
                 ]
             ],
             [
                 [
-                    'status' => HeliosTransactionsSQL::EN_TRAITEMENT,
-                    'statusEnReponse' => HeliosTransactionsSQL::EN_TRAITEMENT
+                    'status' => HeliosStatus::EN_TRAITEMENT->value,
+                    'statusEnReponse' => HeliosStatus::EN_TRAITEMENT->value
                 ]
             ],
         ];
