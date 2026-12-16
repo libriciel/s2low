@@ -58,6 +58,41 @@ modules/helios/index.php:
     type: nominal
     role: USER
     query: *periode
+  - id: case-d-archivage-selon-le-statut-courant
+    type: nominal
+    role: USER
+    query: {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31', count: '20'}
+    # 110 à 116 : un statut chacun (6, 8, 11, 19, 20, 21, 23) ; 117 : colonne 3, historique terminé par 8.
+    # La liste lit la colonne last_status_id : case pour 4, 8, 11, 20 (E5).
+    given: &donnees-archivage
+      - *d-statuts
+      - >-
+        INSERT INTO helios_status(id, name) VALUES (6, 'Refusé'), (8, 'Information disponible'), (11, 'Refuser par le SAE'),
+        (19, 'En attente de transmission au SAE'), (20, 'Erreur lors de l''envoi au SAE'), (21, 'A détruire'),
+        (23, 'Impossible d''envoyer au SAE (documents indisponibles)')
+        ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name
+      - *d-transactions
+      - *d-workflow
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id, acquit_filename) VALUES
+        (110, 13, 'PESALR2_000000000_20200401_110.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddd10', '2020-04-01 09:00:00+02', 'PESALR2_000000000_20200401_110', 6, 1, NULL),
+        (111, 13, 'PESALR2_000000000_20200401_111.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddd11', '2020-04-01 09:00:00+02', 'PESALR2_000000000_20200401_111', 8, 1, NULL),
+        (112, 13, 'PESALR2_000000000_20200401_112.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddd12', '2020-04-01 09:00:00+02', 'PESALR2_000000000_20200401_112', 11, 1, NULL),
+        (113, 13, 'PESALR2_000000000_20200401_113.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddd13', '2020-04-01 09:00:00+02', 'PESALR2_000000000_20200401_113', 19, 1, NULL),
+        (114, 13, 'PESALR2_000000000_20200401_114.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddd14', '2020-04-01 09:00:00+02', 'PESALR2_000000000_20200401_114', 20, 1, NULL),
+        (115, 13, 'PESALR2_000000000_20200401_115.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddd15', '2020-04-01 09:00:00+02', 'PESALR2_000000000_20200401_115', 21, 1, NULL),
+        (116, 13, 'PESALR2_000000000_20200401_116.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddd16', '2020-04-01 09:00:00+02', 'PESALR2_000000000_20200401_116', 23, 1, NULL),
+        (117, 13, 'PESALR2_000000000_20200401_117.xml', 1024, '123456789', 'dddddddddddddddddddddddddddddddddddddd17', '2020-04-01 09:00:00+02', 'PESALR2_000000000_20200401_117', 3, 1, NULL)
+      - >-
+        INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES
+        (110, 1, '2020-04-01 09:00:00+02', 'Posté'), (110, 6, '2020-04-02 09:00:00+02', 'Refusé'),
+        (111, 1, '2020-04-01 09:00:00+02', 'Posté'), (111, 8, '2020-04-02 09:00:00+02', 'Information disponible'),
+        (112, 1, '2020-04-01 09:00:00+02', 'Posté'), (112, 11, '2020-04-02 09:00:00+02', 'Refusé par le SAE'),
+        (113, 1, '2020-04-01 09:00:00+02', 'Posté'), (113, 19, '2020-04-02 09:00:00+02', 'En attente de transmission au SAE'),
+        (114, 1, '2020-04-01 09:00:00+02', 'Posté'), (114, 20, '2020-04-02 09:00:00+02', 'Erreur lors de l''envoi au SAE'),
+        (115, 1, '2020-04-01 09:00:00+02', 'Posté'), (115, 21, '2020-04-02 09:00:00+02', 'A détruire'),
+        (116, 1, '2020-04-01 09:00:00+02', 'Posté'), (116, 23, '2020-04-02 09:00:00+02', 'Documents indisponibles'),
+        (117, 1, '2020-04-01 09:00:00+02', 'Posté'), (117, 8, '2020-04-02 09:00:00+02', 'Information disponible')
   - id: refus-anonyme
     type: refus
     role: anonyme
@@ -164,6 +199,34 @@ modules/helios/helios_transac_show.php:
     role: USER
     query: {id: '103'}
     given: *donnees
+  - id: archivage-propose-statut-8
+    type: nominal
+    role: USER
+    query: {id: '111'}
+    given: *donnees-archivage
+    note: E5, la page lit le dernier statut de l'historique et propose le versement pour 4, 8, 11, 20
+  - id: archivage-propose-statut-11
+    type: nominal
+    role: USER
+    query: {id: '112'}
+    given: *donnees-archivage
+  - id: archivage-propose-statut-20
+    type: nominal
+    role: USER
+    query: {id: '114'}
+    given: *donnees-archivage
+  - id: archivage-non-propose-statut-6
+    type: nominal
+    role: USER
+    query: {id: '110'}
+    given: *donnees-archivage
+    note: E5, HeliosPrepareEnvoiSAE accepte 6 mais la page ne propose pas le versement
+  - id: archivage-propose-selon-l-historique
+    type: nominal
+    role: USER
+    query: {id: '117'}
+    given: *donnees-archivage
+    note: colonne last_status_id à 3, historique terminé par 8 ; la liste (index) ne coche pas cette transaction
   - id: super-admin
     type: nominal
     role: SADM
