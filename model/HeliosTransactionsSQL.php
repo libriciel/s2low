@@ -107,13 +107,11 @@ class HeliosTransactionsSQL extends SQL implements FileDataProvider
 
     public function updateLastStatusId()
     {
-        $sql2 = "UPDATE helios_transactions SET last_status_id = ? WHERE id=?";
         $sql = "SELECT id FROM helios_transactions WHERE last_status_id IS NULL";
 
         $id_list = $this->queryOneCol($sql);
         foreach ($id_list as $transaction_id) {
-            $last_status_id = $this->getLatestStatusId($transaction_id);
-            $this->query($sql2, $last_status_id, $transaction_id);
+            $last_status_id = $this->statusChange->resynchronizeFromHistory($transaction_id);
             echo "$transaction_id : $last_status_id\n";
         }
     }
