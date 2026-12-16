@@ -53,6 +53,46 @@ modules/actes/actes_transac_create.php:
     stockage: {}
     externes: {}
     tables: [actes_transactions]
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 1"]
+    <<: &refus-depot-acte
+      method: POST
+      form: *formulaire-acte
+      files: {acte_pdf_file: test/PHPUnit/fixtures/vide.pdf}
+      certificat: rgs
+      stockage: {}
+      externes: {}
+      tables: [actes_transactions]
+  - id: refus-droit-de-transmission-sans-creation
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'TT' WHERE user_id = 13 AND module_id = 1"]
+    <<: *refus-depot-acte
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+    <<: *refus-depot-acte
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+    <<: *refus-depot-acte
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 1 AND authority_id = 1"]
+    <<: *refus-depot-acte
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    <<: *refus-depot-acte
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    <<: *refus-depot-acte
 modules/actes/actes_transac_submit.php:
   - id: import-d-une-archive
     type: nominal
@@ -75,3 +115,38 @@ modules/actes/actes_transac_submit.php:
     stockage: {}
     externes: {}
     tables: [actes_transactions]
+  - id: refus-droit-de-lecture-seule
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'RO' WHERE user_id = 13 AND module_id = 1"]
+    <<: &refus-depot-enveloppe
+      method: POST
+      files: {enveloppe: integration_tests/GoldenMaster/fixtures/televersement/abc-TACT--123456789--20250313-1.tar.gz}
+      certificat: rgs
+      stockage: {}
+      externes: {}
+      tables: [actes_transactions]
+  - id: refus-droit-de-creation-sans-modification
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'CS' WHERE user_id = 13 AND module_id = 1"]
+    <<: *refus-depot-enveloppe
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+    <<: *refus-depot-enveloppe
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+    <<: *refus-depot-enveloppe
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 1 AND authority_id = 1"]
+    <<: *refus-depot-enveloppe
+  - id: refus-super-admin
+    type: refus
+    role: SADM
+    <<: *refus-depot-enveloppe

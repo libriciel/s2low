@@ -40,6 +40,22 @@ modules/actes/actes_batch_handle.php:
     type: refus
     role: anonyme
     given: *donnees-lots
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 1"]
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 1 AND authority_id = 1"]
 modules/actes/actes_batch_show.php:
   - id: lot-de-l-utilisateur
     type: nominal
@@ -85,6 +101,26 @@ modules/actes/actes_batch_show.php:
     role: anonyme
     query: {id: '100'}
     given: *donnees-lots
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+    query: {"id": "100"}
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 1"]
+    query: {"id": "100"}
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+    query: {"id": "100"}
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 1 AND authority_id = 1"]
+    query: {"id": "100"}
 modules/actes/actes_batch_add.php:
   - id: formulaire-de-creation
     type: nominal
@@ -141,3 +177,27 @@ modules/actes/actes_batch_delete.php:
     form: {id: '100'}
     given: *donnees-lots
     tables: [actes_batches]
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["DELETE FROM users_perms WHERE user_id = 13 AND module_id = 1"]
+    method: "POST"
+    form: {"id": "103"}
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: ["UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 1"]
+    method: "POST"
+    form: {"id": "103"}
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["UPDATE modules SET status = 0 WHERE name = 'actes'"]
+    method: "POST"
+    form: {"id": "103"}
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["DELETE FROM modules_authorities WHERE module_id = 1 AND authority_id = 1"]
+    method: "POST"
+    form: {"id": "103"}

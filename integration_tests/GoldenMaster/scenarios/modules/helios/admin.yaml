@@ -16,6 +16,9 @@ modules/helios/admin/index.php:
     type: refus
     role: SADM
     given: ["UPDATE modules SET status = 0 WHERE name = 'helios'"]
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/helios/admin/helios_admin_windows.php:
   - id: aucune-fenetre
     type: nominal
@@ -38,6 +41,12 @@ modules/helios/admin/helios_admin_windows.php:
     type: refus
     role: USER
     given: *fenetres
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/helios/admin/helios_admin_window_edit.php:
   - id: ajout
     type: nominal
@@ -60,6 +69,12 @@ modules/helios/admin/helios_admin_window_edit.php:
   - id: refus-administrateur-de-groupe
     type: refus
     role: GADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/helios/admin/helios_admin_window_edit_handler.php:
   - id: creation
     type: nominal
@@ -103,6 +118,21 @@ modules/helios/admin/helios_admin_window_edit_handler.php:
     form: *nouvelle-fenetre
     given: *fenetres
     tables: [helios_transmission_windows, helios_transmission_window_hours]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: "POST"
+    form: {"window_start_date": "2030-05-01", "window_start_hour": "08:00:00", "window_end_date": "2030-05-01", "window_end_hour": "10:00:00", "rate_limit": "25"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: "POST"
+    form: {"window_start_date": "2030-05-01", "window_start_hour": "08:00:00", "window_end_date": "2030-05-01", "window_end_hour": "10:00:00", "rate_limit": "25"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"window_start_date": "2030-05-01", "window_start_hour": "08:00:00", "window_end_date": "2030-05-01", "window_end_hour": "10:00:00", "rate_limit": "25"}
 modules/helios/admin/helios_admin_window_delete.php:
   - id: suppression
     type: nominal
@@ -131,6 +161,21 @@ modules/helios/admin/helios_admin_window_delete.php:
     form: {id: '90'}
     given: *fenetres
     tables: [helios_transmission_windows, helios_transmission_window_hours]
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: "POST"
+    form: {"id": "90"}
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: "POST"
+    form: {"id": "90"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "90"}
 modules/helios/admin/helios_admin_transac_export.php:
   - id: historique-des-transmissions
     type: nominal
@@ -152,6 +197,15 @@ modules/helios/admin/helios_admin_transac_export.php:
     type: refus
     role: ADM
     given: *transactions-helios
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/helios/admin/helios_admin_transac_retour_export.php:
   - id: historique-des-retours
     type: nominal
@@ -168,6 +222,15 @@ modules/helios/admin/helios_admin_transac_retour_export.php:
     type: refus
     role: USER
     given: *retours
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/helios/admin/transmis-non-acquitte.php:
   - id: transmis-non-acquittes
     type: nominal
@@ -180,6 +243,15 @@ modules/helios/admin/transmis-non-acquitte.php:
     type: refus
     role: ADM
     given: *transactions-helios
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 modules/helios/admin/responses-helios-error.php:
   - id: une-reponse-en-erreur
     type: nominal
@@ -194,6 +266,18 @@ modules/helios/admin/responses-helios-error.php:
     type: refus
     role: ADM
     stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml"}
 modules/helios/admin/download-response.php:
   - id: fichier-en-erreur
     type: nominal
@@ -221,6 +305,21 @@ modules/helios/admin/download-response.php:
     role: ADM
     query: {file: PES_ACQUIT_illisible.xml}
     stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {"file": "PES_ACQUIT_illisible.xml"}
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"file": "PES_ACQUIT_illisible.xml"}
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"file": "PES_ACQUIT_illisible.xml"}
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml"}
 modules/helios/admin/delete-response.php:
   - id: suppression
     type: nominal
@@ -240,6 +339,24 @@ modules/helios/admin/delete-response.php:
     query: {file: PES_ACQUIT_illisible.xml}
     stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml}
     processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {"file": "PES_ACQUIT_illisible.xml"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"file": "PES_ACQUIT_illisible.xml"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"file": "PES_ACQUIT_illisible.xml"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_ACQUIT_illisible.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-acquit.xml"}
 modules/helios/admin/analyse-response.php:
   - id: pes-retour-attribue
     type: nominal
@@ -281,3 +398,21 @@ modules/helios/admin/analyse-response.php:
     query: {file: PES_RETOUR_valide.xml}
     stockage: {'{WORKSPACE_DIRECTORY}/helios/response_error/PES_RETOUR_valide.xml': integration_tests/GoldenMaster/fixtures/stockage/pes-retour-valide.xml}
     processus: séparé
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {"file": "PES_RETOUR_valide.xml"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_RETOUR_valide.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-retour-valide.xml"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"file": "PES_RETOUR_valide.xml"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_RETOUR_valide.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-retour-valide.xml"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"file": "PES_RETOUR_valide.xml"}
+    processus: "séparé"
+    stockage: {"{WORKSPACE_DIRECTORY}/helios/response_error/PES_RETOUR_valide.xml": "integration_tests/GoldenMaster/fixtures/stockage/pes-retour-valide.xml"}

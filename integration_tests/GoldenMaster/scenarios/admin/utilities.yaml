@@ -12,6 +12,15 @@ admin/utilities/send-critical-message.php:
   - id: refus-admin-collectivite
     type: refus
     role: ADM
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 admin/utilities/test-certificate.php:
   - id: super-admin
     type: nominal

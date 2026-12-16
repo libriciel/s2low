@@ -174,3 +174,30 @@ modules/helios/api/helios_get_retour.php:
     role: anonyme
     query: {id: '100'}
     given: *donnees-helios
+  - id: refus-droit-aucun-sur-le-module
+    type: refus
+    role: USER
+    given: ["INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES (100, '123456789', 'PESRETOUR_20260312_001.xml', '2026-03-12 08:00:00+01', 0, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024)", "UPDATE users_perms SET perm = 'NONE' WHERE user_id = 13 AND module_id = 2"]
+    <<: &refus-api-retour
+      query: {id: '100'}
+      stockage: {}
+  - id: refus-utilisateur-sans-droit-sur-le-module
+    type: refus
+    role: USER
+    given: ["INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES (100, '123456789', 'PESRETOUR_20260312_001.xml', '2026-03-12 08:00:00+01', 0, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024)", "DELETE FROM users_perms WHERE user_id = 13 AND module_id = 2"]
+    <<: *refus-api-retour
+  - id: refus-module-inactif
+    type: refus
+    role: USER
+    given: ["INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES (100, '123456789', 'PESRETOUR_20260312_001.xml', '2026-03-12 08:00:00+01', 0, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024)", "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-api-retour
+  - id: refus-module-non-accorde-a-la-collectivite
+    type: refus
+    role: USER
+    given: ["INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES (100, '123456789', 'PESRETOUR_20260312_001.xml', '2026-03-12 08:00:00+01', 0, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024)", "DELETE FROM modules_authorities WHERE module_id = 2 AND authority_id = 1"]
+    <<: *refus-api-retour
+  - id: refus-super-admin-module-inactif
+    type: refus
+    role: SADM
+    given: ["INSERT INTO helios_retour(id, siren, filename, date, status, authority_id, siret, sha1, file_size) VALUES (100, '123456789', 'PESRETOUR_20260312_001.xml', '2026-03-12 08:00:00+01', 0, 1, '12345678900012', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 1024)", "UPDATE modules SET status = 0 WHERE name = 'helios'"]
+    <<: *refus-api-retour

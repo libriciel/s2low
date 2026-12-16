@@ -27,6 +27,9 @@ admin/services/init-services.php:
   - id: refus-utilisateur
     type: refus
     role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 admin/services/list-service.php:
   - id: liste-admin-collectivite
     type: nominal

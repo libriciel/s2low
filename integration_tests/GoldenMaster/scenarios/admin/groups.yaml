@@ -10,6 +10,14 @@ admin/groups/admin_group_edit.php:
     type: refus
     role: ADM
     query: {id: '1'}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    query: {"id": "1"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"id": "1"}
 admin/groups/admin_group_edit_handler.php:
   - id: creation-super-admin
     type: nominal
@@ -35,6 +43,15 @@ admin/groups/admin_groups.php:
   - id: refus-admin-groupe
     type: refus
     role: GADM
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 admin/groups/list_groups.php:
   - id: decompte-super-admin
     type: nominal
@@ -42,6 +59,15 @@ admin/groups/list_groups.php:
   - id: refus-admin-groupe
     type: refus
     role: GADM
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
 admin/groups/admin_group_delete.php:
   - id: suppression-super-admin
     type: nominal
@@ -68,6 +94,21 @@ admin/groups/admin_group_delete.php:
     method: POST
     form: {id: '2'}
     tables: [authority_groups]
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: "POST"
+    form: {"id": "100"}
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: "POST"
+    form: {"id": "100"}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: "POST"
+    form: {"id": "100"}
 admin/groups/add-siren-controler.php:
   - id: ajout-super-admin
     type: nominal

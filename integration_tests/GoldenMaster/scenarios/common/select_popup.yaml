@@ -31,3 +31,7 @@ common/select_popup.php:
     type: refus
     role: anonyme
     query: {type: authority_type}
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    query: {"type": "authority_type"}
