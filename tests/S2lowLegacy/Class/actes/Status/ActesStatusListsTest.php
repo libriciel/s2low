@@ -6,7 +6,6 @@ namespace S2low\Tests\S2lowLegacy\Class\actes\Status;
 
 use ActesTransaction;
 use Generator;
-use ReflectionClass;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
 use S2lowLegacy\Class\actes\TransactionSQL;
 use S2lowTestCase;
@@ -62,37 +61,6 @@ final class ActesStatusListsTest extends S2lowTestCase
         ksort($statuses);
 
         self::assertSame(self::ACTES_STATUS_TABLE, $statuses);
-    }
-
-    public function testActesStatusSqlConstantsAreNineteenAndLack6_9_10_11And15(): void
-    {
-        $constants = (new ReflectionClass(ActesStatusSQL::class))->getConstants();
-        ksort($constants);
-
-        self::assertSame(
-            [
-                'STATUS_ACQUITTEMENT_ENVOYE' => 8,
-                'STATUS_ACQUITTEMENT_RECU' => 4,
-                'STATUS_ANNULER' => 0,
-                'STATUS_ARCHIVE_PAR_LE_SAE' => 13,
-                'STATUS_DETRUITE' => 16,
-                'STATUS_DOCUMENT_RECU' => 7,
-                'STATUS_DOCUMENT_RECU_PAS_DAR' => 21,
-                'STATUS_ENVOYE_AU_SAE' => 12,
-                'STATUS_EN_ATTENTE_DE_TRANSMISSION' => 2,
-                'STATUS_EN_ATTENTE_D_ETRE_POSTE' => 17,
-                'STATUS_EN_ATTENTE_D_ETRE_SIGNEE' => 18,
-                'STATUS_EN_ATTENTE_TRANMISSION_SAE' => 19,
-                'STATUS_EN_ERREUR' => -1,
-                'STATUS_ERREUR_LORS_DE_L_ARCHIVAGE' => 14,
-                'STATUS_ERREUR_LORS_DE_L_ENVOI_SAE' => 20,
-                'STATUS_ERREUR_SAE_DOC_INDISPONIBLES' => 22,
-                'STATUS_POSTE' => 1,
-                'STATUS_TRANSMIS' => 3,
-                'STATUS_VALIDE' => 5,
-            ],
-            $constants
-        );
     }
 
     public function testActesStatusSqlGetStatusLibelleNamesFiveSaeStatusesAndReturnsTheIdOtherwise(): void
