@@ -1,6 +1,7 @@
 <?php
 
 use Psr\Log\LoggerInterface;
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\helios\HeliosSAEDateManager;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -37,7 +38,7 @@ foreach ($transaction_ids as $transaction_id) {
         $heliosPurge->purge($transaction_id);
         $heliosTransactionSQL->updateStatus(
             $transaction_id,
-            HeliosTransactionsSQL::DETRUITE,
+            HeliosStatus::DETRUITE->value,
             "Destruction de la transaction"
         );
         $s2lowLogger->info("Les fichiers de la transaction $transaction_id ont été détruits");

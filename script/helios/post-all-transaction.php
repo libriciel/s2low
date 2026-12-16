@@ -1,6 +1,7 @@
 <?php
 
 //Permet de poster toutes les transactions d'une collectivité qui sont dans l'état 14
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\Log;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Lib\SQLQuery;
@@ -20,7 +21,7 @@ $authority_id = $argv[1];
 
 $sql = "SELECT id,user_id FROM helios_transactions WHERE authority_id = ? AND last_status_id=?";
 
-$all_info = $sqlQuery->query($sql, $authority_id, HeliosTransactionsSQL::ATTENTE_POSTEE);
+$all_info = $sqlQuery->query($sql, $authority_id, HeliosStatus::ATTENTE_POSTEE->value);
 
 $heliosTransactionSQL = \S2lowLegacy\Class\LegacyObjectsManager::getObject(HeliosTransactionsSQL::class);
 

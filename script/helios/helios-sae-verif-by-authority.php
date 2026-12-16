@@ -1,7 +1,7 @@
 <?php
 
 use Psr\Log\LoggerInterface;
-use S2lowLegacy\Class\helios\HeliosStatusSQL;
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Class\helios\HeliosVerificationSaeWorker;
 use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -22,7 +22,7 @@ $authority_id = $argv[1];
 
 $heliosTransactionsSQL = $objectInstancier->get(HeliosTransactionsSQL::class);
 
-$transaction_list = $heliosTransactionsSQL->getIdsByStatus(HeliosStatusSQL::ENVOYER_AU_SAE, $authority_id);
+$transaction_list = $heliosTransactionsSQL->getIdsByStatus(HeliosStatus::ENVOYE_AU_SAE->value, $authority_id);
 
 
 $heliosVerificationSaeWorker = $objectInstancier->get(HeliosVerificationSaeWorker::class);

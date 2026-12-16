@@ -2,6 +2,7 @@
 
 require_once(__DIR__ . "/../../init/init.php");
 
+use S2low\Enum\HeliosStatus;
 use S2low\Services\Helios\HeliosAnalyseFichierAEnvoyerWorker;
 use S2lowLegacy\Class\WorkerScript;
 use S2lowLegacy\Lib\ObjectInstancier;
@@ -20,7 +21,7 @@ $sql = "SELECT helios_transactions.id,helios_transactions.submission_date,filena
     " JOIN helios_transactions_workflow ON helios_transactions_workflow.transaction_id=helios_transactions.id " .
     " WHERE last_status_id=? AND helios_transactions.submission_date > ? AND helios_transactions.submission_date<? AND status_id=? order by submission_date";
 
-$all = $sqlQuery->query($sql, HeliosTransactionsSQL::ERREUR, "2021-08-19", "2021-08-20", HeliosTransactionsSQL::ERREUR);
+$all = $sqlQuery->query($sql, HeliosStatus::ERREUR->value, "2021-08-19", "2021-08-20", HeliosStatus::ERREUR->value);
 
 $i = 0;
 //print_r($all);
@@ -31,7 +32,7 @@ foreach ($all as $line) {
     print_r($line);
     echo "Transaction {$line['id']} est en erreur\n";
     $message = "Passage de la transaction {$line['id']} a poste";
-    $heliosTransactionSQL->updateStatus($line['id'], HeliosTransactionsSQL::POSTE, $message);
+    $heliosTransactionSQL->updateStatus($line['id'], HeliosStatus::POSTE->value, $message);
     $heliosTransactionSQL->setInfoFromPESAller($line['id'], array(
         'nom_fic' => null,
         'cod_col' => null,

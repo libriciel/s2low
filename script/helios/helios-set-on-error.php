@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
@@ -41,7 +42,7 @@ $sql = "SELECT helios_transactions.id,helios_transactions.submission_date,filena
     " JOIN helios_transactions_workflow ON helios_transactions_workflow.transaction_id=helios_transactions.id " .
     " WHERE last_status_id=? AND helios_transactions_workflow.date <= ? AND status_id=? order by submission_date";
 
-$all = $sqlQuery->query($sql, HeliosTransactionsSQL::TRANSMIS, $dateForRequest, HeliosTransactionsSQL::TRANSMIS);
+$all = $sqlQuery->query($sql, HeliosStatus::TRANSMIS->value, $dateForRequest, HeliosStatus::TRANSMIS->value);
 
 $nbTransactions = count($all);
 echo "$nbTransactions transaction(s) transmise(s) depuis $nbJours jour(s), soit le $dateForRequest\n";
@@ -54,7 +55,7 @@ foreach ($all as $line) {
     $message = "Passage de la transaction {$line['id']} a erreur via le script helios-set-on-error";
     echo "$message\n";
     if (!$test) {
-        $heliosTransactionSQL->updateStatus($line['id'], HeliosTransactionsSQL::ERREUR, $message);
+        $heliosTransactionSQL->updateStatus($line['id'], HeliosStatus::ERREUR->value, $message);
     }
     $i++;
 }

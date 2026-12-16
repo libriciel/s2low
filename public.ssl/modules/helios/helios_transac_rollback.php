@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Enum\HeliosStatus;
 use S2low\Security\Voter\AdministrationAttribute;
 use S2low\Services\Helios\HeliosAnalyseFichierAEnvoyerWorker;
 use S2lowLegacy\Class\Initialisation;
@@ -31,7 +32,7 @@ $transactionInfo = $transactionSQL->getInfo($id);
 
 $message = "La transaction $id est de nouveau à l'état posté.";
 
-$transactionSQL->updateStatus($id, HeliosTransactionsSQL::POSTE, $message);
+$transactionSQL->updateStatus($id, HeliosStatus::POSTE->value, $message);
 $transactionSQL->setInfoFromPESAller($id, [
     'nom_fic' => null,
     'cod_col' => null,

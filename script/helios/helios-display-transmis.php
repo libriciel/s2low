@@ -1,7 +1,7 @@
 <?php
 
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Lib\SQLQuery;
-use S2lowLegacy\Model\HeliosTransactionsSQL;
 
 require_once(__DIR__ . "/../../init/init.php");
 $sqlQuery = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier()->get(SQLQuery::class);
@@ -17,7 +17,7 @@ $sql = "SELECT xml_nomfic, date, helios_ftp_dest FROM helios_transactions " .
         " JOIN authorities ON helios_transactions.authority_id=authorities.id " .
         " WHERE last_status_id=? AND date > ? AND date < ?" ;
 
-$transactions_list = $sqlQuery->query($sql, HeliosTransactionsSQL::TRANSMIS, $debut, $fin);
+$transactions_list = $sqlQuery->query($sql, HeliosStatus::TRANSMIS->value, $debut, $fin);
 
 foreach ($transactions_list as $transaction) {
     echo implode(";", $transaction);

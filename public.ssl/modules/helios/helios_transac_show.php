@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Enum\HeliosStatus;
 use S2low\Security\Voter\ModuleAttribute;
 use S2low\Security\Voter\TransactionAttribute;
 use S2low\Security\Voter\TransactionScope;
@@ -215,7 +216,7 @@ if (in_array($currentStatusId, array(8,4,11,20))) {
     $actionHtml .= "</div>\n";
 }
 
-if ($currentStatusId == HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE) {
+if ($currentStatusId == HeliosStatus::EN_ATTENTE_TRANSMISSION_SAE->value) {
     $actionHtml .= "<div class=\"action\">\n";
     $actionHtml .= "<form action=\"" . Helpers::getLink("/modules/helios/helios_transac_send_sae.php") . "\"  method=\"post\">\n";
     $actionHtml .= "<div class=\"form-group row align-items-center\">\n<label class=\"col-md-4 control-label\">Archivage SEDA : </label>\n";
@@ -228,7 +229,7 @@ if ($currentStatusId == HeliosStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE) {
     $actionHtml .= "</div>\n";
 }
 
-if ($currentStatusId == HeliosStatusSQL::ENVOYER_AU_SAE) {
+if ($currentStatusId == HeliosStatus::ENVOYE_AU_SAE->value) {
     $actionHtml .= "<div class=\"action\">\n";
     $actionHtml .= "<form action=\"" . Helpers::getLink("/modules/helios/helios_transac_verif_sae.php") . "\"  method=\"post\">\n";
     $actionHtml .= "<div class=\"form-group row align-items-center\">\n<label class=\"col-md-4 control-label\">Archivage SEDA : </label>\n";
