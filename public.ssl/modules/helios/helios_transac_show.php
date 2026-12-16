@@ -204,7 +204,7 @@ if ($trans->get('acquit_filename')) {
 $currentStatusId = HeliosTransactionWorkflow::getCurrentStatusId($id);
 
 $actionHtml = "";
-if (in_array($currentStatusId, array(8,4,11,20))) {
+if (in_array($currentStatusId, HeliosStatus::valuesOfferingManualSaeArchiving())) {
     $actionHtml .= "<div class=\"action\">\n";
     $actionHtml .= "<form action=\"" . Helpers::getLink("/modules/helios/helios_transac_archiver.php") . "\"  method=\"post\">\n";
     $actionHtml .= "<div class=\"form-group row align-items-center\">\n<label class=\"col-md-4 control-label\">Archivage SEDA : </label>\n";
@@ -274,7 +274,7 @@ if ($me->isSuper()) {
     $actionHtml .= "</div>\n";
     $actionHtml .= "</div></form>\n";
 
-    if (in_array($currentStatusId, array(2,3,-1,7))) {
+    if (in_array($currentStatusId, HeliosStatus::valuesOfferingRollbackToPosted())) {
         ob_start();?>
 
     <form

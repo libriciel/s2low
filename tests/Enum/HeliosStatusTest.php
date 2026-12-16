@@ -84,4 +84,29 @@ final class HeliosStatusTest extends TestCase
             }
         }
     }
+
+    public function testTheSaeWorkerArchivesFromFiveStatuses(): void
+    {
+        self::assertSame([8, 4, 6, 11, 20], HeliosStatus::valuesArchivableBySaeWorker());
+    }
+
+    public function testTheTransactionPageOffersManualSaeArchivingFromFourStatuses(): void
+    {
+        self::assertSame([8, 4, 11, 20], HeliosStatus::valuesOfferingManualSaeArchiving());
+    }
+
+    public function testTheTransactionListSelectsForSaeArchivingFromFourStatuses(): void
+    {
+        self::assertSame([4, 8, 11, 20], HeliosStatus::valuesSelectableForSaeArchiving());
+    }
+
+    public function testTheTransactionPageOffersRollbackToPostedFromFourStatuses(): void
+    {
+        self::assertSame([2, 3, -1, 7], HeliosStatus::valuesOfferingRollbackToPosted());
+    }
+
+    public function testTheInProgressFilterCoversFiveStatuses(): void
+    {
+        self::assertSame([1, 2, 3, 13, 14], HeliosStatus::valuesInProgress());
+    }
 }

@@ -3,13 +3,12 @@
 namespace S2lowLegacy\Class\helios;
 
 use Exception;
+use S2low\Enum\HeliosStatus;
 use S2lowLegacy\Lib\SQLQuery;
 
 class HeliosTransactionsListe
 {
     private const EN_COURS = 999;
-
-    private static $etat_en_cours = array(1,2,3,13,14);
 
     private $sqlQuery;
     private $filter;
@@ -103,7 +102,7 @@ class HeliosTransactionsListe
             return;
         }
         if ($status == self::EN_COURS) {
-            $this->filter[] = "helios_transactions.last_status_id  IN (" . implode(',', self::$etat_en_cours) . ")";
+            $this->filter[] = "helios_transactions.last_status_id  IN (" . implode(',', HeliosStatus::valuesInProgress()) . ")";
         } else {
             $this->filter[] = "helios_transactions.last_status_id  = ?" ;
             $this->value[] = $status;

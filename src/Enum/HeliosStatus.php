@@ -41,4 +41,45 @@ enum HeliosStatus: int
 
         return $status;
     }
+
+    public static function valuesArchivableBySaeWorker(): array
+    {
+        return [
+            self::INFORMATION_DISPONIBLE->value,
+            self::ACQUITTE->value,
+            self::REFUSE->value,
+            self::REFUSE_PAR_SAE->value,
+            self::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+        ];
+    }
+
+    public static function valuesOfferingManualSaeArchiving(): array
+    {
+        return [
+            self::INFORMATION_DISPONIBLE->value,
+            self::ACQUITTE->value,
+            self::REFUSE_PAR_SAE->value,
+            self::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+        ];
+    }
+
+    public static function valuesSelectableForSaeArchiving(): array
+    {
+        return [
+            self::ACQUITTE->value,
+            self::INFORMATION_DISPONIBLE->value,
+            self::REFUSE_PAR_SAE->value,
+            self::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+        ];
+    }
+
+    public static function valuesOfferingRollbackToPosted(): array
+    {
+        return [self::EN_ATTENTE->value, self::TRANSMIS->value, self::ERREUR->value, self::EN_TRAITEMENT->value];
+    }
+
+    public static function valuesInProgress(): array
+    {
+        return [self::POSTE->value, self::EN_ATTENTE->value, self::TRANSMIS->value, self::ATTENTE_SIGNEE->value, self::ATTENTE_POSTEE->value];
+    }
 }

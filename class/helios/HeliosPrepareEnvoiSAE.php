@@ -52,7 +52,7 @@ class HeliosPrepareEnvoiSAE
 
             $this->isAllowToSendArchive($user_id, $transaction_info);
 
-            if (!in_array($transaction_info['last_status_id'], array(8,4, 6, 11,20))) {
+            if (!in_array($transaction_info['last_status_id'], HeliosStatus::valuesArchivableBySaeWorker())) {
                 throw new UnrecoverableException(
                     "Impossible d'archiver une transaction qui n'est pas en état « Information disponible », « acquitté » ou « refusé »."
                 );

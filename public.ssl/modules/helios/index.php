@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Enum\HeliosStatus;
 use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DatePicker;
@@ -348,7 +349,7 @@ ob_start();
                     <?php  foreach ($envelopes as $envelope) : ?>
                         <tr>
                             <td>
-                            <?php if (in_array($envelope['last_status_id'], array(4,8,11,20))) : ?>
+                            <?php if (in_array($envelope['last_status_id'], HeliosStatus::valuesSelectableForSaeArchiving())) : ?>
                                 <input type="checkbox" name="liste_id[]" value="<?php hecho($envelope['id']) ?>" id="checkbox<?php echo $envelope['id'] ?>" />
                                 <?php $sel_ok[$envelope['last_status_id']] = true ?>
                             <?php else : ?>
