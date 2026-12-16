@@ -190,45 +190,6 @@ class Module extends DataObject
     }
 
   /**
-   * \brief Méthode renvoyant les modules autorisés pour un utilisateur (lecture seule ou lecture/écriture)
-   * \param $user entier : Numéro d'identifiant de l'utilisateur
-   * \return Un tableau ayant pour clefs les identifiants des modules autorisés
-   */
-    public static function getModulesForUser($user)
-    {
-        $zeUser = new User($user);
-        $zeUser->init();
-
-        $perms = array();
-
-        if ($zeUser->isSuper()) {
-            $modules = Module::getActiveModulesList();
-
-            foreach ($modules as $key => $val) {
-                $perms[$val["id"]] = array("name" => $val["name"], "description" => $val["description"], "menu_entry" => $val["menu_entry"]);
-            }
-
-            return $perms;
-        }
-
-        $modules = Module::getModulesForAuthority($zeUser->get("authority_id"));
-
-        $perms = array();
-
-        foreach ($modules as $key => $val) {
-            $zeMod = new Module($key);
-            $zeMod->init();
-            if ($zeUser->canAccess($zeMod->get('name'))) {
-                $perms[$key] = array("name" => $zeMod->get("name"),
-                            "description" => $zeMod->get("description"),
-                            "menu_entry" => $zeMod->get("menu_entry"));
-            }
-        }
-
-        return $perms;
-    }
-
-  /**
    * \brief Méthode d'obtention d'une liste des noms de modules actifs
    * \return tableau des noms de modules
    *

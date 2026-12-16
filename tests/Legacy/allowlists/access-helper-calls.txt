@@ -6,8 +6,6 @@ class/Droit.php isGroupAdmin 2
 class/Droit.php isGroupOrSuperAdmin 2
 class/Droit.php isSuperAdmin 2
 class/MenuHTML.php isGroupAdmin 1
-class/Module.php canAccess 1
-class/Module.php isSuper 1
 class/User.php isAnyAdmin 1
 class/User.php isArchivist 1
 class/User.php isAuthorityAdmin 1
@@ -16,7 +14,6 @@ class/User.php isGroupAdminOrSuper 4
 class/User.php isGroupOrSuperAdmin 1
 class/User.php isSuper 3
 class/User.php isSuperAdmin 1
-class/UserPermission.php isSuper 1
 controller/ActesAPIController.php isSuper 1
 controller/ActesExportController.php isAuthorityAdmin 1
 controller/ActesExportController.php isGroupAdmin 2
