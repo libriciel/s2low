@@ -1,9 +1,7 @@
 class/Droit.php administers 1
-class/Droit.php canAccess 1
 class/Droit.php isAnyAdmin 1
 class/Droit.php isAuthorityAdmin 1
 class/Droit.php isGroupAdmin 2
-class/Droit.php isGroupOrSuperAdmin 2
 class/Droit.php isSuperAdmin 2
 class/MenuHTML.php isGroupAdmin 1
 class/User.php isAnyAdmin 1

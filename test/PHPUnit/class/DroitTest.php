@@ -9,56 +9,6 @@ class DroitTest extends S2lowTestCase
         return $this->getContainer()->get(Droit::class);
     }
 
-    public function testCanAccess()
-    {
-
-        $moduleInfo = array();
-        $userInfo = array('status' => 0,'role' => '');
-        $authorityInfo = array();
-        $groupeInfo = array();
-        $droitModuleInfo = array();
-        $permUser = array();
-        $droit_specific = array();
-
-        $droit = $this->getDroit();
-
-        $this->assertFalse($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $moduleInfo['status'] = 0;
-        $this->assertFalse($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $moduleInfo['status'] = 1;
-        $this->assertFalse($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $userInfo['status'] = 1;
-        $this->assertFalse($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $authorityInfo['status'] = 1;
-        $this->assertFalse($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $groupeInfo['status'] = 0;
-        $this->assertFalse($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $groupeInfo['status'] = 1;
-        $this->assertFalse($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $userInfo['role'] = 'SADM';
-        $this->assertTrue($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $userInfo['role'] = 'ADM';
-        $this->assertFalse($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $droitModuleInfo = 'toto';
-        $this->assertFalse($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $permUser = 'RO';
-        $this->assertTrue($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-
-        $permUser = "TT";
-        $droit_specific = array("TT");
-        $this->assertTrue($droit->canAccess($moduleInfo, $userInfo, $authorityInfo, $groupeInfo, $droitModuleInfo, $permUser, $droit_specific));
-    }
-
     public function testIsSuperAdmin()
     {
         $droit = $this->getDroit();
