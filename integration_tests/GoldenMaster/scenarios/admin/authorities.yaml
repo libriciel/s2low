@@ -124,6 +124,10 @@ admin/authorities/admin_authority_detail.php:
     type: refus
     role: ARCH
     query: {"id": "1"}
+  - id: detail-admin-groupe
+    type: nominal
+    role: GADM
+    query: {id: '1'}
 admin/authorities/admin_authority_edit.php:
   - id: modification-super-admin
     type: nominal
@@ -155,6 +159,14 @@ admin/authorities/admin_authority_edit.php:
     type: refus
     role: ARCH
     query: {"id": "1"}
+  - id: refus-admin-groupe-hors-perimetre
+    type: refus
+    role: GADM
+    query: {id: '1'}
+    given: ["UPDATE users SET authority_group_id = 2 WHERE id = 13"]
+  - id: creation-admin-groupe
+    type: nominal
+    role: GADM
 admin/authorities/admin_authority_edit_handler.php:
   - id: modification-super-admin
     type: nominal
@@ -191,6 +203,25 @@ admin/authorities/admin_authority_edit_handler.php:
     role: ARCH
     method: "POST"
     form: {"id": "1", "name": "Nouveau nom", "siren": "123456789", "agreement": "", "email": "collectivite@example.invalid", "default_broadcast_email": "diffusion@example.invalid", "broadcast_email": "diffusion@example.invalid", "status": "1", "authority_type_id": "1", "address": "1 rue de la Mairie", "postal_code": "01000", "city": "Bourg-en-Bresse", "department": "001", "district": "1", "telephone": "0400000000", "fax": "0400000001", "helios_ftp_dest": "dest", "email_mail_securise": "mailsec@example.invalid", "descr_mail_securise": "Mail sécurisé"}
+  - id: modification-admin-groupe
+    type: nominal
+    role: GADM
+    method: POST
+    form: *edition
+    tables: [authorities, logs]
+  - id: refus-admin-groupe-hors-perimetre
+    type: refus
+    role: GADM
+    method: POST
+    form: *edition
+    given: ["UPDATE users SET authority_group_id = 2 WHERE id = 13"]
+    tables: [authorities]
+  - id: modification-super-admin-autre-collectivite
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '2', name: 'Nouveau nom', siren: '999999999', agreement: '', email: 'collectivite@example.invalid', default_broadcast_email: 'diffusion@example.invalid', broadcast_email: 'diffusion@example.invalid', status: '1', authority_type_id: '1', address: '1 rue de la Mairie', postal_code: '01000', city: 'Bourg-en-Bresse', department: '001', district: '1', telephone: '0400000000', fax: '0400000001', helios_ftp_dest: 'dest', email_mail_securise: 'mailsec@example.invalid', descr_mail_securise: 'Mail sécurisé'}
+    tables: [authorities, logs]
 admin/authorities/admin_authority_download_convention.php:
   - id: convention-absente-super-admin
     type: nominal
@@ -361,3 +392,70 @@ admin/authorities/admin_authority_sae_test_connexion.php:
     query: {id: '1'}
     given: *pastell-configure
     externes: {}
+admin/authorities/admin_authority_delete.php:
+  - id: suppression-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '3'}
+    processus: séparé
+    tables: [authorities, logs]
+    note: page désactivée, elle s'arrête sur la constante MODE absente avant tout contrôle de rôle
+  - id: suppression-admin-groupe
+    type: nominal
+    role: GADM
+    method: POST
+    form: {id: '3'}
+    given: ["UPDATE authorities SET actes_group_id = 1 WHERE id = 3"]
+    processus: séparé
+    tables: [authorities, logs]
+  - id: suppression-admin-groupe-sans-groupe
+    type: nominal
+    role: GADM
+    method: POST
+    form: {id: '3'}
+    given: ["UPDATE users SET authority_group_id = NULL WHERE id = 13"]
+    processus: séparé
+    tables: [authorities, logs]
+    note: un administrateur de groupe sans groupe n'est pas restreint aux collectivités de son groupe
+  - id: collectivite-inconnue
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '999'}
+    processus: séparé
+    tables: [authorities, logs]
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+    method: POST
+    processus: séparé
+    tables: [authorities, logs]
+  - id: refus-admin-groupe-hors-perimetre
+    type: refus
+    role: GADM
+    method: POST
+    form: {id: '2'}
+    processus: séparé
+    tables: [authorities, logs]
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '1'}
+    processus: séparé
+    tables: [authorities, logs]
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '1'}
+    processus: séparé
+    tables: [authorities, logs]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {id: '1'}
+    processus: séparé
+    tables: [authorities, logs]

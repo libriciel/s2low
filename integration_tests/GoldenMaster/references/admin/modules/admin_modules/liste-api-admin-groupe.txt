@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/plain
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/lib/JSONoutput.php
+corps:
+  texte
+  [{"id":1,"name":"actes","description":"Module Actes"},{"id":2,"name":"helios","description":"Module Helios"},{"id":3,"name":"mail","description":"Module Mail"}]

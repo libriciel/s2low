@@ -47,3 +47,25 @@ admin/utilities/do-test-certificate.php:
     role: USER
     method: POST
     note: accès non refusé, constaté
+admin/utilities/certificate.php:
+  - id: certificat-inconnu
+    type: nominal
+    role: SADM
+    query: {type: rgs, name: inconnu.pem}
+    processus: séparé
+    note: seul un fichier absent rend la page indépendante du magasin téléchargé par la machine
+  - id: refus-admin-groupe
+    type: refus
+    role: GADM
+    query: {type: rgs, name: inconnu.pem}
+    processus: séparé
+  - id: refus-admin-collectivite
+    type: refus
+    role: ADM
+    query: {type: rgs, name: inconnu.pem}
+    processus: séparé
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {type: rgs, name: inconnu.pem}
+    processus: séparé

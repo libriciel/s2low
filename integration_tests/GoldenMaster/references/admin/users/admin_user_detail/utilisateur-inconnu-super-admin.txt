@@ -1,0 +1,11 @@
+statut: 200
+en-têtes:
+  Content-Type: text/plain
+session:
+  id_login: 13
+exceptions interceptées: (aucun)
+diagnostics PHP:
+  Deprecated: Function utf8_decode() is deprecated since 8.2, visit the php.net documentation for various alternatives in /app/lib/JSONoutput.php
+corps:
+  texte
+  {"name":"","givenname":"","login":"","email":"","telephone":"","status":"","authority_id":"","authority_group_id":"","role":"","certificate":"","module":{"1":"","2":"","3":""},"other_id":false}

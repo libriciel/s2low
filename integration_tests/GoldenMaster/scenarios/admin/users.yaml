@@ -43,6 +43,11 @@ admin/users/admin_user_edit.php:
     type: refus
     role: ARCH
     query: {"id": "8"}
+  - id: clonage-d-un-utilisateur-inconnu-super-admin
+    type: nominal
+    role: SADM
+    query: {new_id: '999'}
+    note: le super administrateur passe sans le contrôle de modification de l'utilisateur cloné
 admin/users/admin_user_detail.php:
   - id: detail-super-admin
     type: nominal
@@ -65,6 +70,11 @@ admin/users/admin_user_detail.php:
     type: refus
     role: ARCH
     query: {"id": "8"}
+  - id: utilisateur-inconnu-super-admin
+    type: nominal
+    role: SADM
+    query: {id: '999'}
+    note: le super administrateur passe sans le contrôle de modification de l'utilisateur
 admin/users/admin_user_list.php:
   - id: certificat-partage-super-admin
     type: nominal
@@ -110,6 +120,49 @@ admin/users/admin_user_edit_handler.php:
     form: {id: '3', name: 'Durand', givenname: 'Paul', email: 'paul@example.invalid', status: '1', role: 'ADM', authority_id: '2', auth_method: '1'}
     tables: [users]
     note: l'utilisateur 3 appartient à la collectivité 2
+  - id: groupe-d-appartenance-fixe-par-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '13', name: 'Pommateau2', givenname: 'Erica', email: 'erica@example.invalid', status: '1', role: 'GADM', authority_id: '1', authority_group_id: '2', auth_method: '1'}
+    files: {certificate: 'integration_tests/fixtures/charles S2low - charles.dutheil@libriciel.coop.pem'}
+    tables: [users]
+  - id: groupe-et-role-reserves-ignores-pour-admin-de-groupe
+    type: nominal
+    role: GADM
+    method: POST
+    form: {id: '13', name: 'Pommateau2', givenname: 'Erica', email: 'erica@example.invalid', status: '1', role: 'SADM', authority_id: '1', authority_group_id: '2', auth_method: '1'}
+    files: {certificate: 'integration_tests/fixtures/charles S2low - charles.dutheil@libriciel.coop.pem'}
+    tables: [users]
+    note: seul le super administrateur fixe le groupe d'appartenance et attribue les rôles réservés
+  - id: droit-de-concession-par-super-admin
+    type: nominal
+    role: SADM
+    method: POST
+    form: {id: '13', name: 'Pommateau2', givenname: 'Erica', email: 'erica@example.invalid', status: '1', role: 'USER', authority_id: '1', auth_method: '1', perm_1: 'GRANT'}
+    files: {certificate: 'integration_tests/fixtures/charles S2low - charles.dutheil@libriciel.coop.pem'}
+    tables: [users_perms]
+  - id: droit-de-concession-ignore-pour-admin-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id: '13', name: 'Pommateau2', givenname: 'Erica', email: 'erica@example.invalid', status: '1', role: 'USER', authority_id: '1', auth_method: '1', perm_1: 'GRANT'}
+    files: {certificate: 'integration_tests/fixtures/charles S2low - charles.dutheil@libriciel.coop.pem'}
+    tables: [users_perms]
+  - id: clonage-admin-groupe-vers-collectivite-du-groupe
+    type: nominal
+    role: GADM
+    method: POST
+    form: {new_id: '50', name: 'Clone', givenname: 'Paul', email: 'clone@example.invalid', status: '1', role: 'USER', authority_id: '1', login: 'clone-gadm', password: 'motdepasse', password2: 'motdepasse', auth_method: '2'}
+    tables: [users]
+  - id: refus-clonage-admin-groupe-vers-collectivite-hors-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {new_id: '50', name: 'Clone', givenname: 'Paul', email: 'clone@example.invalid', status: '1', role: 'USER', authority_id: '1', login: 'clone-gadm', password: 'motdepasse', password2: 'motdepasse', auth_method: '2'}
+    given: ["UPDATE users SET authority_group_id = 2 WHERE id = 13"]
+    tables: [users]
+    note: la collectivité 1 ne désigne pas le groupe 2
 admin/users/do_modif_bulk_certif.php:
   - id: remplacement-super-admin
     type: nominal
@@ -246,3 +299,53 @@ admin/users/admin_user_delete_certificat_rgs_2_etoiles.php:
     method: POST
     form: {api: '1'}
     processus: séparé
+admin/users/admin_user_delete.php:
+  - id: suppression-d-un-utilisateur-de-sa-collectivite
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id: '50'}
+    processus: séparé
+    tables: [users, logs]
+    note: page désactivée, elle redirige puis s'arrête sur la constante MODE absente, avant tout contrôle de rôle
+  - id: utilisateur-inconnu
+    type: nominal
+    role: ADM
+    method: POST
+    form: {id: '999'}
+    processus: séparé
+    tables: [users, logs]
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+    method: POST
+    processus: séparé
+    tables: [users, logs]
+  - id: refus-utilisateur-d-une-autre-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {id: '51'}
+    processus: séparé
+    tables: [users, logs]
+  - id: refus-utilisateur-simple
+    type: refus
+    role: USER
+    method: POST
+    form: {id: '50'}
+    processus: séparé
+    tables: [users, logs]
+  - id: refus-archiviste
+    type: refus
+    role: ARCH
+    method: POST
+    form: {id: '50'}
+    processus: séparé
+    tables: [users, logs]
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {id: '50'}
+    processus: séparé
+    tables: [users, logs]

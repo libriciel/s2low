@@ -5,6 +5,16 @@ admin/modules/admin_modules.php:
   - id: refus-admin-groupe
     type: refus
     role: GADM
+  - id: liste-api-admin-groupe
+    type: nominal
+    role: GADM
+    query: {api: '1'}
+    processus: séparé
+  - id: refus-api-admin-collectivite
+    type: refus
+    role: ADM
+    query: {api: '1'}
+    processus: séparé
 admin/modules/admin_module_edit.php:
   - id: modification-super-admin
     type: nominal

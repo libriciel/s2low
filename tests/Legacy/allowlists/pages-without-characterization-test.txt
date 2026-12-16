@@ -1,6 +1,3 @@
-admin/authorities/admin_authority_delete.php
-admin/users/admin_user_delete.php
-admin/utilities/certificate.php
 admin/utilities/certificate_list.php
 common/release_notes.php
 modules/actes/actes_batch_add_file.php

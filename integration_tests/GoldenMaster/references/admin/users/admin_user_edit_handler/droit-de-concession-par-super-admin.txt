@@ -1,0 +1,18 @@
+statut: 200
+en-têtes:
+  Content-Type: text/html; charset=UTF-8
+session:
+  id_login: 13
+  error: "Modification de l'utilisateur Erica Pommateau2 (id=13). Résultat ok."
+exceptions interceptées:
+  include(/app/controller/../template/AdminUserDoEdit.php): Failed to open stream: No such file or directory
+diagnostics PHP: (aucun)
+corps:
+  (vide)
+table users_perms:
+  {"id":100,"module_id":1,"user_id":13,"perm":"GRANT"}
+  {"id":101,"module_id":2,"user_id":13,"perm":"NONE"}
+  {"id":64395,"module_id":1,"user_id":1,"perm":"RW"}
+  {"id":64396,"module_id":2,"user_id":8,"perm":"RW"}
+  {"id":64397,"module_id":2,"user_id":9,"perm":"RW"}
+  {"id":64398,"module_id":2,"user_id":6,"perm":"RW"}
