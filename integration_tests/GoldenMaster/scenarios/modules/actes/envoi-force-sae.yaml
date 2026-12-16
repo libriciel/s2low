@@ -1,0 +1,87 @@
+# Envoi forcé au SAE (super administrateur) : ActesSAEController::sendAction appelle ActesArchiveControler::sendArchiveThrow
+# sans contrôler le statut de départ. En test, le stockage objet est désactivé : l'enveloppe n'y est jamais trouvée, la page
+# s'arrête avant Pastell et le statut 12 n'est jamais écrit ici ; l'écriture du statut 12 est figée par
+# tests/S2lowLegacy/Class/actes/Status/ActesForcedSaeSendingTest.php.
+# Transactions 100 (statut 4) et 101 (statut 13, déjà archivée) de la collectivité 1, configurée pour Pastell ;
+# 102 (statut 4) de la collectivité 2, sans Pastell.
+modules/actes/actes_transac_force_send_sae.php:
+  - id: enveloppe-absente-du-stockage-objet
+    type: nominal
+    role: SADM
+    method: POST
+    form: {transaction_id: '100'}
+    given: &donnees-envoi-force
+      - "UPDATE authorities SET pastell_url = 'https://pastell.example.invalid', pastell_login = 'login-fictif', pastell_password = 'mot-de-passe-fictif', pastell_id_e = '12' WHERE id = 1"
+      - "UPDATE authorities SET pastell_url = NULL WHERE id = 2"
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district, file_path) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1', 'golden-master/abc-TACT--123456789--20200310-1.tar.gz'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2', 'golden-master/abc-TACT--999999999--20200411-1.tar.gz')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 4, 13, 1),
+        (101, 100, '1', '1', 'Délibérations', 'Travaux de voirie', '2020-002', '001-123456789-20200312-2020-002-DE', 13, 13, 1),
+        (102, 101, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '034-999999999-20200410-2020-004-AI', 4, 51, 2)
+      - >-
+        INSERT INTO actes_transactions_workflow(id, transaction_id, status_id, date, message) VALUES
+        (900, 100, 4, '2020-03-10 10:05:00+01', 'Acquittement'),
+        (901, 101, 4, '2020-03-12 10:05:00+01', 'Acquittement'),
+        (902, 101, 13, '2020-03-20 10:05:00+01', 'Archivé'),
+        (903, 102, 4, '2020-04-12 10:05:00+01', 'Acquittement')
+    externes: {}
+    tables: &tables-envoi-force [actes_transactions, actes_transactions_workflow]
+  - id: transaction-deja-archivee
+    type: nominal
+    note: aucun contrôle du statut de départ, la page va jusqu'à la lecture de l'enveloppe
+    role: SADM
+    method: POST
+    form: {transaction_id: '101'}
+    given: *donnees-envoi-force
+    externes: {}
+    tables: *tables-envoi-force
+  - id: collectivite-sans-pastell
+    type: nominal
+    role: SADM
+    method: POST
+    form: {transaction_id: '102'}
+    given: *donnees-envoi-force
+    externes: {}
+    tables: *tables-envoi-force
+  - id: transaction-inconnue
+    type: nominal
+    role: SADM
+    method: POST
+    form: {transaction_id: '999'}
+    given: *donnees-envoi-force
+    externes: {}
+    tables: *tables-envoi-force
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    form: {transaction_id: '100'}
+    given: *donnees-envoi-force
+    externes: {}
+    tables: *tables-envoi-force
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    method: POST
+    form: {transaction_id: '100'}
+    given: *donnees-envoi-force
+    externes: {}
+    tables: *tables-envoi-force
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    method: POST
+    form: {transaction_id: '100'}
+    given: *donnees-envoi-force
+    externes: {}
+    tables: *tables-envoi-force
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    method: POST
+    form: {transaction_id: '100'}
+    externes: {}
