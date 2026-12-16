@@ -29,6 +29,42 @@ modules/helios/api/helios_transac_get_status.php:
         VALUES (100, 13, 'PESALR2_000000000_20260310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2026-03-10 10:00:00+01', 'PESALR2_000000000_20260310_001', 3, 1)
       - "INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES (100, 3, '2026-03-10 10:05:00+01', 'Transmis')"
     note: acquit_filename absent, la page s'arrête sur une erreur de type
+  - id: statut-23-documents-indisponibles-pour-le-sae
+    type: nominal
+    role: USER
+    query: {transaction: '100'}
+    given:
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id, acquit_filename)
+        VALUES (100, 13, 'PESALR2_000000000_20260310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2026-03-10 10:00:00+01', 'PESALR2_000000000_20260310_001', 23, 1, 'ACQUIT_100.xml')
+      - >-
+        INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES
+        (100, 19, '2026-03-20 10:00:00+01', 'En attente de l''envoi au SAE'), (100, 23, '2026-03-21 10:00:00+01', 'Documents indisponibles')
+    note: E1, HeliosStatus n'a pas de cas 23 ; la page lit l'historique, pas helios_status
+  - id: statut-21-a-detruire
+    type: nominal
+    role: USER
+    query: {transaction: '100'}
+    given:
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id, acquit_filename)
+        VALUES (100, 13, 'PESALR2_000000000_20260310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2026-03-10 10:00:00+01', 'PESALR2_000000000_20260310_001', 21, 1, 'ACQUIT_100.xml')
+      - >-
+        INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES
+        (100, 8, '2026-03-20 10:00:00+01', 'Information disponible'), (100, 21, '2026-03-21 10:00:00+01', 'A détruire')
+    note: E1, HeliosStatus n'a pas de cas 21
+  - id: statut-0-annule
+    type: nominal
+    role: USER
+    query: {transaction: '100'}
+    given:
+      - >-
+        INSERT INTO helios_transactions(id, user_id, filename, file_size, siren, sha1, submission_date, xml_nomfic, last_status_id, authority_id, acquit_filename)
+        VALUES (100, 13, 'PESALR2_000000000_20260310_001.xml', 2048, '123456789', '0123456789abcdef0123456789abcdef01234567', '2026-03-10 10:00:00+01', 'PESALR2_000000000_20260310_001', 0, 1, 'ACQUIT_100.xml')
+      - >-
+        INSERT INTO helios_transactions_workflow(transaction_id, status_id, date, message) VALUES
+        (100, 1, '2026-03-10 09:59:00+01', 'Posté'), (100, 0, '2026-03-10 10:05:00+01', 'Annulé')
+    note: E2, le statut 0 est lu comme une absence de statut
   - id: transaction-d-une-autre-collectivite
     type: refus
     role: USER
