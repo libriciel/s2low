@@ -33,7 +33,7 @@ list($initialisation,$actesTypePJSQL, $sqlQuery,$actesSAEController) = LegacyObj
     );
 
 $initData = $initialisation->doInit();
-$initialisation->initModule($initData, Initialisation::MODULENAMEACTES, Initialisation::DROITSACTES);
+$initialisation->initModule($initData, Initialisation::MODULENAMEACTES);
 
 $loader = new FilesystemLoader(__DIR__ . '/../../../templates');
 $twig = new Environment($loader);

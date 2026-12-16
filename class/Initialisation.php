@@ -19,7 +19,6 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 class Initialisation
 {
     public const MODULENAMEACTES = 'actes';
-    public const DROITSACTES = ['CS','TT'];
     public const MODULENAMEHELIOS = 'helios';
     public const MODULENAMEMAIL = 'mail';
 
@@ -69,7 +68,7 @@ class Initialisation
         );
     }
 
-    public function initModule(InitData $initData, string $module_name, array $droit_specific = []): ModuleData
+    public function initModule(InitData $initData, string $module_name): ModuleData
     {
         $moduleInfo = $this->moduleSQL->getInfoByName($module_name);
         $droitModuleInfo = $this->moduleSQL->getInfoModuleAuthority(

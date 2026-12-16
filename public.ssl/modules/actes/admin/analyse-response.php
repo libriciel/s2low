@@ -21,7 +21,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
     ->getArray([Initialisation::class, ActesResponsesError::class, ActesAnalyseFichierRecuController::class]);
 
 $initData = $initialisation->doInit();
-$initialisation->initModule($initData, Initialisation::MODULENAMEACTES, Initialisation::DROITSACTES);
+$initialisation->initModule($initData, Initialisation::MODULENAMEACTES);
 
 if (! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AdministrationAttribute::SuperAdmin)) {
     $_SESSION['error'] = 'Super admin only !';
