@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Enum\HeliosStatus;
 use S2low\Security\Voter\ModuleAttribute;
 use S2low\Security\Voter\TransactionAttribute;
 use S2low\Security\Voter\TransactionScope;
@@ -71,25 +72,7 @@ if ($currentStatusId != 14) {
     exit();
 }
 
-$htw = new HeliosTransactionWorkflow();
-
-$htw->set("transaction_id", $id);
-$htw->set("status_id", 1);
-$htw->set("message", "Fichier bien reçu par la plate-forme S2low");
-
-$htw->set("date", date('Y-m-d H:i:s'));
-
-if (!$htw->save(true)) {
-    $msg = "Erreur de l'initialisaton de l'accès à la table helios_transactions_workflow.";
-    $_SESSION["error"] = $msg;
-    if (!Log :: newEntry(LOG_ISSUER_NAME, $msg, 3, false, 'USER', $module->get("name"), $me)) {
-        $_SESSION["error"] .= "\nErreur de journalisation.";
-    }
-    header("Location: " . Helpers::getLink("/modules/helios/index.php"));
-    exit();
-}
-
-$heliosTransactionSQL->setLastStatusId($id);
+$heliosTransactionSQL->updateStatus($id, HeliosStatus::POSTE->value, "Fichier bien reçu par la plate-forme S2low");
 
 
 $msg = "Préparation de la télétransmission Transaction n°" . $id . ". Résultat ok.";

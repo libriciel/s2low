@@ -28,18 +28,7 @@ $heliosTransactionSQL = \S2lowLegacy\Class\LegacyObjectsManager::getObject(Helio
 
 foreach ($all_info as $info) {
     $id = $info['id'];
-    $htw = new HeliosTransactionWorkflow();
-
-    $htw->set("transaction_id", $id);
-    $htw->set("status_id", 1);
-    $htw->set("message", "Fichier bien reçu par la plate-forme S2low");
-
-    $htw->set("date", date('Y-m-d H:i:s'));
-
-    if (!$htw->save(true)) {
-        throw new Exception("Erreur lors de la sauvegarde de $id");
-    }
-    $heliosTransactionSQL->setLastStatusId($id);
+    $heliosTransactionSQL->updateStatus($id, HeliosStatus::POSTE->value, "Fichier bien reçu par la plate-forme S2low");
     $msg = "Préparation de la télétransmission Transaction n°" . $id . ". Résultat ok.";
 
     $me = new User($info['user_id']);
