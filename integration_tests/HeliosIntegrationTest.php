@@ -8,6 +8,7 @@ use Exception;
 use HeliosUtilitiesTestTrait;
 use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
+use S2low\Services\Helios\HeliosStatusChange;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 use SplFileInfo;
 
@@ -20,7 +21,7 @@ class HeliosIntegrationTest extends S2lowIntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->heliosTransactionsSQL = new HeliosTransactionsSQL($this->sqlQuery);
+        $this->heliosTransactionsSQL = new HeliosTransactionsSQL($this->sqlQuery, new HeliosStatusChange($this->sqlQuery->getConnection()));
     }
 
     protected function tearDown(): void

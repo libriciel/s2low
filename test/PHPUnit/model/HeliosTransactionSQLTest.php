@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use S2low\Enum\HeliosStatus;
+use S2low\Services\Helios\HeliosStatusChange;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
 class HeliosTransactionSQLTest extends S2lowTestCase
@@ -22,7 +23,7 @@ class HeliosTransactionSQLTest extends S2lowTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->heliosTransactionSQL = new HeliosTransactionsSQL($this->getSQLQuery());
+        $this->heliosTransactionSQL = new HeliosTransactionsSQL($this->getSQLQuery(), new HeliosStatusChange($this->getSQLQuery()->getConnection()));
         $this->transaction_id = $this->heliosTransactionSQL->create(self::FILENAME, "aaa", 13, 1, 42, 123456789);
         $this->heliosTransactionSQL->updateStatus($this->transaction_id, HeliosStatus::POSTE->value, "test");
     }

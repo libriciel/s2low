@@ -5,17 +5,22 @@ namespace S2lowLegacy\Model;
 use phpseclib3\Exception\FileNotFoundException;
 use S2low\Enum\HeliosStatus;
 use S2low\Services\FileDataProvider;
+use S2low\Services\Helios\HeliosStatusChange;
 use S2lowLegacy\Lib\SQL;
+use S2lowLegacy\Lib\SQLQuery;
 
 class HeliosTransactionsSQL extends SQL implements FileDataProvider
 {
     private const SEND_WARNING_AFTER_SECOND = 172800;
 
-    private const WORKFLOW_MESSAGE_MAX_LENGTH = 512;
-
     public const MAX_ID = 2147483647; /* (signed) integer max size in PostgreSQL*/
 
     public const AUTHORITY_ID = 'authority_id';
+
+    public function __construct(SQLQuery $sqlQuery, private readonly HeliosStatusChange $statusChange)
+    {
+        parent::__construct($sqlQuery);
+    }
 
     public function create($filename, $sha1, $user_id, $authority_id, $file_size, $siren)
     {
@@ -32,18 +37,7 @@ class HeliosTransactionsSQL extends SQL implements FileDataProvider
 
     public function updateStatus($transaction_id, $status_id, $message)
     {
-        if (mb_strlen($message) > self::WORKFLOW_MESSAGE_MAX_LENGTH) {
-            $message =  mb_substr($message, 0, self::WORKFLOW_MESSAGE_MAX_LENGTH);
-        }
-        $date = date("Y-m-d H:i:s");
-
-        $sql = "INSERT INTO helios_transactions_workflow (transaction_id, status_id, date, message) " .
-                " VALUES( ? , ? , ? , ? ) RETURNING ID ";
-        $id = $this->queryOne($sql, $transaction_id, $status_id, $date, $message);
-        $sql = "UPDATE helios_transactions SET last_status_id=? " .
-                " WHERE id=?";
-        $this->query($sql, $status_id, $transaction_id);
-        return $id;
+        return $this->statusChange->change($transaction_id, $status_id, $message);
     }
 
     public function getLastStatusInfo($id)

@@ -11,6 +11,7 @@ use S2low\Enum\UserRole;
 use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Lib\Environnement;
+use S2low\Services\Helios\HeliosStatusChange;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
 final class ModuleStatisticsTest extends S2lowIntegrationTestCase
@@ -32,7 +33,7 @@ final class ModuleStatisticsTest extends S2lowIntegrationTestCase
 
     public function getHeliosTransactionsSQL(): HeliosTransactionsSQL
     {
-        return new HeliosTransactionsSQL($this->sqlQuery);
+        return new HeliosTransactionsSQL($this->sqlQuery, new HeliosStatusChange($this->sqlQuery->getConnection()));
     }
 
     protected function getActesTransactionsSQL(): ActesTransactionsSQL

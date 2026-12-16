@@ -6,6 +6,7 @@ use IntegrationTests\S2lowIntegrationTestCase;
 use HeliosUtilitiesTestTrait;
 use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
+use S2low\Services\Helios\HeliosStatusChange;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
 class DownloadAcquitFileTest extends S2lowIntegrationTestCase
@@ -17,7 +18,7 @@ class DownloadAcquitFileTest extends S2lowIntegrationTestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->heliosTransactionsSQL = new HeliosTransactionsSQL($this->getSQLQuery());
+        $this->heliosTransactionsSQL = new HeliosTransactionsSQL($this->getSQLQuery(), new HeliosStatusChange($this->getSQLQuery()->getConnection()));
     }
 
     public function getHeliosTransactionsSQL(): HeliosTransactionsSQL
