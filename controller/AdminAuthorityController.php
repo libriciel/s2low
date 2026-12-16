@@ -4,6 +4,7 @@ namespace S2lowLegacy\Controller;
 
 use S2low\Enum\AdministeredModule;
 use S2low\Security\Authorization\ActesConventionAccess;
+use S2low\Security\Voter\GroupAttribute;
 use S2lowLegacy\Class\actes\ActesConventions;
 use S2lowLegacy\Class\CSVOutput;
 use S2lowLegacy\Class\Helpers;
@@ -55,7 +56,7 @@ class AdminAuthorityController extends Controller
         $authoritySQL = $this->getObjectInstancier()->get(AuthoritySQL::class);
         if ($this->me->isSuper()) {
             $authority_group_id = 0;
-        } elseif ($this->me->isGroupAdmin()) {
+        } elseif ($this->isGranted(GroupAttribute::Administer, (int)$this->me->get('authority_group_id'))) {
             $authority_group_id = $this->me->get('authority_group_id');
         } else {
             $this->redirect(

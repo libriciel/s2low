@@ -4,6 +4,9 @@ namespace S2lowLegacy\Controller;
 
 use Exception;
 use S2low\Security\Authorization\ModuleAdministration;
+use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\AuthorityAttribute;
+use S2low\Security\Voter\AuthorityScope;
 use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Log;
@@ -192,7 +195,7 @@ class AdminUserController extends Controller
             $this->displayErrorAndExit("Échec de l'authentification", "/");
         }
 
-        if (! $me->isAnyAdmin()) {
+        if (! $this->isGranted(AdministrationAttribute::AnyAdmin)) {
             $this->displayErrorAndExit("Accès refusé", "/");
         }
 
@@ -242,7 +245,7 @@ class AdminUserController extends Controller
         }
 
         // Le groupe d'appartenance pour un administrateur de groupe
-        if ($me->isSuper()) {
+        if ($this->isGranted(AdministrationAttribute::SuperAdmin)) {
             $him->set("authority_group_id", $authority_group_id);
         }
 
@@ -274,7 +277,7 @@ class AdminUserController extends Controller
             } elseif ($me->isGroupAdmin()) {
                 $authority = new Authority($authority_id);
 
-                if ($authority->isInGroup($me->get("authority_group_id"))) {
+                if ($this->isGranted(AuthorityAttribute::Administer, AuthorityScope::existing((int)$authority_id, $authority->getAdministeringGroups()))) {
                     $him->set("authority_id", $authority_id);
                 } else {
                     $this->displayErrorAndExit(
@@ -291,7 +294,7 @@ class AdminUserController extends Controller
         // Les admins de collectivité et de groupe ne peuvent créer que des administrateurs de collectivité
         // ou des utilisateurs simples
         $rolesReservedToSuperAdmin = [User::SADM, User::GADM, User::ARCH];
-        if (! $me->isSuper() && in_array(strtoupper((string) $role), $rolesReservedToSuperAdmin, true)) {
+        if (! $this->isGranted(AdministrationAttribute::SuperAdmin) && in_array(strtoupper((string) $role), $rolesReservedToSuperAdmin, true)) {
             $role = User::ADM;
         }
 
@@ -323,7 +326,7 @@ class AdminUserController extends Controller
                 continue;
             }
             if (isset($authModules[$module["id"]]) && ($authModules[$module["id"]] || $him->isGroupAdmin())) {
-                if ($me->isSuper()) {
+                if ($this->isGranted(AdministrationAttribute::SuperAdmin)) {
                     $module['specific_perms']['GRANT'] = 'Concession';
                 }
                 $him->setPerm($module["id"], Helpers::getVarFromPost("perm_" . $module["id"]), $module['specific_perms']);
