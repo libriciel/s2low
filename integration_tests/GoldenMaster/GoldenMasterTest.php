@@ -43,6 +43,19 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private UploadedFiles $uploadedFiles;
     private string $workingDirectory;
 
+    // Un diagnostic émis à la destruction d'un objet (curl_close dans CurlWrapper::__destruct) sortirait de la page qui
+    // l'émet en production : le relevé ne serait plus celui de la page.
+    public static function setUpBeforeClass(): void
+    {
+        parent::setUpBeforeClass();
+        if (XdebugModes::ofThisProcess()->delaysDestructionAfterAnException()) {
+            throw new RuntimeException(
+                'Xdebug en mode develop garde les variables des fonctions traversées par les dernières exceptions, et retarde '
+                . 'leur destruction : lancer le golden master avec XDEBUG_MODE=coverage (CI) ou XDEBUG_MODE=off (voir README.md)'
+            );
+        }
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
