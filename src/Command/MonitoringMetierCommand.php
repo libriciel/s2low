@@ -3,7 +3,7 @@
 namespace S2low\Command;
 
 use S2low\Services\Helios\HeliosEnvoiWorkerFactory;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\BeanstalkdWrapper;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -40,18 +40,18 @@ class MonitoringMetierCommand extends Command
         list($nbEnAttenteParMin,$delaiPosteEnAttente) =
             $this->actesTransactionsSQL->getStatusTransitionStatistics(
                 $date_status_cible,
-                ActesStatusSQL::STATUS_POSTE,
-                ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION
+                ActesStatus::POSTE->value,
+                ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value
             );
         list($nbTransmisParMin,$delaiEnAttenteTransmis) = $this->actesTransactionsSQL->getStatusTransitionStatistics(
             $date_status_cible,
-            ActesStatusSQL::STATUS_EN_ATTENTE_DE_TRANSMISSION,
-            ActesStatusSQL::STATUS_TRANSMIS
+            ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value,
+            ActesStatus::TRANSMIS->value
         );
         list($nbAcquittementParMin,$delaiTransmisAcquittement) = $this->actesTransactionsSQL->getStatusTransitionStatistics(
             $date_status_cible,
-            ActesStatusSQL::STATUS_TRANSMIS,
-            ActesStatusSQL::STATUS_ACQUITTEMENT_RECU
+            ActesStatus::TRANSMIS->value,
+            ActesStatus::ACQUITTEMENT_RECU->value
         );
 
 
