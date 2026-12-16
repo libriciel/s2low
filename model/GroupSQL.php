@@ -119,11 +119,6 @@ SQL;
         return $administeredModules;
     }
 
-    public function administers(int $groupId, AdministeredModule $module): bool
-    {
-        return in_array($module, $this->getAdministeredModules($groupId), true);
-    }
-
     /**
      * @return list<GroupAuthorityCount>
      */

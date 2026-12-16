@@ -26,11 +26,6 @@ class ModulePermission
         return $this->isGranted(TransactionAttribute::View, $me, $owner);
     }
 
-    public function canWrite(User $me, User $owner)
-    {
-        return $this->isGranted(TransactionAttribute::Write, $me, $owner);
-    }
-
     private function isGranted(TransactionAttribute $attribute, User $me, User $owner): bool
     {
         $ownerId = $owner->getId();
