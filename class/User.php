@@ -5,8 +5,6 @@ namespace S2lowLegacy\Class;
 use InvalidArgumentException;
 use S2low\Enum\Module as ModuleName;
 use S2low\Enum\UserRole;
-use S2low\Security\Voter\AuthorityAttribute;
-use S2low\Security\Voter\AuthorityScope;
 use S2low\Security\Voter\ManagedUser;
 use S2low\Security\Voter\ModuleRights;
 use S2low\Security\Voter\UserAttribute;
@@ -281,13 +279,6 @@ class User extends DataObject
     public function isArchivist(): bool
     {
         return $this->getRoleEnum()?->isArchivist() ?? false;
-    }
-
-    public function canAccessHeliosOf(int $authority_id): bool
-    {
-        $authority = AuthorityScope::existing($authority_id, (new Authority($authority_id))->getAdministeringGroups());
-
-        return LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(AuthorityAttribute::AccessHelios, $authority);
     }
 
   /**

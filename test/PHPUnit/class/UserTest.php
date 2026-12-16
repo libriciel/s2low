@@ -165,48 +165,6 @@ class UserTest extends S2lowTestCase
     }
 
     /**
-     * @dataProvider heliosAccessByAuthority
-     */
-    public function testCanAccessHeliosOf(int $userId, int $authorityId, bool $canAccess): void
-    {
-        $this->connectAs($userId);
-        $user = new User($userId);
-        $user->init();
-
-        self::assertSame($canAccess, $user->canAccessHeliosOf($authorityId));
-    }
-
-    public function heliosAccessByAuthority(): iterable
-    {
-        yield 'super admin, autre collectivité' => [1, 2, true];
-        yield 'utilisateur, sa collectivité' => [5, 1, true];
-        yield 'utilisateur, autre collectivité' => [5, 2, false];
-        yield 'admin de collectivité, autre collectivité' => [2, 2, false];
-        yield 'admin de groupe, collectivité de son groupe' => [7, 1, true];
-        yield 'admin de groupe, collectivité hors de son groupe' => [10, 1, false];
-    }
-
-    public function testGroupAdminCannotAccessHeliosWhenItIsAdministeredByAnotherGroup(): void
-    {
-        $this->getSQLQuery()->query('UPDATE authorities SET actes_group_id = 1, helios_group_id = NULL WHERE id = 1');
-        $this->connectAs(7);
-        $groupAdmin = new User(7);
-        $groupAdmin->init();
-
-        self::assertFalse($groupAdmin->canAccessHeliosOf(1));
-    }
-
-    public function testGroupAdminCanAccessHeliosWhenOnlyHeliosIsAdministeredByItsGroup(): void
-    {
-        $this->getSQLQuery()->query('UPDATE authorities SET actes_group_id = NULL, helios_group_id = 1 WHERE id = 1');
-        $this->connectAs(7);
-        $groupAdmin = new User(7);
-        $groupAdmin->init();
-
-        self::assertTrue($groupAdmin->canAccessHeliosOf(1));
-    }
-
-    /**
      * @dataProvider roleChecksProvider
      */
     public function testRoleCheckMethods(
