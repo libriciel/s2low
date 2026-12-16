@@ -5,7 +5,7 @@ use S2low\Security\Voter\TransactionAttribute;
 use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\LegacyObjectsManager;
@@ -92,11 +92,11 @@ if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)
 $msg = "La transaction a été postée par l'agent télétransmetteur {$me->getPrettyName()}";
 
 $info = $actesTransactionsSQL->getInfo($id);
-if ($info['last_status_id'] != ActesStatusSQL::STATUS_EN_ATTENTE_D_ETRE_POSTE) {
+if ($info['last_status_id'] != ActesStatus::EN_ATTENTE_D_ETRE_POSTEE->value) {
     return_error_api("La transaction n'est pas dans le statut « En attente d'être posté»");
 }
 
-$actesTransactionsSQL->updateStatus($id, ActesStatusSQL::STATUS_POSTE, $msg);
+$actesTransactionsSQL->updateStatus($id, ActesStatus::POSTE->value, $msg);
 $workerScript->putJobByClassName(ActesAntivirusWorker::class, $id);
 
 $msg4journal = $actesScriptHelper->getMessage($id, $msg);

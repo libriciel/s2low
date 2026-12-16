@@ -6,7 +6,7 @@ use S2low\Security\Voter\ModuleAttribute;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesClassificationCodesSQL;
 use S2lowLegacy\Class\actes\ActesEnvelopeSerialSQL;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesStoreEnveloppeWorker;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
@@ -549,7 +549,7 @@ $info_actes = $actesTrantransactionSQL->getInfo($trans->getId());
 $workerScript = $objectInstancier->get(WorkerScript::class);
 $workerScript->putJobByClassName(ActesStoreEnveloppeWorker::class, $env->getId());
 
-if ($info_actes['last_status_id'] == ActesStatusSQL::STATUS_POSTE) {
+if ($info_actes['last_status_id'] == ActesStatus::POSTE->value) {
     $workerScript->putJobByClassName(ActesAntivirusWorker::class, $trans->getId());
 }
 

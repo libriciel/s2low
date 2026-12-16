@@ -2,7 +2,7 @@
 
 use S2low\Security\Voter\AdministrationAttribute;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\Initialisation;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Lib\Recuperateur;
@@ -33,7 +33,7 @@ if ($userMessage !== false) {
 
 $actesScriptHelper->updateStatusAndLog(
     [$id],
-    ActesStatusSQL::STATUS_EN_ERREUR,
+    ActesStatus::ERREUR->value,
     $message
 );
 

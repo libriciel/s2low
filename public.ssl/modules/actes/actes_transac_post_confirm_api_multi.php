@@ -5,7 +5,7 @@ use S2low\Security\Voter\TransactionAttribute;
 use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesAntivirusWorker;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
-use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Initialisation;
@@ -107,7 +107,7 @@ foreach ($id_list as $id) {
         continue;
     }
 
-    $actesTransactionsSQL->updateStatus($id, ActesStatusSQL::STATUS_POSTE, $msg);
+    $actesTransactionsSQL->updateStatus($id, ActesStatus::POSTE->value, $msg);
 
     $workerScript->putJobByClassName(ActesAntivirusWorker::class, $id);
 

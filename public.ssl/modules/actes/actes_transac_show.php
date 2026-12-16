@@ -6,6 +6,7 @@ use S2low\Security\Voter\TransactionAttribute;
 use S2low\Security\Voter\TransactionScope;
 use S2lowLegacy\Class\actes\ActesIncludedFileSQL;
 use S2lowLegacy\Class\actes\ActesStatusSQL;
+use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesTypePJSQL;
 use S2lowLegacy\Class\actes\TypeTransaction;
@@ -545,7 +546,7 @@ if (!$trans->hasPendingCancelTrans()) {
 }//fin if qui verifie qu'il n'y a pas d'annulation en cours
 
 
-if ($me->isSuper() && $transStatus == ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISSION_SAE) {
+if ($me->isSuper() && $transStatus == ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value) {
     $actionHtml .= "<div class=\"action\">\n";
     $actionHtml .= "<form action=\"" . Helpers::getLink("/modules/actes/actes_transac_force_send_sae.php") . "\" method=\"post\">\n";
     $actionHtml .= "<div class=\"form-group row align-items-center\">\n<label class=\"col-md-4 control-label\">Versement SEDA : </label>\n";
@@ -557,7 +558,7 @@ if ($me->isSuper() && $transStatus == ActesStatusSQL::STATUS_EN_ATTENTE_TRANMISS
     $actionHtml .= "</div>\n";
 }
 
-if ($me->isSuper() && $transStatus == ActesStatusSQL::STATUS_ENVOYE_AU_SAE) {
+if ($me->isSuper() && $transStatus == ActesStatus::ENVOYE_AU_SAE->value) {
     $actionHtml .= "<div class=\"action\">\n";
     $actionHtml .= "<form action=\"" . Helpers::getLink("/modules/actes/actes_transac_verif_sae.php") . "\" method=\"post\">\n";
     $actionHtml .= "<div class=\"form-group row align-items-center\">\n<label class=\"col-md-4 control-label\">Versement SEDA : </label>\n";
