@@ -213,14 +213,6 @@ if (! defined("HELIOS_DO_NOT_VERIFY_NOM_FIC_UNICITY")) {
     define("HELIOS_DO_NOT_VERIFY_NOM_FIC_UNICITY", false);
 }
 
-///////////////////////////////////
-///// Paramètres module Mail  /////
-///////////////////////////////////
-// Répertoire de stockage des fichiers envoyés par les utilisateurs
-if (!defined('MAIL_FILES_UPLOAD_ROOT')) {
-    define('MAIL_FILES_UPLOAD_ROOT', WORKSPACE_DIRECTORY . 'mail/');
-}
-
 if (! defined("TESTING_ENVIRONNEMENT")) {
     define("TESTING_ENVIRONNEMENT", false);
 }
