@@ -2,7 +2,6 @@ custom/templates/generic.tpl.php
 custom/templates/new.generic.tpl.php
 custom/templates/xhtml_default.tpl.php
 custom/templates/xhtml_home.tpl.php
-custom/templates/xhtml_mail.tpl.php
 custom/templates/xhtml_prerequis.tpl.php
 custom/templates/xhtml_simple.tpl.php
 index.php

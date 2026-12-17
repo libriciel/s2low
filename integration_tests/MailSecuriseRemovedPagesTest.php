@@ -22,6 +22,7 @@ final class MailSecuriseRemovedPagesTest extends S2lowIntegrationTestCase
         yield ['/modules/mail/api/version.php'];
         yield ['/modules/mail/export_contacts.php'];
         yield ['/modules/mail/liste-mail.php?term=service'];
+        yield ['/modules/mail/template/download.php?root=convocation-100&filename=mail.zip'];
     }
 
     /**

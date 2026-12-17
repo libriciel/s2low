@@ -171,6 +171,5 @@
 - modules/helios/helios_transac_validate_pes_aller.php
 - modules/helios/helios_transac_verif_sae.php
 - modules/helios/index.php
-- modules/mail/template/download.php
 - pre-requis.php
 - test/connexion2.php
