@@ -4,6 +4,7 @@ namespace S2lowLegacy\Model;
 
 use phpseclib3\Exception\FileNotFoundException;
 use S2low\Enum\HeliosStatus;
+use S2low\Repository\HeliosTransactionRepository;
 use S2low\Services\FileDataProvider;
 use S2low\Services\Helios\HeliosStatusChange;
 use S2lowLegacy\Lib\SQL;
@@ -17,8 +18,11 @@ class HeliosTransactionsSQL extends SQL implements FileDataProvider
 
     public const AUTHORITY_ID = 'authority_id';
 
-    public function __construct(SQLQuery $sqlQuery, private readonly HeliosStatusChange $statusChange)
-    {
+    public function __construct(
+        SQLQuery $sqlQuery,
+        private readonly HeliosStatusChange $statusChange,
+        private readonly HeliosTransactionRepository $repository,
+    ) {
         parent::__construct($sqlQuery);
     }
 
@@ -31,8 +35,7 @@ class HeliosTransactionsSQL extends SQL implements FileDataProvider
 
     public function getInfo($id)
     {
-        $sql = "SELECT * FROM helios_transactions WHERE id=?";
-        return $this->queryOne($sql, (int) $id);
+        return $this->repository->findRow((int) $id) ?? false;
     }
 
     public function updateStatus($transaction_id, $status_id, $message)
@@ -42,8 +45,7 @@ class HeliosTransactionsSQL extends SQL implements FileDataProvider
 
     public function getLastStatusInfo($id)
     {
-        $sql = "SELECT * FROM helios_transactions_workflow WHERE transaction_id=? ORDER BY date DESC,id DESC LIMIT 1";
-        return $this->queryOne($sql, $id);
+        return $this->repository->latestHistoryEntry($id)?->toRow() ?? false;
     }
 
     public function setSAETransferIdentifier($transaction_id, $transfer_identifier)
@@ -118,11 +120,7 @@ class HeliosTransactionsSQL extends SQL implements FileDataProvider
 
     public function getLatestStatusId($id)
     {
-        $sql = "SELECT status_id " .
-                " FROM helios_transactions_workflow " .
-                " WHERE transaction_id=? " .
-                " ORDER BY date DESC, id DESC LIMIT 1";
-        return $this->queryOne($sql, $id);
+        return $this->repository->latestHistoryEntry($id)?->statusId ?? false;
     }
 
     public function setLastStatusId($transaction_id)

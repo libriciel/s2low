@@ -6,6 +6,7 @@ use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
 use HeliosUtilitiesTestTrait;
 use IntegrationTests\S2lowIntegrationTestCase;
+use S2low\Repository\HeliosTransactionRepository;
 use S2low\Services\Helios\HeliosStatusChange;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
@@ -18,7 +19,11 @@ class GetStatusTest extends S2lowIntegrationTestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->heliosTransactionsSQL = new HeliosTransactionsSQL($this->getSQLQuery(), new HeliosStatusChange($this->getSQLQuery()->getConnection()));
+        $this->heliosTransactionsSQL = new HeliosTransactionsSQL(
+            $this->getSQLQuery(),
+            new HeliosStatusChange($this->getSQLQuery()->getConnection()),
+            new HeliosTransactionRepository($this->getSQLQuery()->getConnection())
+        );
     }
 
     public function getHeliosTransactionsSQL(): HeliosTransactionsSQL
