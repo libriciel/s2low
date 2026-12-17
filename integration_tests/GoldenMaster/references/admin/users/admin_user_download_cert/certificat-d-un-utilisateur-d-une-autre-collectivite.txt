@@ -1,10 +1,11 @@
-statut: 200
+statut: 302
 en-têtes:
-  Content-Type: application/octet-stream; name="51_certificate.pem"
-  Content-Disposition: attachment; filename="51_certificate.pem"
+  Location: {WEBSITE_SSL}/
+  Content-Type: text/html; charset=UTF-8
 session:
   id_login: 13
+  error: "Accès refusé"
 exceptions interceptées: (aucun)
 diagnostics PHP: (aucun)
 corps:
-  binaire 1062 octets sha256 d4797fc05e3c076dba1e5cb185d7415bc53523f708eb80f7176743f475dc3793
+  (redirection, corps non comparé)

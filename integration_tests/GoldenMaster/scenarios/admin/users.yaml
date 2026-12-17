@@ -218,11 +218,11 @@ admin/users/admin_user_download_cert.php:
     query: {id: '50'}
     processus: séparé
   - id: certificat-d-un-utilisateur-d-une-autre-collectivite
-    type: nominal
+    type: refus
     role: ADM
     query: {id: '51'}
     processus: séparé
-    note: aucun contrôle de périmètre, tout administrateur télécharge le certificat de tout utilisateur
+    note: refusé depuis la correction de D22 (décision du 2026-12-17), même règle que l'édition de l'utilisateur
   - id: utilisateur-sans-certificat
     type: nominal
     role: ADM
@@ -242,6 +242,12 @@ admin/users/admin_user_download_cert.php:
     role: anonyme
     query: {id: '50'}
     processus: séparé
+  - id: refus-utilisateur-inconnu
+    type: refus
+    role: SADM
+    query: {id: '999'}
+    processus: séparé
+    note: ajouté avec la correction de D22 (décision du 2026-12-17)
 admin/users/admin_user_delete_certificat_rgs_2_etoiles.php:
   - id: suppression-d-un-utilisateur-de-sa-collectivite
     type: nominal

@@ -2,7 +2,10 @@
 
 // Configuration
 use S2low\Security\Voter\AdministrationAttribute;
+use S2low\Security\Voter\ManagedUser;
+use S2low\Security\Voter\UserAttribute;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use S2lowLegacy\Class\Authority;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\User;
 
@@ -30,7 +33,17 @@ if (!$id) {
 
 
 $him = new User($id);
-$him->init();
+if (
+    ! $him->init()
+    || ! LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(
+        UserAttribute::Edit,
+        new ManagedUser((string)$him->get('role'), (int)$him->get('authority_id'), (new Authority($him->get('authority_id')))->getAdministeringGroups())
+    )
+) {
+    $_SESSION["error"] = "Accès refusé";
+    header("Location: " . WEBSITE_SSL);
+    exit();
+}
 $certificate = $him->get("certificate");
 
 if (!$certificate) {
