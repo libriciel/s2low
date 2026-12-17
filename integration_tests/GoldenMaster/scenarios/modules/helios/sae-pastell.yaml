@@ -49,6 +49,17 @@ modules/helios/helios_transac_verif_sae.php:
         - {url: detail-document.php, réponse: '{"last_action": {"action": "erreur-envoie-sae"}, "data": {}}'}
         - {url: action.php, réponse: '{"result": true}'}
     tables: *sae-tables
+  - id: pas-encore-de-reponse-du-sae
+    type: nominal
+    role: SADM
+    method: POST
+    form: *verification
+    given: *donnees-verification
+    externes:
+      http:
+        - {url: detail-document.php, réponse: '{"last_action": {"action": "send-archive"}, "data": {}}'}
+        - {url: recuperation-fichier.php, réponse: '', code: 404}
+    tables: *sae-tables
   - id: reponse-illisible
     type: nominal
     role: SADM
@@ -59,6 +70,14 @@ modules/helios/helios_transac_verif_sae.php:
       http:
         - {url: detail-document.php, réponse: '{"last_action": {"action": "send-archive"}, "data": {}}'}
         - {url: recuperation-fichier.php, réponse: 'ceci n''est pas du XML'}
+    tables: *sae-tables
+  - id: pastell-injoignable
+    type: nominal
+    role: SADM
+    method: POST
+    form: *verification
+    given: *donnees-verification
+    externes: {}
     tables: *sae-tables
   - id: collectivite-sans-pastell
     type: nominal
@@ -144,6 +163,30 @@ modules/helios/helios_transac_send_sae.php:
         - {url: create-document.php, réponse: '{"id_d": "id-document-cree"}'}
         - {url: modif-document.php, réponse: '{"result": "ok"}'}
         - {url: action.php, réponse: '{"result": true}'}
+    tables: *sae-tables
+  - id: pastell-refuse-la-creation
+    type: nominal
+    role: SADM
+    method: POST
+    form: *envoi
+    given: *donnees-envoi
+    stockage: *fichiers-de-la-transaction-100
+    externes:
+      http:
+        - {url: create-document.php, réponse: '{"status": "error", "error-message": "Identifiants refusés"}'}
+    tables: *sae-tables
+  - id: pastell-refuse-l-envoi
+    type: nominal
+    role: SADM
+    method: POST
+    form: *envoi
+    given: *donnees-envoi
+    stockage: *fichiers-de-la-transaction-100
+    externes:
+      http:
+        - {url: create-document.php, réponse: '{"id_d": "id-document-cree"}'}
+        - {url: modif-document.php, réponse: '{"result": "ok"}'}
+        - {url: action.php, réponse: '', code: 500}
     tables: *sae-tables
   - id: collectivite-sans-pastell
     type: nominal

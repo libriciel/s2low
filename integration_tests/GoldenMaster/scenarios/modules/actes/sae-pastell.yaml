@@ -62,6 +62,25 @@ modules/actes/actes_transac_verif_sae.php:
         - {url: detail-document.php, réponse: '{"last_action": {"action": "verif-sae-erreur"}, "data": {}}'}
         - {url: action.php, réponse: '{"result": true}'}
     tables: *sae-tables
+  - id: pas-encore-de-reponse-du-sae
+    type: nominal
+    role: SADM
+    method: POST
+    form: *verification
+    given: *donnees-sae
+    externes:
+      http:
+        - {url: detail-document.php, réponse: '{"last_action": {"action": "send-archive"}, "data": {}}'}
+        - {url: recuperation-fichier.php, réponse: '', code: 404}
+    tables: *sae-tables
+  - id: pastell-injoignable
+    type: nominal
+    role: SADM
+    method: POST
+    form: *verification
+    given: *donnees-sae
+    externes: {}
+    tables: *sae-tables
   - id: transaction-inconnue
     type: nominal
     role: SADM
