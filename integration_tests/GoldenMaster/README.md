@@ -219,11 +219,22 @@ Le golden master tourne avec `XDEBUG_MODE=coverage` (CI) ou `XDEBUG_MODE=off`, s
 `develop`, le mode par défaut de l'image, il échoue dès le démarrage : Xdebug y garde les variables locales des fonctions
 traversées par les dernières exceptions levées, et ne les détruit que plusieurs exceptions plus tard. Un diagnostic
 émis à la destruction (dépréciation de `curl_close()` dans `CurlWrapper::__destruct`, quand Pastell répond une erreur)
-sort alors de la page qui l'émet en production : `admin_authority_sae_test_connexion.php` perdait sa dépréciation.
+sort alors de la page qui l'émet en production : `admin_authority_sae_test_connexion.php` perdait sa dépréciation, et
+les scénarios d'erreur Pastell d'Actes et d'Helios (`pastell-injoignable`, `pas-encore-de-reponse-du-sae`,
+`pastell-refuse-l-envoi`, `pastell-refuse-la-creation`) la perdaient de même.
 
 ```bash
 XDEBUG_MODE=coverage vendor/bin/phpunit integration_tests/GoldenMaster --no-coverage
 ```
+
+## Page qui lit une table sans ORDER BY
+
+Une page qui lit une table sans `ORDER BY` la reçoit dans l'ordre physique des lignes, et PostgreSQL réutilise les
+emplacements libérés par les écritures annulées des passages précédents : l'ordre change d'un passage à l'autre
+(`helios_status` dans la liste des états de `modules/helios/index.php`). Avant chaque scénario, le harnais refait la
+table en disposition neuve (`CLUSTER`, classe `FreshTableLayout`) : ses lignes reviennent dans l'ordre où les `given`
+les écrivent. Une table concernée s'ajoute à `TABLES_READ_WITHOUT_ORDER_BY` dans `GoldenMasterTest`, qui doit avoir une
+clé primaire nommée `<table>_pkey`.
 
 ## Enregistrer ou régénérer une référence
 
