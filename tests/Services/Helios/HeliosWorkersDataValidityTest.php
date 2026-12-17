@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace S2low\Tests\Services\Helios;
 
 use S2low\Enum\HeliosStatus;
-use S2low\Exceptions\UnknownHeliosStatusException;
 use S2low\Services\Helios\HeliosAnalyseFichierAEnvoyerWorker;
 use S2low\Services\Helios\HeliosEnvoiWorkerFactory;
 use S2lowLegacy\Class\IWorker;
@@ -70,24 +69,24 @@ final class HeliosWorkersDataValidityTest extends S2lowTestCase
         );
     }
 
-    public function testTheAnalysisWorkerFailsOnAHistoryStatusOutsideTheEnum(): void
+    public function testTheAnalysisWorkerRefusesAndSetsInErrorATransactionWithAHistoryStatusOutsideTheEnum(): void
     {
         $this->insertHistory(self::STATUS_ABSENT_FROM_THE_ENUM, self::LATEST_DATE);
 
-        $this->expectException(UnknownHeliosStatusException::class);
-        $this->expectExceptionMessage('Transaction Helios 5000 : statut 12 inconnu');
+        $isDataValid = $this->analysisWorker()->isDataValid((string) self::TRANSACTION_ID);
 
-        $this->analysisWorker()->isDataValid((string) self::TRANSACTION_ID);
+        self::assertFalse($isDataValid);
+        self::assertSame(HeliosStatus::ERREUR->value, $this->currentStatus());
     }
 
-    public function testTheSendingWorkerFailsOnAHistoryStatusOutsideTheEnum(): void
+    public function testTheSendingWorkerRefusesAndSetsInErrorATransactionWithAHistoryStatusOutsideTheEnum(): void
     {
         $this->insertHistory(self::STATUS_ABSENT_FROM_THE_ENUM, self::LATEST_DATE);
 
-        $this->expectException(UnknownHeliosStatusException::class);
-        $this->expectExceptionMessage('Transaction Helios 5000 : statut 12 inconnu');
+        $isDataValid = $this->sendingWorker()->isDataValid((string) self::TRANSACTION_ID);
 
-        $this->sendingWorker()->isDataValid((string) self::TRANSACTION_ID);
+        self::assertFalse($isDataValid);
+        self::assertSame(HeliosStatus::ERREUR->value, $this->currentStatus());
     }
 
     private function analysisWorker(): IWorker
@@ -98,6 +97,14 @@ final class HeliosWorkersDataValidityTest extends S2lowTestCase
     private function sendingWorker(): IWorker
     {
         return self::getContainer()->get(HeliosEnvoiWorkerFactory::class)->get(false);
+    }
+
+    private function currentStatus(): int
+    {
+        return (int) $this->getSQLQuery()->queryOne(
+            'SELECT last_status_id FROM helios_transactions WHERE id = ?',
+            self::TRANSACTION_ID
+        );
     }
 
     private function insertHistory(int $status, string $date): void

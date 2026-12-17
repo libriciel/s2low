@@ -2,7 +2,6 @@
 
 namespace S2low\Services\Helios;
 
-use S2low\Repository\HeliosTransactionRepository;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
 class HeliosEnvoiWorkerFactory
@@ -10,7 +9,7 @@ class HeliosEnvoiWorkerFactory
     public function __construct(
         private readonly HeliosEnvoiControler $heliosEnvoiControler,
         private readonly HeliosTransactionsSQL $heliosTransactionsSQL,
-        private readonly HeliosTransactionRepository $heliosTransactionRepository,
+        private readonly HeliosLatestStatusCheck $heliosLatestStatusCheck,
     ) {
     }
 
@@ -19,7 +18,7 @@ class HeliosEnvoiWorkerFactory
         return new HeliosEnvoiWorker(
             $this->heliosEnvoiControler,
             $this->heliosTransactionsSQL,
-            $this->heliosTransactionRepository,
+            $this->heliosLatestStatusCheck,
             $usePasstrans
         );
     }

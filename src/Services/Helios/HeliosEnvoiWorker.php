@@ -4,7 +4,6 @@ namespace S2low\Services\Helios;
 
 use Exception;
 use S2low\Enum\HeliosStatus;
-use S2low\Repository\HeliosTransactionRepository;
 use S2lowLegacy\Class\IWorker;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
 
@@ -20,7 +19,7 @@ class HeliosEnvoiWorker implements IWorker
     public function __construct(
         private readonly HeliosEnvoiControler $heliosEnvoiControler,
         private readonly HeliosTransactionsSQL $heliosTransactionsSQL,
-        private readonly HeliosTransactionRepository $heliosTransactionRepository,
+        private readonly HeliosLatestStatusCheck $heliosLatestStatusCheck,
         private readonly bool $usePasstrans,
     ) {
     }
@@ -62,7 +61,7 @@ class HeliosEnvoiWorker implements IWorker
 
     public function isDataValid($data): bool
     {
-        return $this->heliosTransactionRepository->latestHistoryEntry($data)?->status() === HeliosStatus::EN_ATTENTE;
+        return $this->heliosLatestStatusCheck->matchesOrSetsErrorOnUnknownStatus($data, HeliosStatus::EN_ATTENTE);
     }
 
     public static function getQueueNameParametre($usePasstrans): string
