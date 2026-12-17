@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class\actes;
 
 use S2low\Enum\ActesStatus;
+use S2low\Repository\ActesTransactionRepository;
 use Error;
 use Psr\Log\LoggerInterface;
 use S2low\Services\CloudFileStorageInterface;
@@ -51,6 +52,7 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
         private readonly LocalFileResolver $localFileResolver,
         #[Autowire(service: 'app.store.file.acte_enveloppe')]
         private readonly CloudFileStorageInterface $cloudActeStorage,
+        private readonly ActesTransactionRepository $repository,
     ) {
         $this->actes_appli_trigramme = $actes_appli_trigramme;
         $this->actes_appli_quadrigramme = $actes_appli_quadrigramme;
@@ -215,9 +217,7 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
         $result = false;
         $transaction_ids = $this->actesTransactionsSQL->getIdByEnvelopeId($enveloppe_id);
         foreach ($transaction_ids as $transaction_id) {
-            $transaction_info = $this->actesTransactionsSQL->getInfo($transaction_id);
-            /* bof... */
-            $result = $result || ($transaction_info['last_status_id'] == ActesStatus::POSTE->value);
+            $result = $result || $this->repository->currentStatus($transaction_id) === ActesStatus::POSTE;
         }
         return $result;
     }

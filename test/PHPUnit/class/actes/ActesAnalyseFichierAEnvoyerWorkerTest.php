@@ -2,6 +2,7 @@
 
 use PHPUnit\ActesUtilitiesTestTrait;
 use Psr\Log\LoggerInterface;
+use S2low\Repository\ActesTransactionRepository;
 use S2low\Services\PdfValidator;
 use S2lowLegacy\Class\actes\ActesAnalyseFichierAEnvoyerWorker;
 use S2lowLegacy\Class\actes\ActesScriptHelper;
@@ -50,6 +51,7 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
             self::getContainer()->get(ArchiveValidatorFactory::class),
             self::getContainer()->get('app.localFileResolver.acte_enveloppe'),
             self::getContainer()->get('app.store.file.acte_enveloppe'),
+            self::getContainer()->get(ActesTransactionRepository::class),
         );
     }
 
@@ -382,7 +384,8 @@ class ActesAnalyseFichierAEnvoyerWorkerTest extends S2lowTestCase
             $this->getObjectInstancier()->get(PdfValidator::class),
             $archiveValidatorFactory,
             self::getContainer()->get('app.localFileResolver.acte_enveloppe'),
-            self::getContainer()->get('app.store.file.acte_enveloppe')
+            self::getContainer()->get('app.store.file.acte_enveloppe'),
+            self::getContainer()->get(ActesTransactionRepository::class)
         );
 
         $data = $this->createOneTransaction(__DIR__ . "/../../fixtures/ok/SLO-EACT--214502494--20170717-5.tar.gz");
