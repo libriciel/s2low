@@ -91,6 +91,15 @@ class ControllerTest extends S2lowIntegrationTestCase
         $this->controller->verifUser();
     }
 
+    public function testVerifSuperAdminAcceptsASuperAdministratorWhoseAuthorityIsDisabled(): void
+    {
+        $this->setUserWithRole(UserRole::SuperAdministrateur);
+        $this->getSQLQuery()->query('UPDATE authorities SET status = 0 WHERE id = 1');
+
+        $this->expectNotToPerformAssertions();
+        $this->controller->verifSuperAdmin();
+    }
+
     public function testVerifNotAdmin()
     {
         // Utiliser un user qui n'est pas admin

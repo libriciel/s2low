@@ -128,8 +128,16 @@ class User extends DataObject
 
         $this->is_loggued = true;
         $init = $this->init();
-        $is_active = $this->isActive();
-        return $init && $is_active;
+        return $init && $this->isAllowedToSignIn();
+    }
+
+    private function isAllowedToSignIn(): bool
+    {
+        if ($this->getRoleEnum() === UserRole::SuperAdministrateur) {
+            return (int) $this->status === UserSQL::STATUS_ACTIVE;
+        }
+
+        return (bool) $this->isActive();
     }
 
   /**

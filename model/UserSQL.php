@@ -22,12 +22,12 @@ class UserSQL extends SQL
 
     private const USER_COLUMNS = 'id, email, login, password, role, authority_id, authority_group_id, status, certificate_hash, name, givenname, cert_not_after';
     private const string ACCOUNT_IN_USE = <<<SQL
-        status = 1 AND authority_id IN (
+        status = 1 AND (role = 'SADM' OR authority_id IN (
             SELECT authorities.id FROM authorities
             LEFT JOIN authority_groups ON authority_groups.id = authorities.authority_group_id
             WHERE authorities.status = 1
             AND (authorities.authority_group_id IS NULL OR authority_groups.status = 1)
-        )
+        ))
         SQL;
 
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace IntegrationTests;
 
+use S2low\Enum\UserRole;
 use S2low\Security\SecurityUser;
 use S2low\Security\SecurityUserProvider;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
@@ -99,6 +100,68 @@ final class SecurityUserProviderAccountStateTest extends S2lowIntegrationTestCas
         }
 
         static::assertNotSame(self::USER_SHARING_A_CERTIFICATE, $foundUserId);
+    }
+
+    public static function disablingsOfTheAuthorityOrItsGroup(): array
+    {
+        return [
+            'collectivité désactivée' => ['UPDATE authorities SET status = 0 WHERE id = 1'],
+            'groupe de la collectivité désactivé' => ['UPDATE authority_groups SET status = 0 WHERE id = 1'],
+        ];
+    }
+
+    /**
+     * @dataProvider disablingsOfTheAuthorityOrItsGroup
+     */
+    public function testASuperAdministratorOfADisabledAuthorityOrGroupIsLoadedByEveryAuthenticationPath(string $disabling): void
+    {
+        $this->setUserWithRole(UserRole::SuperAdministrateur, self::USER_SHARING_A_CERTIFICATE);
+        $openSession = $this->provider->loadUserByIdentifier((string) self::USER_SHARING_A_CERTIFICATE);
+        $this->getSQLQuery()->query($disabling);
+
+        static::assertSame(self::USER_SHARING_A_CERTIFICATE, $this->provider->refreshUser($openSession)->getId());
+        static::assertSame(self::USER_SHARING_A_CERTIFICATE, $this->provider->loadUserByIdentifier((string) self::USER_SHARING_A_CERTIFICATE)->getId());
+        static::assertSame(self::USER_SHARING_A_CERTIFICATE, $this->provider->loadUserByCertificateAndLogin($this->certificateHash, self::LOGIN)?->getId());
+        static::assertSame(
+            self::USER_SHARING_A_CERTIFICATE,
+            $this->provider->loadUserByCertificateAndAuthority($this->certificateHash, self::AUTHORITY_OF_THE_USER)?->getId()
+        );
+    }
+
+    public static function accountsOfTheSharedCertificateAfterDisabling(): array
+    {
+        return [
+            'collectivité désactivée : restent les comptes des collectivités 2 et 3' => ['UPDATE authorities SET status = 0 WHERE id = 1', [50, 51, 52]],
+            'groupe désactivé : les trois collectivités en font partie' => ['UPDATE authority_groups SET status = 0 WHERE id = 1', [50]],
+        ];
+    }
+
+    /**
+     * @param array<int> $expectedUserIds
+     * @dataProvider accountsOfTheSharedCertificateAfterDisabling
+     */
+    public function testTheAccountsOfACertificateIncludeTheSuperAdministratorOfADisabledAuthorityOrGroupOnly(
+        string $disabling,
+        array $expectedUserIds
+    ): void {
+        $this->setUserWithRole(UserRole::SuperAdministrateur, self::USER_SHARING_A_CERTIFICATE);
+        $this->getSQLQuery()->query($disabling);
+
+        static::assertSame($expectedUserIds, $this->idsOf($this->provider->loadUsersByCertificateHash($this->certificateHash)));
+    }
+
+    public function testADisabledSuperAdministratorAccountIsNotLoaded(): void
+    {
+        $this->setUserWithRole(UserRole::SuperAdministrateur, self::USER_SHARING_A_CERTIFICATE);
+        $this->getSQLQuery()->query('UPDATE users SET status = 0 WHERE id = 50');
+
+        static::assertNotContains(
+            self::USER_SHARING_A_CERTIFICATE,
+            $this->idsOf($this->provider->loadUsersByCertificateHash($this->certificateHash))
+        );
+        static::assertNull($this->provider->loadUserByCertificateAndLogin($this->certificateHash, self::LOGIN));
+        $this->expectException(UserNotFoundException::class);
+        $this->provider->loadUserByIdentifier((string) self::USER_SHARING_A_CERTIFICATE);
     }
 
     /**
