@@ -64,6 +64,13 @@ final class HeliosStatusTest extends TestCase
         self::assertSame([8, 4, 6, 11, 20], HeliosStatus::valuesArchivableBySaeWorker());
     }
 
+    public function testEachStatusOfTheSaeWorkerSetIsArchivableBySaeWorker(): void
+    {
+        $archivable = array_filter(HeliosStatus::cases(), fn (HeliosStatus $status): bool => $status->isArchivableBySaeWorker());
+
+        self::assertSame([4, 6, 8, 11, 20], array_values(array_map(fn (HeliosStatus $status): int => $status->value, $archivable)));
+    }
+
     public function testTheTransactionPageOffersManualSaeArchivingFromFourStatuses(): void
     {
         self::assertSame([8, 4, 11, 20], HeliosStatus::valuesOfferingManualSaeArchiving());

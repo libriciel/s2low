@@ -39,6 +39,11 @@ enum HeliosStatus: int
         ];
     }
 
+    public function isArchivableBySaeWorker(): bool
+    {
+        return in_array($this->value, self::valuesArchivableBySaeWorker(), true);
+    }
+
     public static function valuesOfferingManualSaeArchiving(): array
     {
         return [

@@ -2,6 +2,7 @@
 
 use Monolog\Level;
 use S2low\Enum\HeliosStatus;
+use S2low\Repository\HeliosTransactionRepository;
 use S2low\Security\Voter\ArchiveSendingRule;
 use S2lowLegacy\Class\helios\HeliosPrepareEnvoiSAE;
 use S2lowLegacy\Class\helios\PesAllerRetriever;
@@ -28,6 +29,7 @@ class HeliosPrepareEnvoiSAETest extends S2lowTestCase
             self::getContainer()->get(AuthoritySQL::class),
             self::getContainer()->get(HeliosTransactionsSQL::class),
             new ArchiveSendingRule(),
+            self::getContainer()->get(HeliosTransactionRepository::class),
         );
     }
 

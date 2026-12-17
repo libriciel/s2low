@@ -12,6 +12,9 @@ final class HeliosPrepareEnvoiSAEArchivableStatusesTest extends S2lowTestCase
     private const int AUTHOR_USER_ID = 13;
     private const int FIRST_TRANSACTION_ID = 4800;
     private const int EN_ATTENTE_TRANSMISSION_SAE = 19;
+    private const int STATUS_ABSENT_FROM_THE_ENUM = 12;
+    private const string NOT_ARCHIVABLE_ERROR =
+        "Impossible d'archiver une transaction qui n'est pas en état « Information disponible », « acquitté » ou « refusé ».";
 
     protected function setUp(): void
     {
@@ -79,12 +82,37 @@ final class HeliosPrepareEnvoiSAEArchivableStatusesTest extends S2lowTestCase
         self::assertTrue($this->prepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA(self::AUTHOR_USER_ID, self::FIRST_TRANSACTION_ID));
     }
 
+    public function testATransactionWithoutCurrentStatusIsRefusedAsNotArchivable(): void
+    {
+        $this->insertTransaction(self::FIRST_TRANSACTION_ID, null);
+        $prepareEnvoiSAE = $this->prepareEnvoiSAE();
+
+        $accepted = $prepareEnvoiSAE->setArchiveEnAttenteEnvoiSEA(self::AUTHOR_USER_ID, self::FIRST_TRANSACTION_ID);
+
+        self::assertFalse($accepted);
+        self::assertSame(self::NOT_ARCHIVABLE_ERROR, $prepareEnvoiSAE->getLastError());
+    }
+
+    public function testACurrentStatusOutsideTheEnumIsRefusedWithTheTransactionAndTheValue(): void
+    {
+        $this->insertTransaction(self::FIRST_TRANSACTION_ID, self::STATUS_ABSENT_FROM_THE_ENUM);
+        $prepareEnvoiSAE = $this->prepareEnvoiSAE();
+
+        $accepted = $prepareEnvoiSAE->setArchiveEnAttenteEnvoiSEA(self::AUTHOR_USER_ID, self::FIRST_TRANSACTION_ID);
+
+        self::assertFalse($accepted);
+        self::assertSame(
+            'Transaction Helios ' . self::FIRST_TRANSACTION_ID . ' : statut 12 inconnu (last_status_id)',
+            $prepareEnvoiSAE->getLastError()
+        );
+    }
+
     private function prepareEnvoiSAE(): HeliosPrepareEnvoiSAE
     {
         return self::getContainer()->get(HeliosPrepareEnvoiSAE::class);
     }
 
-    private function insertTransaction(int $id, int $lastStatus): void
+    private function insertTransaction(int $id, ?int $lastStatus): void
     {
         $this->getSQLQuery()->query(
             'INSERT INTO helios_transactions(id, user_id, authority_id, filename, file_size, siren, sha1, submission_date, last_status_id)'

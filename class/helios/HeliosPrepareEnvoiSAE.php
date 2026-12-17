@@ -6,6 +6,7 @@ use Exception;
 use Psr\Log\LoggerInterface;
 use S2low\Enum\HeliosStatus;
 use S2low\Enum\UserRole;
+use S2low\Repository\HeliosTransactionRepository;
 use S2low\Security\Voter\ArchiveRequester;
 use S2low\Security\Voter\ArchiveSendingRule;
 use S2low\Security\Voter\TransactionToArchive;
@@ -31,6 +32,7 @@ class HeliosPrepareEnvoiSAE
         AuthoritySQL $authoritySQL,
         HeliosTransactionsSQL $heliosTransactionsSQL,
         private readonly ArchiveSendingRule $archiveSendingRule,
+        private readonly HeliosTransactionRepository $heliosTransactionRepository,
     ) {
 
         $this->heliosTransactionsSQL = $heliosTransactionsSQL;
@@ -52,7 +54,8 @@ class HeliosPrepareEnvoiSAE
 
             $this->isAllowToSendArchive($user_id, $transaction_info);
 
-            if (!in_array($transaction_info['last_status_id'], HeliosStatus::valuesArchivableBySaeWorker())) {
+            $currentStatus = $this->heliosTransactionRepository->currentStatus($transaction_id);
+            if ($currentStatus?->isArchivableBySaeWorker() !== true) {
                 throw new UnrecoverableException(
                     "Impossible d'archiver une transaction qui n'est pas en état « Information disponible », « acquitté » ou « refusé »."
                 );
