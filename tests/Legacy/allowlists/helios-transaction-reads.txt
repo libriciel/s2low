@@ -1,0 +1,9 @@
+model/HeliosTransactionsSQL.php par-id DELETE FROM helios_transactions WHERE id=
+model/HeliosTransactionsSQL.php par-id SELECT is_in_cloud FROM helios_transactions WHERE id=
+model/HeliosTransactionsSQL.php par-id SELECT not_available FROM helios_transactions WHERE id=
+model/HeliosTransactionsSQL.php par-id SELECT pes_acquit_is_in_cloud FROM helios_transactions WHERE id=
+model/HeliosTransactionsSQL.php par-id SELECT pes_acquit_not_available FROM helios_transactions WHERE id=
+model/HeliosTransactionsSQL.php par-id SELECT sha1 FROM helios_transactions WHERE id=
+model/HeliosTransactionsSQL.php par-id SELECT sha1, siren FROM helios_transactions WHERE id=
+public.ssl/modules/helios/class/HeliosTransactionWorkflow.class.php par-id SELECT submission_date FROM helios_transactions WHERE id=
+src/Services/Helios/HeliosStatusChange.php dernier-historique FROM helios_transactions_workflow WHERE transaction_id = ? ORDER BY date DESC
