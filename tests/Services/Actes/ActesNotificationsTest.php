@@ -126,6 +126,20 @@ class ActesNotificationsTest extends S2lowTestCase
         return $transaction_id;
     }
 
+    public function testTheApplicationMailerSendsTheRenderedNotificationToEachRecipient(): void
+    {
+        $this->createTransaction();
+        $actesNotification = $this->createActesNotification(self::getContainer()->get(MailerSymfonyFactory::class));
+
+        $actesNotification->sendAutomaticNotification();
+
+        self::assertEmailCount(3);
+        $notification = self::getMailerMessage();
+        self::assertEmailAddressContains($notification, 'To', 'eric@sigmalis.com');
+        self::assertEmailHeaderSame($notification, 'Subject', "[SIMULATION] [Bourg-en-Bresse] Notification concernant l'acte 20170728C");
+        self::assertEmailHtmlBodyContains($notification, "L'acte de référence interne 20170728C a été acquitté");
+    }
+
     private function createActesNotification(MailerSymfonyFactory $mailerFactory): ActesNotification
     {
 
