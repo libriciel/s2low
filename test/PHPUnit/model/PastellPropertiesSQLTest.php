@@ -8,7 +8,7 @@ class PastellPropertiesSQLTest extends S2lowTestCase
 {
     public function testGetPastellProperties()
     {
-        $pastellPropertiesSQL = new PastellPropertiesSQL($this->getSQLQuery());
+        $pastellPropertiesSQL = self::getContainer()->get(PastellPropertiesSQL::class);
         $pastellProperties = $pastellPropertiesSQL->getPastellProperties(1);
         $this->assertEmpty($pastellProperties->url);
     }
@@ -23,7 +23,7 @@ class PastellPropertiesSQLTest extends S2lowTestCase
 
         $pastellProperties->actes_flux_id = "actes-automatiques";
 
-        $pastellPropertiesSQL = new PastellPropertiesSQL($this->getSQLQuery());
+        $pastellPropertiesSQL = self::getContainer()->get(PastellPropertiesSQL::class);
 
         $pastellPropertiesSQL->editProperties(1, $pastellProperties);
 
@@ -47,7 +47,7 @@ class PastellPropertiesSQLTest extends S2lowTestCase
 
         $pastellProperties->actes_flux_id = "actes-automatiques";
 
-        $pastellPropertiesSQL = new PastellPropertiesSQL($this->getSQLQuery());
+        $pastellPropertiesSQL = self::getContainer()->get(PastellPropertiesSQL::class);
 
         $pastellPropertiesSQL->editProperties(1, $pastellProperties);
         $pastellPropertiesSQL->editProperties(1, $pastellProperties);

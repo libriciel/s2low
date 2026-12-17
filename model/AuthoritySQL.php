@@ -4,7 +4,9 @@ namespace S2lowLegacy\Model;
 
 use S2low\DTO\AuthoritySearch;
 use S2low\Enum\AdministeredModule;
+use S2low\Repository\AuthorityRepository;
 use S2lowLegacy\Lib\SQL;
+use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Lib\UnrecoverableException;
 
 class AuthoritySQL extends SQL
@@ -16,6 +18,10 @@ class AuthoritySQL extends SQL
         " LEFT JOIN authority_groups actes_groups ON actes_groups.id=authorities.actes_group_id" .
         " LEFT JOIN authority_groups helios_groups ON helios_groups.id=authorities.helios_group_id";
 
+    public function __construct(SQLQuery $sqlQuery, private readonly AuthorityRepository $repository)
+    {
+        parent::__construct($sqlQuery);
+    }
 
     public static function getSAEProperties()
     {
@@ -214,8 +220,7 @@ class AuthoritySQL extends SQL
 
     public function getInfo($id)
     {
-        $sql = "SELECT * FROM authorities WHERE id=?";
-        return $this->queryOne($sql, $id);
+        return $this->repository->findRow($id) ?? false;
     }
 
     public function updateDoNotVerifyNomFicUnicity($authority_id, $helios_do_not_verify_nom_fic_unicity)

@@ -12,14 +12,14 @@ trait PastellConfigurationTestTrait
 {
     protected function configurePastell($authority_id = 1)
     {
-        $authoritySQL = new AuthoritySQL($this->getSQLQuery());
+        $authoritySQL = static::getContainer()->get(AuthoritySQL::class);
         $pastellProperties = new PastellProperties();
         $pastellProperties->url = "FakeURL";
         $pastellProperties->id_e = 12;
         $pastellProperties->actes_send_auto = true;
         $pastellProperties->helios_send_auto = true;
         $authoritySQL->updateSAE($authority_id, $pastellProperties);
-        $pastellPropertiesSQL  = new PastellPropertiesSQL($this->getSQLQuery());
+        $pastellPropertiesSQL  = static::getContainer()->get(PastellPropertiesSQL::class);
         $pastellPropertiesSQL->editProperties($authority_id, $pastellProperties);
     }
 

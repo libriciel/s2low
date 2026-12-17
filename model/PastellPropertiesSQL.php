@@ -2,14 +2,20 @@
 
 namespace S2lowLegacy\Model;
 
+use S2low\Repository\AuthorityRepository;
 use S2lowLegacy\Lib\SQL;
+use S2lowLegacy\Lib\SQLQuery;
 
 class PastellPropertiesSQL extends SQL
 {
+    public function __construct(SQLQuery $sqlQuery, private readonly AuthorityRepository $authorityRepository)
+    {
+        parent::__construct($sqlQuery);
+    }
+
     public function getPastellProperties($authority_id)
     {
-        $sql = "SELECT * FROM authorities WHERE id=?";
-        $authority_info  = $this->queryOne($sql, $authority_id);
+        $authority_info = $this->authorityRepository->findRow($authority_id) ?? false;
 
         $pastellProperties = new PastellProperties();
 
