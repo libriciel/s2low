@@ -3,8 +3,11 @@
 namespace S2lowLegacy\Class;
 
 use InvalidArgumentException;
+use S2low\DTO\AdministeringGroups;
 use S2low\Enum\Module as ModuleName;
 use S2low\Enum\UserRole;
+use S2low\Repository\AuthorityRepository;
+use S2low\Repository\UserRepository;
 use S2low\Security\Voter\ManagedUser;
 use S2low\Security\Voter\ModuleRights;
 use S2low\Security\Voter\UserAttribute;
@@ -146,7 +149,17 @@ class User extends DataObject
   */
     public function init()
     {
-        return (parent::init() && $this->initPerms());
+        if (! isset($this->id) || empty($this->id)) {
+            return false;
+        }
+        $row = LegacyObjectsManager::getObject(UserRepository::class)->findRow($this->id);
+        if ($row === null) {
+            $this->errorMsg = "::init - Résultat incorrect pour l'initialisation de l'entité";
+            return false;
+        }
+        $this->loadDbFields($row);
+
+        return $this->initPerms();
     }
 
   /**
@@ -296,20 +309,19 @@ class User extends DataObject
   */
     public function canEditUser($id)
     {
-        $sql = "SELECT authority_id, role FROM users WHERE id=?";
-
-        $result = $this->db->select($sql, [$id]);
-
-        if (! $result->isError() && $result->num_row() == 1) {
-            $row = $result->get_next_row();
-            $authority = new Authority($row["authority_id"]);
-            $editedUser = new ManagedUser((string)$row["role"], (int)$row["authority_id"], $authority->getAdministeringGroups());
-
-            return LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(UserAttribute::Edit, $editedUser);
-        } else {
+        $row = $id === null ? null : LegacyObjectsManager::getObject(UserRepository::class)->findRow($id);
+        if ($row === null) {
             $this->errorMsg = "User::canEditUser - erreur de résultat requête base de données";
             return false;
         }
+        $authority = LegacyObjectsManager::getObject(AuthorityRepository::class)->find($row['authority_id']);
+        $editedUser = new ManagedUser(
+            $row['role'],
+            $row['authority_id'],
+            $authority?->administeringGroups ?? AdministeringGroups::none()
+        );
+
+        return LegacyObjectsManager::getObject(AuthorizationCheckerInterface::class)->isGranted(UserAttribute::Edit, $editedUser);
     }
 
   /**

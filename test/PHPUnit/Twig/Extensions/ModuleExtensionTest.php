@@ -10,7 +10,7 @@ use S2low\Enum\UserRole;
 use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\GroupSQL;
 use S2lowLegacy\Model\ModuleSQL;
-use S2lowLegacy\Model\UserSQL;
+use S2low\Repository\UserRepository;
 use S2lowTestCase;
 
 class ModuleExtensionTest extends S2lowTestCase
@@ -68,6 +68,6 @@ class ModuleExtensionTest extends S2lowTestCase
 
     private function user(int $userId): SecurityUser
     {
-        return new SecurityUser(self::getContainer()->get(UserSQL::class)->getUserById($userId));
+        return new SecurityUser(self::getContainer()->get(UserRepository::class)->findRowOfAccountInUse($userId));
     }
 }

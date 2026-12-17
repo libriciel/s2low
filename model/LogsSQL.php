@@ -2,7 +2,9 @@
 
 namespace S2lowLegacy\Model;
 
+use S2low\Repository\UserRepository;
 use S2lowLegacy\Lib\SQL;
+use S2lowLegacy\Lib\SQLQuery;
 
 class LogsSQL extends SQL
 {
@@ -12,6 +14,10 @@ class LogsSQL extends SQL
     public const LEVEL_ERROR = 3;
     public const LEVEL_CRITICAL = 4;
 
+    public function __construct(SQLQuery $sqlQuery, private readonly UserRepository $userRepository)
+    {
+        parent::__construct($sqlQuery);
+    }
 
     public function getLogLevelList()
     {
@@ -127,8 +133,7 @@ SQL;
      */
     public function addLog($date, $severity, $module, $issuer, $user_id, $visibility, $message): int
     {
-        $sql = "SELECT authority_id,authority_group_id FROM users WHERE id=?";
-        $line = $this->queryOne($sql, $user_id);
+        $line = $this->userRepository->findRow($user_id);
         if ($line) {
             $authority_id = $line['authority_id'];
             $authority_group_id = $line['authority_group_id'];

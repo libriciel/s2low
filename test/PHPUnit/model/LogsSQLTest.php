@@ -23,7 +23,7 @@ class LogsSQLTest extends S2lowTestCase
             false,
             1
         );
-        $this->logsSQL = new LogsSQL($this->getSQLQuery());
+        $this->logsSQL = self::getContainer()->get(LogsSQL::class);
     }
 
     public function testGetLogLevelList()
@@ -90,7 +90,7 @@ class LogsSQLTest extends S2lowTestCase
 
     public function testGetMinDate()
     {
-        $logsSQL = new LogsSQL($this->getSQLQuery());
+        $logsSQL = self::getContainer()->get(LogsSQL::class);
         $today = date("Y-m-d H:i:s");
         $logsSQL->addLog(
             $today,

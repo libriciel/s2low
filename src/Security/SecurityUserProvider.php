@@ -2,6 +2,7 @@
 
 namespace S2low\Security;
 
+use S2low\Repository\UserRepository;
 use S2lowLegacy\Model\UserSQL;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
@@ -13,11 +14,10 @@ use Symfony\Component\Security\Core\User\UserProviderInterface;
  */
 class SecurityUserProvider implements UserProviderInterface
 {
-    private UserSQL $userSQL;
-
-    public function __construct(UserSQL $userSQL)
-    {
-        $this->userSQL = $userSQL;
+    public function __construct(
+        private readonly UserSQL $userSQL,
+        private readonly UserRepository $userRepository,
+    ) {
     }
 
     public function loadUserByIdentifier(string $identifier): UserInterface
@@ -91,15 +91,8 @@ class SecurityUserProvider implements UserProviderInterface
         return SecurityUser::class === $class || is_subclass_of($class, SecurityUser::class);
     }
 
-    /**
-     * @return array<string, mixed>|null
-     */
     private function fetchUserById(int $id): ?array
     {
-        $result = $this->userSQL->getUserById(
-            $id
-        );
-
-        return $result ?: null;
+        return $this->userRepository->findRowOfAccountInUse($id);
     }
 }

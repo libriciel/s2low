@@ -16,7 +16,7 @@ class LogsHistoriqueSQLTest extends S2lowTestCase
         $this->last_month = date("Y-m-d", strtotime("-2 month"));
         $today = date("Y-m-d");
 
-        $logsSQL = new LogsSQL($this->getSQLQuery());
+        $logsSQL = self::getContainer()->get(LogsSQL::class);
         $logsSQL->addLog(
             $this->last_month,
             1,

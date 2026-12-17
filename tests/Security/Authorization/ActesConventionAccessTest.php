@@ -7,7 +7,7 @@ namespace Test\PHPUnit\Security\Authorization;
 use S2low\Security\Authorization\ActesConventionAccess;
 use S2low\Security\SecurityUser;
 use S2lowLegacy\Lib\SQLQuery;
-use S2lowLegacy\Model\UserSQL;
+use S2low\Repository\UserRepository;
 use S2lowTestCase;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
@@ -68,7 +68,7 @@ class ActesConventionAccessTest extends S2lowTestCase
     {
         self::getContainer()->get('security.token_storage')->setToken(
             new UsernamePasswordToken(
-                new SecurityUser(self::getContainer()->get(UserSQL::class)->getUserById($userId)),
+                new SecurityUser(self::getContainer()->get(UserRepository::class)->findRowOfAccountInUse($userId)),
                 'main'
             )
         );

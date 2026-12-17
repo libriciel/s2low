@@ -2,7 +2,7 @@
 
 use S2low\Security\SecurityUser;
 use S2lowLegacy\Class\User;
-use S2lowLegacy\Model\UserSQL;
+use S2low\Repository\UserRepository;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 class UserTest extends S2lowTestCase
@@ -199,7 +199,7 @@ class UserTest extends S2lowTestCase
 
     private function connectAs(int $userId): void
     {
-        $user = new SecurityUser(self::getContainer()->get(UserSQL::class)->getUserById($userId));
+        $user = new SecurityUser(self::getContainer()->get(UserRepository::class)->findRowOfAccountInUse($userId));
         self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
     }
 }

@@ -2,7 +2,9 @@
 
 namespace Test\PHPUnit\Security;
 
+use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\TestCase;
+use S2low\Repository\UserRepository;
 use S2low\Security\SecurityUser;
 use S2low\Security\SecurityUserProvider;
 use S2lowLegacy\Model\UserSQL;
@@ -14,6 +16,14 @@ class SecurityUserProviderTest extends TestCase
     private function createUserSQLMock(): UserSQL
     {
         return $this->createMock(UserSQL::class);
+    }
+
+    private function createUserRepositoryReading(array|false $row): UserRepository
+    {
+        $connection = $this->createMock(Connection::class);
+        $connection->method('fetchAssociative')->willReturn($row);
+
+        return new UserRepository($connection);
     }
 
     private function createUserData(int $id = 1): array
@@ -37,10 +47,7 @@ class SecurityUserProviderTest extends TestCase
     {
         $userData = $this->createUserData(42);
 
-        $userSQL = $this->createUserSQLMock();
-        $userSQL->method('getUserById')->willReturn($userData);
-
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($this->createUserSQLMock(), $this->createUserRepositoryReading($userData));
         $user = $provider->loadUserByIdentifier('42');
 
         $this->assertInstanceOf(SecurityUser::class, $user);
@@ -49,10 +56,7 @@ class SecurityUserProviderTest extends TestCase
 
     public function testLoadUserByIdentifierThrowsExceptionWhenNotFound(): void
     {
-        $userSQL = $this->createUserSQLMock();
-        $userSQL->method('queryOne')->willReturn(false);
-
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($this->createUserSQLMock(), $this->createUserRepositoryReading(false));
 
         $this->expectException(UserNotFoundException::class);
 
@@ -69,7 +73,7 @@ class SecurityUserProviderTest extends TestCase
         $userSQL = $this->createUserSQLMock();
         $userSQL->method('getUserFromCertificatHash')->willReturn($usersData);
 
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($userSQL, $this->createUserRepositoryReading(false));
         $users = $provider->loadUsersByCertificateHash('hash123');
 
         $this->assertCount(2, $users);
@@ -84,7 +88,7 @@ class SecurityUserProviderTest extends TestCase
         $userSQL = $this->createUserSQLMock();
         $userSQL->method('getUserByCertificatsAndLogin')->willReturn($userData);
 
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($userSQL, $this->createUserRepositoryReading(false));
         $user = $provider->loadUserByCertificateAndLogin('hash123', 'user1');
 
         $this->assertInstanceOf(SecurityUser::class, $user);
@@ -97,7 +101,7 @@ class SecurityUserProviderTest extends TestCase
         $userSQL = $this->createUserSQLMock();
         $userSQL->method('getUserByCertificatAndAuthority')->willReturn($userData);
 
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($userSQL, $this->createUserRepositoryReading(false));
         $user = $provider->loadUserByCertificateAndAuthority('hash123', 1);
 
         $this->assertInstanceOf(SecurityUser::class, $user);
@@ -109,7 +113,7 @@ class SecurityUserProviderTest extends TestCase
         $userSQL = $this->createUserSQLMock();
         $userSQL->method('queryOne')->willReturn(false);
 
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($userSQL, $this->createUserRepositoryReading(false));
         $this->expectException(UserNotFoundException::class);
 
         $provider->loadUserByCertificateAndAuthority('hash123', 999);
@@ -119,10 +123,7 @@ class SecurityUserProviderTest extends TestCase
     {
         $userData = $this->createUserData(42);
 
-        $userSQL = $this->createUserSQLMock();
-        $userSQL->method('getUserById')->willReturn($userData);
-
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($this->createUserSQLMock(), $this->createUserRepositoryReading($userData));
 
         $existingUser = new SecurityUser($userData);
         $refreshedUser = $provider->refreshUser($existingUser);
@@ -134,7 +135,7 @@ class SecurityUserProviderTest extends TestCase
     public function testRefreshUserThrowsExceptionForInvalidUserClass(): void
     {
         $userSQL = $this->createUserSQLMock();
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($userSQL, $this->createUserRepositoryReading(false));
 
         $invalidUser = $this->createMock(\Symfony\Component\Security\Core\User\UserInterface::class);
 
@@ -145,10 +146,7 @@ class SecurityUserProviderTest extends TestCase
 
     public function testRefreshUserThrowsExceptionWhenUserNotFound(): void
     {
-        $userSQL = $this->createUserSQLMock();
-        $userSQL->method('queryOne')->willReturn(false);
-
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($this->createUserSQLMock(), $this->createUserRepositoryReading(false));
 
         $userData = $this->createUserData(999);
         $existingUser = new SecurityUser($userData);
@@ -161,7 +159,7 @@ class SecurityUserProviderTest extends TestCase
     public function testSupportsClassReturnsTrueForSecurityUser(): void
     {
         $userSQL = $this->createUserSQLMock();
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($userSQL, $this->createUserRepositoryReading(false));
 
         $this->assertTrue($provider->supportsClass(SecurityUser::class));
     }
@@ -169,7 +167,7 @@ class SecurityUserProviderTest extends TestCase
     public function testSupportsClassReturnsFalseForOtherClasses(): void
     {
         $userSQL = $this->createUserSQLMock();
-        $provider = new SecurityUserProvider($userSQL);
+        $provider = new SecurityUserProvider($userSQL, $this->createUserRepositoryReading(false));
 
         $this->assertFalse($provider->supportsClass(\stdClass::class));
     }

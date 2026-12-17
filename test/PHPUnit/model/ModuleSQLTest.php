@@ -44,7 +44,7 @@ class ModuleSQLTest extends S2lowTestCase
 
     public function testGetModuleForSuperAdmin()
     {
-        $userSQL = new UserSQL($this->getSQLQuery());
+        $userSQL = self::getContainer()->get(UserSQL::class);
         $userInfo = $userSQL->getInfo(1);
         $info = $this->moduleSQL->getModulesForUser($userInfo);
         $this->assertEquals('actes', $info[0]['name']);
@@ -52,7 +52,7 @@ class ModuleSQLTest extends S2lowTestCase
 
     public function testGetModuleForGroupAdmin()
     {
-        $userSQL = new UserSQL($this->getSQLQuery());
+        $userSQL = self::getContainer()->get(UserSQL::class);
         $userInfo = $userSQL->getInfo(1);
         $info = $this->moduleSQL->getModulesForUser($userInfo);
         $this->assertEquals('helios', $info[1]['name']);
@@ -60,7 +60,7 @@ class ModuleSQLTest extends S2lowTestCase
 
     public function testGetModuleForUser()
     {
-        $userSQL = new UserSQL($this->getSQLQuery());
+        $userSQL = self::getContainer()->get(UserSQL::class);
         $userInfo = $userSQL->getInfo(5);
         $info = $this->moduleSQL->getModulesForUser($userInfo);
         $this->assertEmpty($info);

@@ -3,8 +3,10 @@
 namespace S2lowLegacy\Model;
 
 use S2low\Exceptions\CertificateException;
+use S2low\Repository\UserRepository;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Lib\SQL;
+use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Lib\X509Certificate;
 use UnexpectedValueException;
 
@@ -20,16 +22,10 @@ class UserSQL extends SQL
 
     public const AUTHORITY_ID = 'authority_id';
 
-    private const USER_COLUMNS = 'id, email, login, password, role, authority_id, authority_group_id, status, certificate_hash, name, givenname, cert_not_after';
-    private const string ACCOUNT_IN_USE = <<<SQL
-        status = 1 AND (role = 'SADM' OR authority_id IN (
-            SELECT authorities.id FROM authorities
-            LEFT JOIN authority_groups ON authority_groups.id = authorities.authority_group_id
-            WHERE authorities.status = 1
-            AND (authorities.authority_group_id IS NULL OR authority_groups.status = 1)
-        ))
-        SQL;
-
+    public function __construct(SQLQuery $sqlQuery, private readonly UserRepository $repository)
+    {
+        parent::__construct($sqlQuery);
+    }
 
     public function getPrettyName($name, $givenname, $login)
     {
@@ -41,8 +37,7 @@ class UserSQL extends SQL
         if (!$id) {
             return array();
         }
-        $sql = "SELECT * FROM users WHERE id=?";
-        $result = $this->queryOne($sql, $id);
+        $result = $this->repository->findRow($id);
         if (! $result) {
             return array();
         }
@@ -208,13 +203,13 @@ class UserSQL extends SQL
 
     public function getUserFromCertificatHash(string $certificateHash): array
     {
-        return $this->query('SELECT ' . self::USER_COLUMNS . ' FROM users WHERE certificate_hash = ? AND ' . self::ACCOUNT_IN_USE . ' ORDER BY id', [$certificateHash]);
+        return $this->query('SELECT ' . UserRepository::SECURITY_COLUMNS . ' FROM users WHERE certificate_hash = ? AND ' . UserRepository::ACCOUNT_IN_USE . ' ORDER BY id', [$certificateHash]);
     }
 
     public function getUserByCertificatsAndLogin(string $certificateHash, string $login): array
     {
         $userData = $this->queryOne(
-            'SELECT ' . self::USER_COLUMNS . ' FROM users WHERE certificate_hash = ? AND login = ? AND ' . self::ACCOUNT_IN_USE . ' ORDER BY id',
+            'SELECT ' . UserRepository::SECURITY_COLUMNS . ' FROM users WHERE certificate_hash = ? AND login = ? AND ' . UserRepository::ACCOUNT_IN_USE . ' ORDER BY id',
             [$certificateHash, $login]
         );
 
@@ -224,16 +219,8 @@ class UserSQL extends SQL
     public function getUserByCertificatAndAuthority(string $certificateHash, int $authorityId)
     {
         return $this->queryOne(
-            'SELECT ' . self::USER_COLUMNS . ' FROM users WHERE certificate_hash = ? AND authority_id = ? AND ' . self::ACCOUNT_IN_USE . ' ORDER BY id LIMIT 1',
+            'SELECT ' . UserRepository::SECURITY_COLUMNS . ' FROM users WHERE certificate_hash = ? AND authority_id = ? AND ' . UserRepository::ACCOUNT_IN_USE . ' ORDER BY id LIMIT 1',
             [$certificateHash, $authorityId]
-        );
-    }
-
-    public function getUserById(int $id)
-    {
-        return $this->queryOne(
-            'SELECT ' . self::USER_COLUMNS . ' FROM users WHERE id = ? AND ' . self::ACCOUNT_IN_USE,
-            $id
         );
     }
 

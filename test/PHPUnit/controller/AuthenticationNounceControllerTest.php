@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace PHPUnit\controller;
 
-use S2lowLegacy\Model\UserSQL;
+use S2low\Repository\UserRepository;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
@@ -16,7 +16,7 @@ class AuthenticationNounceControllerTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $user = static::getContainer()->get(UserSQL::class)->getUserById(51);
+        $user = static::getContainer()->get(UserRepository::class)->findRowOfAccountInUse(51);
         $certif = [
             'SSL_CLIENT_VERIFY' => 'SUCCESS',
             'SSL_CLIENT_S_DN' => 'subject_dn',

@@ -6,7 +6,7 @@ use S2low\Security\SecurityUser;
 use S2lowLegacy\Class\ModulePermission;
 use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
-use S2lowLegacy\Model\UserSQL;
+use S2low\Repository\UserRepository;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 final class ModulePermissionTest extends S2lowTestCase
@@ -59,7 +59,7 @@ final class ModulePermissionTest extends S2lowTestCase
 
     private function connectAs(int $id): User
     {
-        $user = new SecurityUser(self::getContainer()->get(UserSQL::class)->getUserById($id));
+        $user = new SecurityUser(self::getContainer()->get(UserRepository::class)->findRowOfAccountInUse($id));
         self::getContainer()->get('security.token_storage')->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
 
         return $this->loadUser($id);
