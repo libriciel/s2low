@@ -124,11 +124,7 @@ class DataObject
             $result = $this->db->select($sql, [$this->id]);
 
             if (! $result->isError() && $result->num_row() == 1) {
-                $row = $result->get_next_row();
-
-                foreach (array_keys($this->dbFields) as $key) {
-                    $this->$key = Helpers::getFromBDD($row[$key]);
-                }
+                $this->loadDbFields($result->get_next_row());
 
                 return true;
             } else {
@@ -138,6 +134,13 @@ class DataObject
         }
 
         return false;
+    }
+
+    protected function loadDbFields(array $row): void
+    {
+        foreach (array_keys($this->dbFields) as $key) {
+            $this->$key = Helpers::getFromBDD($row[$key]);
+        }
     }
 
   /**

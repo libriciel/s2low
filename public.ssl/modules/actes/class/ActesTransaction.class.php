@@ -3,6 +3,7 @@
 use S2lowLegacy\Class\actes\ActesClassificationCodesSQL;
 use S2low\DTO\ActesStatusHistoryEntry;
 use S2low\Enum\ActesStatus;
+use S2low\Repository\ActesTransactionRepository;
 use S2low\Services\Actes\ActesStatusChange;
 use S2lowLegacy\Class\actes\TypeTransaction;
 use S2lowLegacy\Class\Database;
@@ -355,16 +356,8 @@ class ActesTransaction extends DataObject
     public function getCurrentStatus()
     {
         if (isset($this->id) && !empty($this->id)) {
-            $sql = "SELECT status_id FROM actes_transactions_workflow atw WHERE date = ( SELECT MAX(date) FROM actes_transactions_workflow atw2 WHERE atw2.transaction_id = atw.transaction_id) AND transaction_id = ? ORDER BY atw.id DESC LIMIT 1";
-
-            $result = $this->db->select($sql, [$this->id]);
-
-            if (!$result->isError()) {
-                $row = $result->get_next_row();
-                return $row["status_id"];
-            }
-
-            return false;
+            $row = $this->latestDatedHistoryRow();
+            return $row["status_id"];
         }
         return false;
     }
@@ -375,13 +368,14 @@ class ActesTransaction extends DataObject
         if (! $this->id) {
             return false;
         }
-        $sql = "SELECT message FROM actes_transactions_workflow atw WHERE date = ( SELECT MAX(date) FROM actes_transactions_workflow atw2 WHERE atw2.transaction_id = atw.transaction_id) AND transaction_id = " . $this->id . " ORDER BY atw.id DESC LIMIT 1";
-        $result = $this->db->select($sql);
-        if ($result->isError()) {
-            return false;
-        }
-        $row = $result->get_next_row();
+        $row = $this->latestDatedHistoryRow();
         return $row["message"];
+    }
+
+    private function latestDatedHistoryRow(): array|false
+    {
+        return LegacyObjectsManager::getObject(ActesTransactionRepository::class)
+            ->latestDatedHistoryEntry($this->id)?->toRow() ?? false;
     }
 
   /**
@@ -1279,9 +1273,15 @@ class ActesTransaction extends DataObject
   */
     public function init()
     {
-        if (!parent :: init()) {
+        if (!isset($this->id) || empty($this->id)) {
             return false;
         }
+        $row = LegacyObjectsManager::getObject(ActesTransactionRepository::class)->findRow($this->id);
+        if ($row === null) {
+            $this->errorMsg = "::init - Résultat incorrect pour l'initialisation de l'entité";
+            return false;
+        }
+        $this->loadDbFields($row);
 
       // Traitement des codes matières
         $classif = explode(".", $this->classification);
@@ -1358,13 +1358,7 @@ class ActesTransaction extends DataObject
     public function fetchWorkflow()
     {
         if (isset($this->id) && count($this->workflow) <= 0) {
-            $sql = "SELECT id, status_id, date, message FROM actes_transactions_workflow WHERE transaction_id=? ORDER BY date, id ASC";
-
-            $result = $this->db->select($sql, [$this->id]);
-
-            if (!$result->isError()) {
-                $this->workflow = $result->get_all_rows();
-            }
+            $this->workflow = LegacyObjectsManager::getObject(ActesTransactionRepository::class)->history($this->id);
         }
 
         return $this->workflow;

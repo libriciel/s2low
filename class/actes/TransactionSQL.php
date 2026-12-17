@@ -4,6 +4,7 @@ namespace S2lowLegacy\Class\actes;
 
 use Exception;
 use S2low\Enum\ActesStatus;
+use S2low\Repository\ActesTransactionRepository;
 use S2lowLegacy\Lib\SQLQuery;
 
 class TransactionSQL
@@ -75,7 +76,7 @@ class TransactionSQL
     private $order;
     private $sortWay;
 
-    public function __construct(SQLQuery $sqlQuery)
+    public function __construct(SQLQuery $sqlQuery, private readonly ActesTransactionRepository $repository)
     {
         $this->sqlQuery = $sqlQuery;
         $this->limit = 10;
@@ -345,7 +346,6 @@ class TransactionSQL
      */
     public function fetchWorkflow(int $id)
     {
-        $sql = "SELECT id, status_id, date, message FROM actes_transactions_workflow WHERE transaction_id= ? ORDER BY date, id ASC";
-        return $this->sqlQuery->query($sql, $id);
+        return $this->repository->history($id);
     }
 }
