@@ -211,6 +211,9 @@ services:
   S2low\Services\UserAffiliation:
     public: true
 
+  S2low\Services\Actes\ActesStatusChange:
+    public: true
+
   S2low\Services\Helios\FTPHeliosReceiverFactory:
     public: true
     arguments:
