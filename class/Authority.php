@@ -10,6 +10,7 @@ namespace S2lowLegacy\Class;
 
 use S2low\DTO\AdministeringGroups;
 use S2low\Enum\AdministeredModule;
+use S2low\Repository\AuthorityRepository;
 
 class Authority extends DataObject
 {
@@ -87,7 +88,6 @@ class Authority extends DataObject
         parent::__construct($id);
         if ($id) {
             $this->init();
-            $this->initModulesPerms();
         }
     }
 
@@ -97,7 +97,17 @@ class Authority extends DataObject
   */
     public function init()
     {
-        return (parent::init() && $this->initModulesPerms());
+        if (! isset($this->id) || empty($this->id)) {
+            return false;
+        }
+        $row = LegacyObjectsManager::getObject(AuthorityRepository::class)->findRow($this->id);
+        if ($row === null) {
+            $this->errorMsg = "::init - Résultat incorrect pour l'initialisation de l'entité";
+            return false;
+        }
+        $this->loadDbFields($row);
+
+        return $this->initModulesPerms();
     }
 
   /**
