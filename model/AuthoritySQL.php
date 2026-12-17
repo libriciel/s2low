@@ -220,6 +220,10 @@ class AuthoritySQL extends SQL
 
     public function getInfo($id)
     {
+        if ($id === null) {
+            return false;
+        }
+
         return $this->repository->findRow($id) ?? false;
     }
 

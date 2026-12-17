@@ -15,7 +15,7 @@ class PastellPropertiesSQL extends SQL
 
     public function getPastellProperties($authority_id)
     {
-        $authority_info = $this->authorityRepository->findRow($authority_id) ?? false;
+        $authority_info = $authority_id === null ? false : $this->authorityRepository->findRow($authority_id) ?? false;
 
         $pastellProperties = new PastellProperties();
 
