@@ -220,6 +220,9 @@ services:
   S2low\Repository\ActesTransactionRepository:
     public: true
 
+  S2low\Repository\AuthorityRepository:
+    public: true
+
   S2low\Services\Helios\FTPHeliosReceiverFactory:
     public: true
     arguments:
