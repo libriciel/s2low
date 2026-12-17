@@ -144,6 +144,20 @@ class HeliosPrepareEnvoiSAETest extends S2lowTestCase
         yield 'utilisateur inconnu' => [999];
     }
 
+    public function testRefusesTheArchivingRequestOfAUserWhoseRoleIsNotRecognised(): void
+    {
+        $this->configurePastell();
+        $transactionId = $this->createTransaction();
+        $this->getSQLQuery()->query("UPDATE users SET role = 'XXX' WHERE id = 2");
+
+        $heliosPrepareEnvoiSAE = $this->getHeliosPrepareEnvoiSAE();
+
+        $isPutOnHold = $heliosPrepareEnvoiSAE->setArchiveEnAttenteEnvoiSEA(2, $transactionId);
+
+        static::assertFalse($isPutOnHold);
+        static::assertStringStartsWith('Rôle XXX inconnu', $heliosPrepareEnvoiSAE->getLastError());
+    }
+
     public function testsetArchiveEnAttenteEnvoiSEAManuellement()
     {
         $this->configurePastell();

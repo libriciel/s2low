@@ -115,6 +115,39 @@ class ActesPrepareEnvoiSAETest extends S2lowIntegrationTestCase
         $this->assertSame("Accès interdit", $this->getActesPrepareEnvoiSAE()->getLastError());
     }
 
+    public static function requestersUnknownToTheRule(): iterable
+    {
+        yield 'sans identifiant' => [null];
+        yield 'identifiant nul' => [0];
+        yield 'utilisateur inconnu' => [2147483000];
+    }
+
+    /**
+     * @dataProvider requestersUnknownToTheRule
+     */
+    public function testRefusesARequesterWhoIsNotAUser(?int $requesterId): void
+    {
+        $this->configurePastell();
+        $transaction_id = $this->createTransaction(4);
+
+        $result = $this->getActesPrepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA($requesterId, $transaction_id);
+
+        $this->assertFalse($result);
+        $this->assertSame("Accès interdit", $this->getActesPrepareEnvoiSAE()->getLastError());
+    }
+
+    public function testRefusesAnotherUserWhoseRoleIsNotRecognised(): void
+    {
+        $this->configurePastell();
+        $transaction_id = $this->createTransaction(4);
+        self::getContainer()->get(SQLQuery::class)->query("UPDATE users SET role = 'XXX' WHERE id = 53");
+
+        $result = $this->getActesPrepareEnvoiSAE()->setArchiveEnAttenteEnvoiSEA(53, $transaction_id);
+
+        $this->assertFalse($result);
+        $this->assertStringStartsWith('Rôle XXX inconnu', $this->getActesPrepareEnvoiSAE()->getLastError());
+    }
+
     public function getActesTransactionsSQL(): \S2lowLegacy\Class\actes\ActesTransactionsSQL
     {
         return self::getContainer()->get(ActesTransactionsSQL::class);
