@@ -84,6 +84,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
             $actes_files_upload_root,
             $actes_ministere_acronyme,
             self::getContainer()->getParameter('app.actes_appli_trigramme'),
+            self::getContainer()->get(ActesTransactionRepository::class),
         );
     }
 
@@ -341,6 +342,19 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
         $transaction_info = $actesTransactionsSQL->getInfo($transaction_id);
 
         $this->assertEquals(ActesStatus::ACQUITTEMENT_RECU->value, $transaction_info['last_status_id']);
+    }
+
+    public function testMessageMetierAnomalieOnACurrentStatusOutsideTheEnumLogsTheTransactionAndTheValue(): void
+    {
+        $this->copyDirectoryToAnalysePath(__DIR__ . "/../fixtures/test-message-anomalie");
+        $transactionId = $this->createTransaction(99);
+
+        $this->createActesAnalyseFichierRecuController()->analyseAll();
+
+        self::assertTrue($this->testHandler->hasErrorThatContains(
+            "Transaction Actes $transactionId : statut 99 inconnu (last_status_id)"
+        ));
+        self::assertSame(99, self::getContainer()->get(ActesTransactionsSQL::class)->getInfo($transactionId)['last_status_id']);
     }
 
     /**

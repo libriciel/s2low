@@ -5,6 +5,7 @@ namespace S2lowLegacy\Class\actes;
 /* Archive au sens SEDA et pas au sens Actes ... */
 
 use S2low\Enum\ActesStatus;
+use S2low\Repository\ActesTransactionRepository;
 use Psr\Log\LoggerInterface;
 use S2low\Services\CloudFileStorageInterface;
 use S2low\Services\LocalFileResolver;
@@ -53,6 +54,7 @@ class ActesArchiveControler
         private readonly RemoveStoredFilesOnDisk $removeActeEnveloppeOnDisk,
         private readonly BordereauPdfGenerator $bordereauPdfGenerator,
         private readonly ActeTamponne $acteTamponne,
+        private readonly ActesTransactionRepository $repository,
     ) {
         $this->pastellWrapperFactory = $pastellWrapperFactory;
         $this->actesTransactionsSQL = $actesTransactionsSQL;
@@ -376,12 +378,12 @@ class ActesArchiveControler
      */
     private function isTransactionInGoodStatus(int $transaction_id)
     {
-        $transactionsInfo = $this->actesTransactionsSQL->getInfo($transaction_id);
-        if ($transactionsInfo['last_status_id'] != ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE->value) {
+        $currentStatus = $this->repository->currentStatus($transaction_id);
+        if ($currentStatus !== ActesStatus::EN_ATTENTE_DE_TRANSMISSION_SAE) {
             $this->logger->error(sprintf(
                 "La transaction %d à envoyer au SAE n'est pas dans le bon status ! %d trouvé",
                 $transaction_id,
-                $transactionsInfo['last_status_id']
+                $currentStatus?->value
             ));
             return false;
         }

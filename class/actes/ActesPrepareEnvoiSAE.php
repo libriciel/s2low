@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class\actes;
 
 use S2low\Enum\ActesStatus;
+use S2low\Repository\ActesTransactionRepository;
 use Psr\Log\LoggerInterface;
 use S2low\Enum\UserRole;
 use S2low\Security\Voter\ArchiveRequester;
@@ -18,10 +19,10 @@ use S2lowLegacy\Model\UserSQL;
 class ActesPrepareEnvoiSAE
 {
     private const array ARCHIVABLE_STATUSES = [
-        ActesStatus::ACQUITTEMENT_RECU->value,
-        ActesStatus::VALIDE->value,
-        ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE->value,
-        ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE->value,
+        ActesStatus::ACQUITTEMENT_RECU,
+        ActesStatus::VALIDE,
+        ActesStatus::ERREUR_LORS_DE_L_ARCHIVAGE,
+        ActesStatus::ERREUR_LORS_DE_L_ENVOI_SAE,
     ];
 
     private $actesTransactionsSQL;
@@ -39,6 +40,7 @@ class ActesPrepareEnvoiSAE
         WorkerScript $workerScript,
         UserSQL $userSQL,
         private readonly ArchiveSendingRule $archiveSendingRule,
+        private readonly ActesTransactionRepository $repository,
     ) {
         $this->actesTransactionsSQL = $actesTransactionsSQL;
         $this->logger = $logger;
@@ -68,7 +70,8 @@ class ActesPrepareEnvoiSAE
             $user->init();
             $this->isAllowToSendArchive($user_id, $transactionsInfo);
 
-            if (!in_array($transactionsInfo['last_status_id'], self::ARCHIVABLE_STATUSES) || $transactionsInfo['type'] != 1) {
+            $currentStatus = $this->repository->currentStatus($transaction_id);
+            if (!in_array($currentStatus, self::ARCHIVABLE_STATUSES, true) || $transactionsInfo['type'] != 1) {
                 throw new UnrecoverableException("Impossible d'archiver une transaction qui n'est pas en état « Acquittement reçu » ou « Validé ».");
             }
             $this->authoritySQL->verifHasPastell($transactionsInfo[ActesTransactionsSQL::AUTHORITY_ID]);

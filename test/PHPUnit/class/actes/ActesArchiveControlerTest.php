@@ -8,6 +8,7 @@ use Exception;
 use Monolog\Level;
 use PastellConfigurationTestTrait;
 use PHPUnit\ActesUtilitiesTestTrait;
+use S2low\Repository\ActesTransactionRepository;
 use S2low\Services\CloudFileStorageInterface;
 use S2lowLegacy\Class\actes\ActesArchiveControler;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
@@ -91,7 +92,8 @@ class ActesArchiveControlerTest extends S2lowTestCase
             $actesTypePJSQL,
             $removeActeEnveloppeService,
             self::getContainer()->get(BordereauPdfGenerator::class),
-            self::getContainer()->get(ActeTamponne::class)
+            self::getContainer()->get(ActeTamponne::class),
+            self::getContainer()->get(ActesTransactionRepository::class)
         );
     }
 

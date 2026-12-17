@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class\actes;
 
 use S2low\Enum\ActesStatus;
+use S2low\Repository\ActesTransactionRepository;
 use Exception;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use finfo;
@@ -52,6 +53,7 @@ class ActesAnalyseFichierRecuController
         $actes_ministere_acronyme,
         #[Autowire('%app.actes_appli_trigramme%')]
         private readonly string $actesAppliTrigramme,
+        private readonly ActesTransactionRepository $repository,
     ) {
         $this->s2lowLogger = $s2lowLogger;
         $this->actes_response_tmp_local_path = $actes_response_tmp_local_path;
@@ -473,10 +475,10 @@ class ActesAnalyseFichierRecuController
         $transaction_id = $this->getBySirenAndNumeroInterne($fichierXML->siren, $fichierXML->numero_interne);
         $message = "Anomalie signalee par le {$this->actes_ministere_acronyme} : " . $fichierXML->nature_anomalie . " - " . $fichierXML->detail_anomalie;
 
-        $info_transaction = $this->actesTransactionsSQL->getInfo($transaction_id);
-        if ($info_transaction['last_status_id'] != ActesStatus::TRANSMIS->value) {
+        $currentStatus = $this->repository->currentStatus($transaction_id);
+        if ($currentStatus !== ActesStatus::TRANSMIS) {
             $this->s2lowLogger->info("$message");
-            $exception_message  = "Message d'anomalie reçu alors que le status de l'acte n'est plus transmis ({$info_transaction['last_status_id']} trouvé)";
+            $exception_message  = "Message d'anomalie reçu alors que le status de l'acte n'est plus transmis ({$currentStatus?->value} trouvé)";
             $this->s2lowLogger->error($exception_message);
             throw new Exception($exception_message);
         }
