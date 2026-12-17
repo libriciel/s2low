@@ -227,6 +227,15 @@ les scénarios d'erreur Pastell d'Actes et d'Helios (`pastell-injoignable`, `pas
 XDEBUG_MODE=coverage vendor/bin/phpunit integration_tests/GoldenMaster --no-coverage
 ```
 
+## Page qui laisse son dossier temporaire
+
+`TmpFolder::create()` crée `<dossier temporaire>/tedetis_tmp_folder_<mt_rand>` et refuse un nom déjà pris. La graine de
+`mt_rand` étant fixée avant chaque scénario, deux scénarios tirent le même nom : une page qui ne supprime pas son dossier
+(`actes_transac_validate.php`, qui y décompresse l'archive) ferait échouer le suivant avec « le répertoire existe », selon
+l'ordre d'exécution. Après chaque scénario, le harnais supprime les `tedetis_tmp_folder_*` apparus pendant lui
+(`TemporaryFolders`) ; la référence ne les relève pas. Un dossier du même nom laissé par un passage interrompu (processus
+tué) reste en place et fait échouer ces scénarios : le supprimer à la main.
+
 ## Page qui lit une table sans ORDER BY
 
 Une page qui lit une table sans `ORDER BY` la reçoit dans l'ordre physique des lignes, et PostgreSQL réutilise les
@@ -346,6 +355,9 @@ Corps, selon `Content-Type` :
   fige cet échec. Déclarer `externes` pour voir le chemin nominal.
 - Le contenu de `/data/certificates/_validca` dépend de la machine (téléchargé) : les pages qui le listent ou le lisent
   restent en exception, sauf le contrôle RGS des pages de télétransmission, rendu stable par la clé `certificat`.
+- `test/connexion2.php` redéfinit `TESTING_ENVIRONNEMENT`, que le bootstrap des tests a déjà défini : l'avertissement devient
+  une exception et le tableau de la page n'est jamais rendu. Sa référence fige cette exception, pas la page telle que la voit
+  un navigateur.
 
 ## À ne pas faire
 

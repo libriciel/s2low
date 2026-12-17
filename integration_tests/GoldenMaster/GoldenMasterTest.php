@@ -8,6 +8,7 @@ use Dom\HTMLDocument;
 use Exception;
 use IntegrationTests\GoldenMaster\Doubles\ExternalCalls;
 use IntegrationTests\S2lowIntegrationTestCase;
+use Libriciel\LibActes\ArchiveValidator;
 use PHPUnit\Util\ErrorHandler;
 use S2lowLegacy\Lib\FrontController;
 use S2lowLegacy\Lib\ObjectInstancier;
@@ -41,6 +42,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
 
     private int $outputBufferLevel;
     private ?StorageObserver $storage = null;
+    private ?TemporaryFolders $temporaryFolders = null;
     private bool $isRecorded = false;
     private ?ExternalCalls $externalCalls = null;
     private UploadedFiles $uploadedFiles;
@@ -56,6 +58,20 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
                 'Xdebug en mode develop garde les variables des fonctions traversées par les dernières exceptions, et retarde '
                 . 'leur destruction : lancer le golden master avec XDEBUG_MODE=coverage (CI) ou XDEBUG_MODE=off (voir README.md)'
             );
+        }
+        self::loadWithoutItsCompilationDiagnostics(ArchiveValidator::class);
+    }
+
+    // PHP émet la dépréciation « Using ${var} in strings » en compilant ArchiveValidator : une seule fois par processus, à la
+    // première page qui le charge. Selon l'ordre des scénarios, ou des suites qui l'ont déjà chargé, elle sortirait d'une page
+    // ou d'une autre.
+    private static function loadWithoutItsCompilationDiagnostics(string $class): void
+    {
+        $reporting = error_reporting(E_ALL & ~E_DEPRECATED);
+        try {
+            class_exists($class);
+        } finally {
+            error_reporting($reporting);
         }
     }
 
@@ -78,6 +94,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         $this->returnToTheWorkingDirectory();
         ClientCertificate::withdraw();
         $this->storage?->restore();
+        $this->temporaryFolders?->removeCreatedSince();
         parent::tearDown();
     }
 
@@ -143,11 +160,13 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
         }
         SeparateProcess::deliver($this->recordOf($scenario, $frontController, PageResponse::afterExit($output)));
         $this->storage?->restore();
+        $this->temporaryFolders?->removeCreatedSince();
         $this->uploadedFiles->remove();
     }
 
     private function startFromTheBaseState(Scenario $scenario): void
     {
+        $this->temporaryFolders = TemporaryFolders::observe();
         $this->sqlQuery->query(sprintf(self::RESET_SEQUENCES, self::FIRST_GENERATED_ID));
         (new FreshTableLayout($this->sqlQuery, $this->tablesToRestore()))->restore();
         mt_srand(self::RANDOM_SEED);
