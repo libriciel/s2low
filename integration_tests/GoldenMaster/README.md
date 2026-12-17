@@ -236,6 +236,11 @@ table en disposition neuve (`CLUSTER`, classe `FreshTableLayout`) : ses lignes r
 les écrivent. Une table concernée s'ajoute à `TABLES_READ_WITHOUT_ORDER_BY` dans `GoldenMasterTest`, qui doit avoir une
 clé primaire nommée `<table>_pkey`.
 
+Un `ORDER BY` incomplet a le même effet sur les lignes à égalité : la liste des utilisateurs de
+`admin/users/admin_users.php` trie sur le seul nom, et deux « Dupont » changeaient d'ordre selon les écritures annulées
+des tests passés avant. `users` est dans `TABLES_ALSO_READ_BY_THE_TEST` : le test la lit déjà dans sa transaction, donc
+elle n'est refaite que dans le processus du test. Un scénario en processus séparé attendrait son verrou jusqu'au délai.
+
 ## Enregistrer ou régénérer une référence
 
 Dans le conteneur `app` :
