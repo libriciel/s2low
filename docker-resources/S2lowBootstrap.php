@@ -99,9 +99,4 @@ class S2lowBootstrap
     {
         return parse_url(WEBSITE_SSL, PHP_URL_HOST);
     }
-
-    private function getMailHostname()
-    {
-        return parse_url(WEBSITE_MAIL, PHP_URL_HOST);
-    }
 }

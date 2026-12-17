@@ -4,7 +4,6 @@ class/Group.php
 class/HTMLLayout.php
 class/Helpers.php
 class/Log.php
-class/MailInit.php
 class/MenuHTML.php
 class/Module.php
 class/ModulePermission.php
@@ -20,5 +19,4 @@ public.ssl/modules/actes/class/ActesTransaction.class.php
 public.ssl/modules/helios/class/HeliosRetour.class.php
 public.ssl/modules/helios/class/HeliosTransaction.class.php
 public.ssl/modules/helios/class/HeliosTransactionWorkflow.class.php
-public.ssl/modules/mail/lib/MailPeer.php
 src/Command/Debug/CompareInstanciations.php

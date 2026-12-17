@@ -29,10 +29,3 @@ parameters:
       tenant: '%env(HELIOS_RETOUR_OPENSTACK_TENANT)%'
       region: '%env(HELIOS_RETOUR_OPENSTACK_REGION)%'
       container_prefix: '%env(HELIOS_RETOUR_OPENSTACK_SWIFT_CONTAINER_PREFIX)%'
-    mailsec:
-      url: '%env(MAILSEC_OPENSTACK_AUTHENTICATION_URL_V3)%'
-      username: '%env(MAILSEC_OPENSTACK_USERNAME)%'
-      password: '%env(MAILSEC_OPENSTACK_PASSWORD)%'
-      tenant: '%env(MAILSEC_OPENSTACK_TENANT)%'
-      region: '%env(MAILSEC_OPENSTACK_REGION)%'
-      container_prefix: '%env(MAILSEC_OPENSTACK_SWIFT_CONTAINER_PREFIX)%'

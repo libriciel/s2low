@@ -26,13 +26,11 @@ final class FinderFactoryTest extends TestCase
         mkdir($this->vfsRoot . '/actes', 0777, true);
         mkdir($this->vfsRoot . '/helios', 0777, true);
         mkdir($this->vfsRoot . '/responses', 0777, true);
-        mkdir($this->vfsRoot . '/mailsec', 0777, true);
 
         $this->finderFactory = new FinderFactory(
             $this->vfsRoot . '/actes',
             $this->vfsRoot . '/helios',
             $this->vfsRoot . '/responses',
-            $this->vfsRoot . '/mailsec',
             '*_acquit_*.xml',
             '*_retour_*.xml'
         );
@@ -158,35 +156,5 @@ final class FinderFactoryTest extends TestCase
 
         $this->assertCount(1, $files);
         $this->assertContains('123_acquit_456.xml', $files);
-    }
-
-    /**
-     * Vérifie que createMailSecFinder retourne une instance de Finder
-     */
-    public function testCreateMailSecFinderReturnsFinderInstance(): void
-    {
-        $finder = $this->finderFactory->createMailSecFinder();
-
-        $this->assertInstanceOf(Finder::class, $finder);
-    }
-
-    /**
-     * Vérifie que le finder pour MailSec ne recherche que les fichiers mail.zip
-     */
-    public function testCreateMailSecFinderSearchesMailZipFiles(): void
-    {
-        // Création des fichiers de test
-        file_put_contents($this->vfsRoot . '/mailsec/mail.zip', 'test');
-        file_put_contents($this->vfsRoot . '/mailsec/other.zip', 'test');
-
-        $finder = $this->finderFactory->createMailSecFinder();
-
-        $files = [];
-        foreach ($finder as $file) {
-            $files[] = $file->getFilename();
-        }
-
-        $this->assertCount(1, $files);
-        $this->assertContains('mail.zip', $files);
     }
 }

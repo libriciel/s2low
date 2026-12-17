@@ -20,7 +20,6 @@ class Initialisation
 {
     public const MODULENAMEACTES = 'actes';
     public const MODULENAMEHELIOS = 'helios';
-    public const MODULENAMEMAIL = 'mail';
 
     public function __construct(
         private readonly ModuleSQL $moduleSQL,

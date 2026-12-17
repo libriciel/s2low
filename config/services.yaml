@@ -28,9 +28,6 @@ parameters:
   app.image_for_stamp: '%env(default:app.image_for_stamp.default:IMAGE_FOR_STAMP)%'
   app.log.file: '%env(string:default:app.log.file.default:LOG_FILE)%'
   app.mail.dsn: '%env(string:default:app.mail.dsn.default:MAILER_DSN)%'
-  app.mail.message: '%env(default:app.mail.message.default:MAIL_MESSAGE)%'
-  app.mail.secure_description: '%env(default:app.mail.secure_description.default:MAIL_SECURE_DESCRIPTION)%'
-  app.mail.tedetis_from: '%env(default:app.mail.tedetis_from.default:MAIL_TEDETIS_FROM)%'
   app.mail.use_legacy_secure_mail: '%env(bool:default:app.mail.use_legacy_secure_mail.default:USE_LEGACY_SECURE_MAIL_FIELDS)%'
   app.only_use_validcargs: '%env(bool:default:app.only_use_validcargs.default:ONLY_USE_VALIDCARGS)%'
   app.openstack_enable: '%env(bool:default:app.openstack_enable.default:OPENSTACK_ENABLE)'
@@ -53,7 +50,6 @@ parameters:
   app.cloud_bucket.pes_aller: '%env(default:app.cloud_bucket.pes_aller.default:string:CLOUD_BUCKET_PES_ALLER)%'
   app.cloud_bucket.pes_acquit: '%env(default:app.cloud_bucket.pes_acquit.default:string:CLOUD_BUCKET_PES_ACQUIT)%'
   app.cloud_bucket.pes_retour: '%env(default:app.cloud_bucket.pes_retour.default:string:CLOUD_BUCKET_PES_RETOUR)%'
-  app.cloud_bucket.mailsec: '%env(default:app.cloud_bucket.mailsec.default:string:CLOUD_BUCKET_MAIL_SEC)%'
   app.cloud_storage_enabled: '%env(bool:OPENSTACK_ENABLE)%'
 
 
@@ -74,9 +70,6 @@ parameters:
   app.image_for_stamp.default: '%kernel.project_dir%/public.ssl/custom/images/s2low-stamp.png'
   app.log.file.default: '%app.log_path%s2low.log'
   app.mail.dsn.default: 'smtp://maildev:1025?verify_peer=0'
-  app.mail.message.default: 'Vous avez reçu un courrier recommandé par S2LOW'
-  app.mail.secure_description.default: 'ne-pas-repondre'
-  app.mail.tedetis_from.default: 's2low-mailsec@s2low.docker.libriciel.fr'
   app.mail.use_legacy_secure_mail.default: false
   app.only_use_validcargs.default: false
   app.openstack_enable.default: false
@@ -96,7 +89,6 @@ parameters:
   app.cloud_bucket.pes_aller.default: 'domainpesaller'
   app.cloud_bucket.pes_acquit.default: 'domainpesacquit'
   app.cloud_bucket.pes_retour.default: 'domainpesretour'
-  app.cloud_bucket.mailsec.default: 'domainmailsec'
   app.cloud_storage_enabled.default: false
   app.envelope_submission_enabled.default: false
 
@@ -123,8 +115,6 @@ parameters:
   app.helios_responses_error_path: '%app.workspace_directory%helios/response_error/'
   app.helios_zip_before_send: false
   app.log_issuer_name: 'Interface Web'
-  app.mail_file_upload_root: '%app.workspace_directory%mail/'
-  app.mail_files_without_transac_dir: '%app.mail_file_upload_root%%sans_transaction/'
   app.openssl_path: '/usr/bin/openssl'
   app.pades_valid_url: 'http://pades-valid:8080'
   app.path_to_rgs_valid_ca: '/data/certificates/_validca/validca/'
@@ -157,15 +147,11 @@ services:
       $database_json_definition_filepath: '%app.database_json_definition_file_path%'
       $database_sql_definition_filepath: '%app.database_sql_definition_filepath%'
       $environment: '%kernel.environment%'
-      $fromDescription: '%app.mail.secure_description%'
       $helios_files_upload_root: '%app.helios_files_upload_root%'
       $helios_responses_root: '%app.helios_responses_root%'
-      $mail_files_upload_root: '%app.mail_file_upload_root%'
       $opensslPath: '%app.openssl_path%'
       $projectDirectory: '%kernel.project_dir%'
       $rgs_validca_path: '%app.path_to_rgs_valid_ca%'
-      $s2lowFromMail: '%app.mail.tedetis_from%'
-      $subject: '%app.mail.message%'
       $tdt_from_email: '%app.mail.tdt_from_email%'
       $use_prod_notifications: '%app.use_prod_notifications%'
       $website: '%app.website%'
@@ -316,20 +302,6 @@ services:
     public: true
     arguments:
       $convert_api_logins_from_iso: '%app.convert_api_logins_from_iso%'
-
-  # ---------------------------------------------------------------------------------------------------------------------
-  # S2lowLegacy\Mail
-  # ---------------------------------------------------------------------------------------------------------------------
-
-  S2lowLegacy\Mail\:
-    resource: '../public.ssl/modules/mail/lib/'
-    autowire: false
-    autoconfigure: true
-    public: true
-
-  # TODO Deprecated en v6, v7 suppression
-  S2lowLegacy\Mail\MailUtil:
-    autowire: true
 
   # ---------------------------------------------------------------------------------------------------------------------
   # Namespace  S2lowLegacy : contient le code Legacy
@@ -714,17 +686,6 @@ services:
       $logger: '@monolog.logger.request'
       $openstack_enable: '%app.openstack_enable%'
 
-  S2lowLegacy\Class\mailsec\MailIncludedFilesCloudStorable:
-    public: true
-    arguments:
-      $mail_files_without_transac_dir: '%app.mail_files_without_transac_dir%'
-
-  S2lowLegacy\Class\mailsec\MailIncludedFilesCloudStorage:
-    public: true
-    arguments:
-      $logger: '@monolog.logger.request'
-      $openstack_enable: '%app.openstack_enable%'
-
   App\Http\Controllers\Admin\Admin_authorities:
     public: true
     tags: [ 'controller.service_arguments' ]
@@ -887,45 +848,6 @@ services:
       $clientCloudStorage: '@app.clientCloudStorage.pes_acquit'
       $localFileResolver: '@app.localFileResolver.pes_acquit'
       $fileDataProvider: '@S2low\Services\Helios\PesAcquitFileDataProvider'
-  #####################
-
-  ## Stockage Mail Securise
-  app.clientCloudStorage.mailsec:
-    class: S2low\Port\CloudClientInterface
-    factory: ['@S2low\Factory\S3FileStorageFactory', 'create']
-    arguments:
-      $bucket: '%app.cloud_bucket.mailsec%'
-
-  app.finder.mailsec:
-    class: Symfony\Component\Finder\Finder
-    factory: [ '@S2low\Services\FinderFactory', 'createMailSecFinder' ]
-
-  app.removeFiles.mailsec:
-    class: S2low\Services\RemoveStoredFilesOnDisk
-    arguments:
-      $cloudFileStorage: '@app.store.file.mailsec'
-      $fileDataProvider: '@S2lowLegacy\Class\mailsec\MailTransactionSQL'
-      $localFileResolver: '@app.localFileResolver.mailsec'
-      $localPathPrefix: '%app.mail_file_upload_root%'
-      $finder: '@app.finder.mailsec'
-      $transactionErrorDirectory: '%app.mail_files_without_transac_dir%'
-      $moveOrphelinsFiles: true
-
-  app.localFileResolver.mailsec:
-    public: true
-    class: S2low\Services\LocalFileResolver
-    arguments:
-      $fileDataProvider: '@S2lowLegacy\Class\mailsec\MailTransactionSQL'
-      $localPathPrefix: '%app.mail_file_upload_root%'
-
-  app.store.file.mailsec:
-    public: true
-    class: S2low\Services\CloudFileStorageInterface
-    factory: [ '@S2low\Factory\CloudFileStorageFactory', 'create' ]
-    arguments:
-      $clientCloudStorage: '@app.clientCloudStorage.mailsec'
-      $localFileResolver: '@app.localFileResolver.mailsec'
-      $fileDataProvider: '@S2lowLegacy\Class\mailsec\MailTransactionSQL'
   #####################
 
   S2low\Factory\CloudFileStorageFactory:

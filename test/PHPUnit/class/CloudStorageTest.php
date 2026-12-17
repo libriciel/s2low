@@ -10,7 +10,6 @@ use PHPUnit\Framework\MockObject\MockObject;
 use Psr\Log\LoggerInterface;
 use S2lowLegacy\Class\CloudStorage;
 use S2lowLegacy\Class\ICloudStorable;
-use S2lowLegacy\Class\mailsec\MailIncludedFilesCloudStorable;
 use S2lowLegacy\Class\TmpFolder;
 use S2lowLegacy\Lib\OpenStackSwiftWrapper;
 use S2lowLegacy\Model\LogsRequestData;
@@ -20,13 +19,13 @@ use UnexpectedValueException;
 
 class CloudStorageTest extends S2lowTestCase
 {
-    private function getMailIncludedFilesCloudStorable(
+    private function getCloudStorableWithDirectoryForFilesWithoutTransaction(
         string $file_path_on_disk,
         ?string $getDirectoryForFilesWithoutTransaction = null,
         ?string $getPathRelativeToUploadDir = null,
-    ): MailIncludedFilesCloudStorable | MockObject {
+    ): ICloudStorable | MockObject {
         $this->setOpenStackSwiftWrapper(false, false);
-        $iCloudStorable = $this->getMockBuilder(MailIncludedFilesCloudStorable::class)
+        $iCloudStorable = $this->getMockBuilder(ICloudStorable::class)
             ->disableOriginalConstructor()
             ->getMock();
 
@@ -391,7 +390,7 @@ class CloudStorageTest extends S2lowTestCase
 
         $tmpDir = new TmpFolder();
         $files_without_transaction_dir = $tmpDir->create();
-        $iCloudStorable = $this->getMailIncludedFilesCloudStorable(
+        $iCloudStorable = $this->getCloudStorableWithDirectoryForFilesWithoutTransaction(
             $file_to_send,
             $files_without_transaction_dir,
             $path_relative_to_upload_dir
@@ -436,7 +435,7 @@ class CloudStorageTest extends S2lowTestCase
 
         $tmpDir = new TmpFolder();
         $files_without_transaction_dir = $tmpDir->create();
-        $iCloudStorable = $this->getMailIncludedFilesCloudStorable(
+        $iCloudStorable = $this->getCloudStorableWithDirectoryForFilesWithoutTransaction(
             $file_to_send,
             $files_without_transaction_dir,
             'foo/bar/baz.txt'
@@ -456,7 +455,7 @@ class CloudStorageTest extends S2lowTestCase
         $file_to_send = $this->createFile();
         $tmpDir = new TmpFolder();
         $files_without_transaction_dir = $tmpDir->create();
-        $iCloudStorable = $this->getMailIncludedFilesCloudStorable(
+        $iCloudStorable = $this->getCloudStorableWithDirectoryForFilesWithoutTransaction(
             $file_to_send,
             $files_without_transaction_dir,
             'bar.txt'
@@ -478,7 +477,7 @@ class CloudStorageTest extends S2lowTestCase
         $file_to_send = $this->createFile();
         $tmpDir = new TmpFolder();
         $files_without_transaction_dir = $tmpDir->create();
-        $iCloudStorable = $this->getMailIncludedFilesCloudStorable(
+        $iCloudStorable = $this->getCloudStorableWithDirectoryForFilesWithoutTransaction(
             $file_to_send,
             $files_without_transaction_dir,
             'bar.txt'

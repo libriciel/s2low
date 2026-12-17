@@ -300,7 +300,7 @@ Environnement :
 
 - Les avertissements affichés (`Deprecated: …`) passent dans `diagnostics PHP` sans leur numéro de ligne
   (dépréciations de `fputcsv` dans l'export CSV).
-- Les valeurs de `WEBSITE_SSL`, `WEBSITE_MAIL` et `WEBSITE` deviennent `{WEBSITE_SSL}`… : elles viennent de
+- Les valeurs de `WEBSITE_SSL` et `WEBSITE` deviennent `{WEBSITE_SSL}`… : elles viennent de
   l'installation (`localhost:30443` dans la stack de Claude).
 - `EMAIL_ADMIN_TECHNIQUE` devient `{EMAIL_ADMIN_TECHNIQUE}` : `noreply@libriciel.invalid` dans la stack, la valeur
   par défaut de `docker/app/generate-config.sh` en CI (message de `send-critical-message.php`).
