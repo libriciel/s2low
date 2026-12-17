@@ -4,6 +4,23 @@ Ce changelog documente les correctifs de sécurité identifiés lors de la publi
 l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les
 dépendances transitives.
 
+## [7.0.0]
+
+### Corrections
+
+- L'API `helios_transac_get_status.php` renvoie le statut d'une transaction « À détruire » (21) ou « Documents indisponibles
+  pour le SAE » (23), au lieu d'une erreur 500. #1637
+- Une transaction Helios dont le dernier statut est inconnu passe en erreur, avec un message qui nomme ce statut, au lieu
+  d'être ignorée sans trace par l'analyse et l'envoi des fichiers. #1638
+
+### Sécurité
+
+- Un utilisateur dont la collectivité ou le groupe de la collectivité est désactivé est refusé dès l'authentification,
+  sur toutes les pages et toutes les API, comme un utilisateur désactivé, y compris quand sa session était déjà ouverte. #1637
+- Changement d'API : dans ce cas, les API renvoient l'échec d'authentification habituel de leur mode de connexion,
+  par exemple une redirection vers `/connexion-status/` avec un certificat seul, ou la réponse `KO` « La connexion n'a
+  pas pu être établie » avec un certificat partagé et un identifiant. #1637
+
 ## [6.0.0]
 
 ### Évolutions
@@ -44,20 +61,11 @@ dépendances transitives.
   compris lorsqu'il est réservé à plusieurs groupes. #1576
 - La gestion des utilisateurs propose à l'administrateur de groupe, pour filtrer la liste comme pour rattacher un utilisateur,
   toutes les collectivités dont son groupe administre Actes ou Helios ; le filtre « Groupe » du super administrateur les retient aussi. #1597
-- L'API `helios_transac_get_status.php` renvoie le statut d'une transaction « À détruire » (21) ou « Documents indisponibles
-  pour le SAE » (23), au lieu d'une erreur 500. #1637
-- Une transaction Helios dont le dernier statut est inconnu passe en erreur, avec un message qui nomme ce statut, au lieu
-  d'être ignorée sans trace par l'analyse et l'envoi des fichiers. #1638
 
 ### Sécurité
 
 - La page de gestion des collectivités et son API, qui servaient toutes les collectivités à un administrateur de collectivité,
   lui sont désormais refusées. #1585
-- Un utilisateur dont la collectivité ou le groupe de la collectivité est désactivé est refusé dès l'authentification,
-  sur toutes les pages et toutes les API, comme un utilisateur désactivé, y compris quand sa session était déjà ouverte. #1637
-- Changement d'API : dans ce cas, les API renvoient l'échec d'authentification habituel de leur mode de connexion,
-  par exemple une redirection vers `/connexion-status/` avec un certificat seul, ou la réponse `KO` « La connexion n'a
-  pas pu être établie » avec un certificat partagé et un identifiant. #1637
 
 ### Suppressions
 
