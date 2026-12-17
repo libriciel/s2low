@@ -71,6 +71,18 @@ class GetStatusTest extends S2lowIntegrationTestCase
                     'statusEnReponse' => HeliosStatus::EN_TRAITEMENT->value
                 ]
             ],
+            [
+                [
+                    'status' => HeliosStatus::A_DETRUIRE->value,
+                    'statusEnReponse' => HeliosStatus::A_DETRUIRE->value
+                ]
+            ],
+            [
+                [
+                    'status' => HeliosStatus::ERREUR_SAE_DOCUMENTS_INDISPONIBLES->value,
+                    'statusEnReponse' => HeliosStatus::ERREUR_SAE_DOCUMENTS_INDISPONIBLES->value
+                ]
+            ],
         ];
     }
 

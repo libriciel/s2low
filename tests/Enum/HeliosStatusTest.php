@@ -51,38 +51,12 @@ final class HeliosStatusTest extends TestCase
         self::assertSame(HeliosStatus::ERREUR_SAE_DOCUMENTS_INDISPONIBLES, HeliosStatus::from(23));
     }
 
-    public function testStatusApiRejects23WithTheValueErrorOfAnUnknownValue(): void
-    {
-        $this->expectException(ValueError::class);
-        $this->expectExceptionMessage('23 is not a valid backing value for enum S2low\Enum\HeliosStatus');
-
-        HeliosStatus::fromStatusApi(23);
-    }
-
-    public function testStatusApiRejects21WithTheValueErrorOfAnUnknownValue(): void
-    {
-        $this->expectException(ValueError::class);
-        $this->expectExceptionMessage('21 is not a valid backing value for enum S2low\Enum\HeliosStatus');
-
-        HeliosStatus::fromStatusApi(21);
-    }
-
-    public function testStatusApiRejectsAValueOutsideTheEnum(): void
+    public function testFromRejectsAValueOutsideTheEnum(): void
     {
         $this->expectException(ValueError::class);
         $this->expectExceptionMessage('12 is not a valid backing value for enum S2low\Enum\HeliosStatus');
 
-        HeliosStatus::fromStatusApi(12);
-    }
-
-    public function testStatusApiAcceptsEveryOtherCase(): void
-    {
-        $refusedValues = [21, 23];
-        foreach (HeliosStatus::cases() as $case) {
-            if (! in_array($case->value, $refusedValues, true)) {
-                self::assertSame($case, HeliosStatus::fromStatusApi($case->value));
-            }
-        }
+        HeliosStatus::from(12);
     }
 
     public function testTheSaeWorkerArchivesFromFiveStatuses(): void

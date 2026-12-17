@@ -75,7 +75,7 @@ $pesAcquitResolver = $objectInstancier->get('app.localFileResolver.pes_acquit');
 
 $storePesAcquit->downloadFileFromCloud($transaction['id']);
 $PESAcquitExist = file_exists($pesAcquitResolver->getFullPath($transaction['id']));
-$transactionStatus = HeliosStatus::fromStatusApi($transaction['status']);
+$transactionStatus = HeliosStatus::from($transaction['status']);
 
 $transactionStatus = ApiHeliosStatusResolver::getStatus(
     $PESAcquitExist,

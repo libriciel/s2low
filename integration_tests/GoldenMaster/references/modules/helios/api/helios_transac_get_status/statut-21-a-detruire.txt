@@ -1,9 +1,10 @@
-statut: 500
+statut: 200
 en-têtes:
-  Content-Type: text/html; charset=UTF-8
+  Content-Type: text/xml
 session:
   id_login: 13
 exceptions interceptées: (aucun)
 diagnostics PHP: (aucun)
 corps:
-  page d'erreur : 21 is not a valid backing value for enum S2low\Enum\HeliosStatus (500 Internal Server Error)
+  xml
+  <transaction><id>100</id><resultat>OK</resultat><message>A dÃ©truire</message><status>21</status></transaction>

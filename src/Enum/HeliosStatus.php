@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace S2low\Enum;
 
-use ValueError;
-
 enum HeliosStatus: int
 {
     case ERREUR = -1;
@@ -29,18 +27,6 @@ enum HeliosStatus: int
     case DETRUITE = 22;
     case ERREUR_SAE_DOCUMENTS_INDISPONIBLES = 23;
     case TRANSMIS_SANS_ACK = 24;
-
-    private const array STATUSES_UNKNOWN_TO_THE_STATUS_API = [self::A_DETRUIRE, self::ERREUR_SAE_DOCUMENTS_INDISPONIBLES];
-
-    public static function fromStatusApi(int $value): self
-    {
-        $status = self::from($value);
-        if (in_array($status, self::STATUSES_UNKNOWN_TO_THE_STATUS_API, true)) {
-            throw new ValueError(sprintf('%d is not a valid backing value for enum %s', $value, self::class));
-        }
-
-        return $status;
-    }
 
     public static function valuesArchivableBySaeWorker(): array
     {
