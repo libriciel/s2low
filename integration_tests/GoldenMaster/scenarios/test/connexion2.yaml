@@ -1,0 +1,11 @@
+# Page de test servie telle quelle (config/legacy/pages.yaml), sans contrôle de rôle : seul le pare-feu y fait entrer un utilisateur.
+test/connexion2.php:
+  - id: utilisateur-connecte
+    type: nominal
+    role: USER
+    note: >-
+      la première ligne de la page redéfinit TESTING_ENVIRONNEMENT, déjà défini par le bootstrap des tests : l'avertissement
+      devient une exception (gestionnaire d'erreurs de PHPUnit) et le tableau de la page n'est jamais rendu ; le rôle n'y change rien
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
