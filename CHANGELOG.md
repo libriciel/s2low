@@ -12,6 +12,8 @@ dépendances transitives.
   pour le SAE » (23), au lieu d'une erreur 500. #1637
 - Une transaction Helios dont le dernier statut est inconnu passe en erreur, avec un message qui nomme ce statut, au lieu
   d'être ignorée sans trace par l'analyse et l'envoi des fichiers. #1638
+- Une transaction Actes dont le statut courant est inconnu passe en erreur, avec un message qui nomme ce statut, au lieu
+  d'être ignorée par l'analyse et l'envoi des fichiers. #1638
 
 ### Sécurité
 

@@ -3,7 +3,9 @@
 namespace S2lowLegacy\Class\actes;
 
 use S2low\Enum\ActesStatus;
+use S2low\Exceptions\UnknownActesStatusException;
 use S2low\Repository\ActesTransactionRepository;
+use S2low\Services\Actes\ActesUnknownStatusErrorRecorder;
 use Error;
 use Psr\Log\LoggerInterface;
 use S2low\Services\CloudFileStorageInterface;
@@ -53,6 +55,7 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
         #[Autowire(service: 'app.store.file.acte_enveloppe')]
         private readonly CloudFileStorageInterface $cloudActeStorage,
         private readonly ActesTransactionRepository $repository,
+        private readonly ActesUnknownStatusErrorRecorder $unknownStatusErrorRecorder,
     ) {
         $this->actes_appli_trigramme = $actes_appli_trigramme;
         $this->actes_appli_quadrigramme = $actes_appli_quadrigramme;
@@ -217,9 +220,19 @@ class ActesAnalyseFichierAEnvoyerWorker implements IWorker
         $result = false;
         $transaction_ids = $this->actesTransactionsSQL->getIdByEnvelopeId($enveloppe_id);
         foreach ($transaction_ids as $transaction_id) {
-            $result = $result || $this->repository->currentStatus($transaction_id) === ActesStatus::POSTE;
+            $result = $result || $this->isPosted($transaction_id);
         }
         return $result;
+    }
+
+    private function isPosted(int $transactionId): bool
+    {
+        try {
+            return $this->repository->currentStatus($transactionId) === ActesStatus::POSTE;
+        } catch (UnknownActesStatusException $unknownStatus) {
+            $this->unknownStatusErrorRecorder->record($transactionId, $unknownStatus);
+            return false;
+        }
     }
 
     /**

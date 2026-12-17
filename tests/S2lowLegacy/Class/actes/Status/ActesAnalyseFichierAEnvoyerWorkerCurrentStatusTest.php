@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace S2low\Tests\S2lowLegacy\Class\actes\Status;
 
-use S2low\Exceptions\UnknownActesStatusException;
 use S2lowLegacy\Class\actes\ActesAnalyseFichierAEnvoyerWorker;
 use S2lowTestCase;
 
@@ -20,16 +19,6 @@ final class ActesAnalyseFichierAEnvoyerWorkerCurrentStatusTest extends S2lowTest
         $transactionId = $this->insertTransaction(null);
 
         self::assertFalse($this->analyseFichierAEnvoyerWorker()->isDataValid($this->envelopeOf($transactionId)));
-    }
-
-    public function testAnalyseFichierAEnvoyerWorkerFailsOnACurrentStatusOutsideTheEnumWithTheTransactionAndTheValue(): void
-    {
-        $transactionId = $this->insertTransaction(self::STATUS_ABSENT_FROM_THE_ENUM);
-
-        $this->expectException(UnknownActesStatusException::class);
-        $this->expectExceptionMessage("Transaction Actes $transactionId : statut 99 inconnu (last_status_id)");
-
-        $this->analyseFichierAEnvoyerWorker()->isDataValid($this->envelopeOf($transactionId));
     }
 
     public function testAnalyseFichierAEnvoyerWorkerDoesNotReadTheStatusesAfterAPostedTransaction(): void
