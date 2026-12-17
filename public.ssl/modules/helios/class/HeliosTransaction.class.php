@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Repository\HeliosTransactionRepository;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DataObject;
@@ -159,8 +160,16 @@ class HeliosTransaction extends DataObject
   */
     public function init()
     {
-        if (!parent :: init()) {
+        if (!isset($this->id) || empty($this->id)) {
             return false;
+        }
+        $row = LegacyObjectsManager::getObject(HeliosTransactionRepository::class)->findRow($this->id);
+        if ($row === null) {
+            $this->errorMsg = "::init - Résultat incorrect pour l'initialisation de l'entité";
+            return false;
+        }
+        foreach (array_keys($this->dbFields) as $key) {
+            $this->$key = Helpers::getFromBDD($row[$key]);
         }
         return true;
     }
@@ -240,16 +249,8 @@ class HeliosTransaction extends DataObject
     public function getCurrentStatus()
     {
         if (isset($this->id) && !empty($this->id)) {
-            $sql = "SELECT status_id, message FROM helios_transactions_workflow atw WHERE date = ( SELECT MAX(date) FROM helios_transactions_workflow atw2 WHERE atw2.transaction_id = atw.transaction_id) AND transaction_id = ? ORDER BY atw.id DESC LIMIT 1";
-
-            $result = $this->db->select($sql, [ $this->id ]);
-
-            if (!$result->isError()) {
-                $row = $result->get_next_row();
-                return $row["status_id"];
-            }
-
-            return false;
+            return LegacyObjectsManager::getObject(HeliosTransactionRepository::class)
+                ->latestHistoryEntry($this->id)?->statusId;
         }
     }
 

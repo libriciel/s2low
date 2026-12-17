@@ -1,5 +1,6 @@
 <?php
 
+use S2low\Repository\HeliosTransactionRepository;
 use S2lowLegacy\Class\LegacyObjectsManager;
 use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\DataObject;
@@ -118,34 +119,14 @@ class HeliosTransactionWorkflow extends DataObject
 
     public static function getCurrentStatusId($transaction_id)
     {
-        $db = LegacyObjectsManager::getObject(Database::class);
-
-        $sql = "SELECT status_id FROM helios_transactions_workflow atw WHERE date = ( SELECT MAX(date) FROM helios_transactions_workflow atw2 WHERE atw2.transaction_id = atw.transaction_id) AND transaction_id = ? ORDER BY atw.id DESC LIMIT 1";
-
-        $result = $db->select($sql, [$transaction_id]);
-
-        if (!$result->isError() && $result->num_row() == 1) {
-            $row = $result->get_next_row();
-            return $row["status_id"];
-        }
-
-        return false;
+        return LegacyObjectsManager::getObject(HeliosTransactionRepository::class)
+            ->latestHistoryEntry($transaction_id)?->statusId ?? false;
     }
 
     public static function getCurrentStatus($transaction_id)
     {
-        $db = LegacyObjectsManager::getObject(Database::class);
-
-        $sql = "SELECT message FROM helios_transactions_workflow atw WHERE date = ( SELECT MAX(date) FROM helios_transactions_workflow atw2 WHERE atw2.transaction_id = atw.transaction_id) AND transaction_id = ? ORDER BY atw.id DESC LIMIT 1";
-
-        $result = $db->select($sql, [$transaction_id]);
-
-        if (!$result->isError() && $result->num_row() == 1) {
-            $row = $result->get_next_row();
-            return $row["message"];
-        }
-
-        return false;
+        return LegacyObjectsManager::getObject(HeliosTransactionRepository::class)
+            ->latestHistoryEntry($transaction_id)?->message ?? false;
     }
     public static function getCurrentDate($transaction_id)
     {
