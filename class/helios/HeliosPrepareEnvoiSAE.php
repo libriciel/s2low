@@ -5,7 +5,7 @@ namespace S2lowLegacy\Class\helios;
 use Exception;
 use Psr\Log\LoggerInterface;
 use S2low\Enum\HeliosStatus;
-use S2low\Enum\UserRole;
+use S2low\Repository\UserRepository;
 use S2low\Repository\HeliosTransactionRepository;
 use S2low\Security\Voter\ArchiveRequester;
 use S2low\Security\Voter\ArchiveSendingRule;
@@ -13,7 +13,6 @@ use S2low\Security\Voter\TransactionToArchive;
 use S2lowLegacy\Lib\UnrecoverableException;
 use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
-use S2lowLegacy\Model\UserSQL;
 
 class HeliosPrepareEnvoiSAE
 {
@@ -21,14 +20,13 @@ class HeliosPrepareEnvoiSAE
 
     private $heliosTransactionsSQL;
     private $pesAllerRetriever;
-    private $userSQL;
     private $authoritySQL;
     private LoggerInterface $logger;
 
     public function __construct(
         PesAllerRetriever $pesAllerRetriever,
         LoggerInterface $logger,
-        UserSQL $userSQL,
+        private readonly UserRepository $userRepository,
         AuthoritySQL $authoritySQL,
         HeliosTransactionsSQL $heliosTransactionsSQL,
         private readonly ArchiveSendingRule $archiveSendingRule,
@@ -39,7 +37,6 @@ class HeliosPrepareEnvoiSAE
         $this->authoritySQL = $authoritySQL;
         $this->pesAllerRetriever = $pesAllerRetriever;
         $this->logger = $logger;
-        $this->userSQL = $userSQL;
     }
 
     public function getLastError()
@@ -105,12 +102,8 @@ class HeliosPrepareEnvoiSAE
         if ($transaction->isAuthoredBy((int)$user_id)) {
             return true;
         }
-        $user_info = $this->userSQL->getInfo($user_id);
-        $requester = new ArchiveRequester(
-            (int)$user_id,
-            UserRole::fromRole($user_info['role'] ?? null),
-            isset($user_info[UserSQL::AUTHORITY_ID]) ? (int)$user_info[UserSQL::AUTHORITY_ID] : null
-        );
+        $user = $this->userRepository->find($user_id);
+        $requester = new ArchiveRequester((int)$user_id, $user?->role, $user?->authorityId);
         if ($this->archiveSendingRule->allows($requester, $transaction)) {
             return true;
         }

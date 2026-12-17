@@ -6,12 +6,12 @@ namespace S2low\Tests\Command;
 
 use Psr\Log\NullLogger;
 use S2low\Command\JournalRequestCommand;
+use S2low\Repository\UserRepository;
 use S2low\Services\MailActesNotifications\MailerSymfonyFactory;
 use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\LogsHistoriqueSQL;
 use S2lowLegacy\Model\LogsRequestData;
 use S2lowLegacy\Model\LogsRequestSQL;
-use S2lowLegacy\Model\UserSQL;
 use S2lowTestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Mailer\Envelope;
@@ -95,7 +95,7 @@ final class JournalRequestCommandTest extends S2lowTestCase
         $command = new JournalRequestCommand(
             self::getContainer()->get(LogsHistoriqueSQL::class),
             self::getContainer()->get(LogsRequestSQL::class),
-            self::getContainer()->get(UserSQL::class),
+            self::getContainer()->get(UserRepository::class),
             new NullLogger(),
             new MailerSymfonyFactory($mailer, 'tdt@s2low.invalid'),
             $this->exportDirectory,

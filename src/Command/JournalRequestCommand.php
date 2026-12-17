@@ -3,13 +3,13 @@
 namespace S2low\Command;
 
 use Psr\Log\LoggerInterface;
+use S2low\Repository\UserRepository;
 use S2low\Services\MailActesNotifications\MailerSymfonyFactory;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Lib\SigTermHandler;
 use S2lowLegacy\Model\LogsHistoriqueSQL;
 use S2lowLegacy\Model\LogsRequestData;
 use S2lowLegacy\Model\LogsRequestSQL;
-use S2lowLegacy\Model\UserSQL;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -35,15 +35,11 @@ class JournalRequestCommand extends Command
      * @var LoggerInterface
      */
     private LoggerInterface $logger;
-    /**
-     * @var \S2lowLegacy\Model\UserSQL
-     */
-    private UserSQL $userSQL;
 
     public function __construct(
         LogsHistoriqueSQL $logsHistoriqueSQL,
         LogsRequestSQL $logsRequestSQL,
-        UserSQL $userSQL,
+        private readonly UserRepository $userRepository,
         LoggerInterface $s2lowLogger,
         MailerSymfonyFactory $mailerSymfonyFactory,
         #[Autowire('%app.export_logs_directory%')]
@@ -51,7 +47,6 @@ class JournalRequestCommand extends Command
     ) {
         $this->logsHistoriqueSQL = $logsHistoriqueSQL;
         $this->logsRequestSQL = $logsRequestSQL;
-        $this->userSQL = $userSQL;
         $this->logger = $s2lowLogger;
         $this->mailerSymfonyFactory = $mailerSymfonyFactory;
         parent::__construct();
@@ -97,15 +92,13 @@ class JournalRequestCommand extends Command
             $this->logsHistoriqueSQL->request($logsRequestData, $output_filename);
             $this->logsRequestSQL->setAvailable($request['id']);
 
-            $user_id_demandeur = $request['user_id_demandeur'];
-
-            $user_info = $this->userSQL->getInfo($user_id_demandeur);
+            $requester = $this->userRepository->get($request['user_id_demandeur']);
 
             $messageMail = "Bonjour,\nVotre fichier contenant les lignes du journal est disponible sur " .
                 Helpers::getLink("/common/logs_request_view.php") . "\n\nCelui-ci est disponible pendant 24 heures.\n\nCordialement.\n";
 
             $mail = $this->mailerSymfonyFactory->getInstance();
-            $mail->addRecipient($user_info['email']);
+            $mail->addRecipient($requester->email);
             $mail->sendMail("[S2LOW] Journal disponible", $messageMail);
 
             if ($sigtermHandler->isSigtermCalled()) {

@@ -5,7 +5,7 @@ namespace S2lowLegacy\Class\actes;
 use S2low\Enum\ActesStatus;
 use S2low\Repository\ActesTransactionRepository;
 use Psr\Log\LoggerInterface;
-use S2low\Enum\UserRole;
+use S2low\Repository\UserRepository;
 use S2low\Security\Voter\ArchiveRequester;
 use S2low\Security\Voter\ArchiveSendingRule;
 use S2low\Security\Voter\TransactionToArchive;
@@ -14,7 +14,6 @@ use S2lowLegacy\Class\WorkerScript;
 use Exception;
 use S2lowLegacy\Lib\UnrecoverableException;
 use S2lowLegacy\Model\AuthoritySQL;
-use S2lowLegacy\Model\UserSQL;
 
 class ActesPrepareEnvoiSAE
 {
@@ -29,7 +28,6 @@ class ActesPrepareEnvoiSAE
     private $logger;
     private $authoritySQL;
     private $workerScript;
-    private $userSQL;
 
     private $lastError;
 
@@ -38,7 +36,7 @@ class ActesPrepareEnvoiSAE
         LoggerInterface $logger,
         AuthoritySQL $authoritySQL,
         WorkerScript $workerScript,
-        UserSQL $userSQL,
+        private readonly UserRepository $userRepository,
         private readonly ArchiveSendingRule $archiveSendingRule,
         private readonly ActesTransactionRepository $repository,
     ) {
@@ -46,7 +44,6 @@ class ActesPrepareEnvoiSAE
         $this->logger = $logger;
         $this->authoritySQL = $authoritySQL;
         $this->workerScript = $workerScript;
-        $this->userSQL = $userSQL;
     }
 
     public function getLastError()
@@ -114,12 +111,8 @@ class ActesPrepareEnvoiSAE
         if ($transaction->isAuthoredBy((int)$user_id)) {
             return true;
         }
-        $user_info = $this->userSQL->getInfo($user_id);
-        $requester = new ArchiveRequester(
-            (int)$user_id,
-            UserRole::fromRole($user_info['role'] ?? null),
-            isset($user_info[UserSQL::AUTHORITY_ID]) ? (int)$user_info[UserSQL::AUTHORITY_ID] : null
-        );
+        $user = $user_id ? $this->userRepository->find($user_id) : null;
+        $requester = new ArchiveRequester((int)$user_id, $user?->role, $user?->authorityId);
         if ($this->archiveSendingRule->allows($requester, $transaction)) {
             return true;
         }
