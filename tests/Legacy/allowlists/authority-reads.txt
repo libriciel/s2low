@@ -1,0 +1,5 @@
+class/Authority.php par-id SELECT siren FROM authorities WHERE id =
+script/actes/monitoring_actes_versement.php par-id SELECT name FROM authorities WHERE id =
+script/actes/monitoring_actes_versement.php par-id SELECT pastell_url,pastell_id_e FROM authorities WHERE id =
+script/helios/migre_postes_comptables.php par-id SELECT id,name,helios_ftp_dest FROM authorities where id=
+script/helios/monitoring_helios_versement.php par-id SELECT name FROM authorities WHERE id =
