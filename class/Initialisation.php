@@ -28,7 +28,6 @@ class Initialisation
         private readonly AuthoritySQL $authoritySQL,
         private readonly GroupSQL $groupSQL,
         private readonly S2lowRedirect $s2lowRedirect,
-        private readonly Authentification $authentification,
         private readonly AuthorizationCheckerInterface $authorizationChecker,
     ) {
     }
@@ -38,17 +37,13 @@ class Initialisation
      */
     public function doInit(): InitData
     {
-        $userId = $this->authentification->getUserIdRememberedInSession();
-        if ($userId === null) {
-            $me = new User();
-
-            if (!$me->authenticate()) {
-                $_SESSION['error'] = "Échec de l'authentification";
-                header('Location: ' . Helpers::getLink('connexion-status'));
-                exit();
-            }
-            $userId = (int)$me->getId();
+        $me = new User();
+        if (!$me->authenticate()) {
+            $_SESSION['error'] = "Échec de l'authentification";
+            header('Location: ' . Helpers::getLink('connexion-status'));
+            exit();
         }
+        $userId = (int)$me->getId();
 
         $userInfo = $this->userSQL->getInfo($userId);
 

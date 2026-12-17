@@ -81,6 +81,16 @@ class ControllerTest extends S2lowIntegrationTestCase
         $this->controller->verifAdmin();
     }
 
+    public function testVerifUserRefusesAnAuthenticatedUserWhoseAuthorityIsDisabled(): void
+    {
+        $this->setUserWithRole(UserRole::Utilisateur);
+        $this->getSQLQuery()->query('UPDATE authorities SET status = 0 WHERE id = 1');
+
+        $this->expectException(RedirectException::class);
+        $this->expectExceptionMessage("Échec de l'authentification");
+        $this->controller->verifUser();
+    }
+
     public function testVerifNotAdmin()
     {
         // Utiliser un user qui n'est pas admin

@@ -38,11 +38,4 @@ class Authentification
 
         throw new Exception("La connexion n'a pas pu être établie");
     }
-
-    public function getUserIdRememberedInSession(): ?int
-    {
-        $userId = $this->environnement->session()->get(self::SESSION_USER_ID);
-
-        return empty($userId) ? null : (int)$userId;
-    }
 }

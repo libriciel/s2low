@@ -162,7 +162,9 @@ class Controller
     public function verifUser()
     {
         $this->me = new User();
-        $this->me->authenticate();
+        if (! $this->me->authenticate()) {
+            $this->displayErrorAndExit("Échec de l'authentification", "connexion-status");
+        } // @codeCoverageIgnore
     }
 
     public function verifAdmin($authority_id = false)

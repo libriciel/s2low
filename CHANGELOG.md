@@ -51,6 +51,11 @@ dépendances transitives.
 
 - La page de gestion des collectivités et son API, qui servaient toutes les collectivités à un administrateur de collectivité,
   lui sont désormais refusées. #1585
+- Un utilisateur dont la collectivité ou le groupe de la collectivité est désactivé est refusé dès l'authentification,
+  sur toutes les pages et toutes les API, comme un utilisateur désactivé, y compris quand sa session était déjà ouverte. #1637
+- Changement d'API : dans ce cas, les API renvoient l'échec d'authentification habituel de leur mode de connexion,
+  par exemple une redirection vers `/connexion-status/` avec un certificat seul, ou la réponse `KO` « La connexion n'a
+  pas pu être établie » avec un certificat partagé et un identifiant. #1637
 
 ### Suppressions
 
