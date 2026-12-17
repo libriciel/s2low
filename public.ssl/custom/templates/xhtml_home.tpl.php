@@ -2,7 +2,6 @@
 
 /** @var S2lowLegacy\Class\HTMLLayout $this */
 
-use S2lowLegacy\Model\MessageAdminSQL;
 
 echo "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" ?>
 <!DOCTYPE html>
@@ -46,17 +45,6 @@ echo "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" ?>
                     <p class="home">
                         L'accès aux services est réservé aux personnes autorisées disposant d'un <a href="http://faq.adullact.org/general/16-certificats-electroniques-et-dispositifs-de-teletransmission">certificat électronique</a> à cet effet.
                     </p>
-                    <?php
-
-                    $objectInstancier  = \S2lowLegacy\Class\LegacyObjectsManager::getLegacyObjectInstancier();
-                    /** @var MessageAdminSQL $messageAdminSQL */
-                    $messageAdminSQL = $objectInstancier->get(MessageAdminSQL::class);
-                    $messageAdmin = $messageAdminSQL->getPublishedMessage();
-                    if ($messageAdmin->message_id) {
-                        $messageAdmin->displayMessage();
-                    }
-
-                    ?>
 
 
                     <div id="mention">

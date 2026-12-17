@@ -21,9 +21,6 @@
             {% endfor %}
         </div>
         {% include 'components/certificat_expiration_warning.html.twig' with {'nb_day_before_certificate_expire': app.user.certExpirationDate|days_ago} %}
-        {% if this.messageAdminTitle is not null %}
-            <a class="label label-{{ this.getCssLevel|toCssClass }} menu-message-admin" href="/">{{ this.messageAdminTitle }}</a>
-        {% endif %}
     {% else %}
         <div id="menu-header">
             <a href="{{ url_index_ssl }}">Accéder au site</a><br/>

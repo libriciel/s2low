@@ -8,7 +8,6 @@ use S2low\Helpers\UserIdentityHelper;
 use S2low\Services\UserAffiliation;
 use S2lowLegacy\Lib\X509Certificate;
 use S2lowLegacy\Model\GroupSQL;
-use S2lowLegacy\Model\MessageAdminSQL;
 
 class MenuHTML
 {
@@ -94,13 +93,6 @@ class MenuHTML
                             <strong>Votre certificat expire dans <?php echo $nb_days_before_certificate_expires ?> jours !</strong>
                         </div>
                     <?php endif; ?>
-
-                    <?php
-                    /** @var MessageAdminSQL $messageAdminSQL */
-                    $messageAdminSQL = $objectInstancier->get(MessageAdminSQL::class);
-                    $messageAdmin = $messageAdminSQL->getPublishedMessage();
-                    $messageAdmin->displayTitre();
-                    ?>
                     <ul class="text-menu nav">
             <?php if (in_array($userInfo['role'], array('SADM','GADM','ADM'))) : ?>
             <li class="menu-list-title">Administration</li>

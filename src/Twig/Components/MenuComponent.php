@@ -6,7 +6,6 @@ use S2low\DTO\GroupAffiliation;
 use S2low\Helpers\UserIdentityHelper;
 use S2low\Security\LegacyAuthenticationBridge;
 use S2low\Services\UserAffiliation;
-use S2lowLegacy\Model\MessageAdminSQL;
 use S2lowLegacy\Model\UserSQL;
 use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 
@@ -14,7 +13,6 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 class MenuComponent
 {
     public function __construct(
-        private readonly MessageAdminSQL $messageAdminSQL,
         private readonly UserAffiliation $userAffiliation,
         private readonly UserSQL $userSQL,
         private readonly LegacyAuthenticationBridge $authenticationBridge
@@ -56,29 +54,5 @@ class MenuComponent
         }
 
         return (int) $this->userSQL->getNbUserWithMyCertificate($user->getCertificateHash()) > 1;
-    }
-
-    public function getMessageAdminTitle(): ?string
-    {
-        $messageAdminOrNull = $this->messageAdminSQL->getMessages();
-        if (!empty($messageAdminOrNull)) {
-                $title = $messageAdminOrNull['titre'];
-        } else {
-            $title = null;
-        }
-
-        return $title;
-    }
-
-    public function getCssLevel(): int
-    {
-        $messageAdminOrNull = $this->messageAdminSQL->getMessages();
-        $cssLevel = 0;
-
-        if (!empty($messageAdminOrNull)) {
-                $cssLevel = $messageAdminOrNull['niveau'];
-        }
-
-        return $cssLevel;
     }
 }

@@ -436,11 +436,6 @@ services:
     autoconfigure: true
     public: true
 
-  S2lowLegacy\Model\MessageAdminSQL:
-    public: true
-    arguments:
-      $cachePath: "/data/html_purifier"
-
   # ---------------------------------------------------------------------------------------------------------------------
   # Sous Namespace  S2lowLegacy/Class
   # ---------------------------------------------------------------------------------------------------------------------

@@ -6,7 +6,6 @@ use DateTimeImmutable;
 use S2low\Repository\AuthorityRepository;
 use S2low\Security\SecurityUser;
 use S2lowLegacy\Model\GroupSQL;
-use S2lowLegacy\Model\MessageAdminSQL;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -20,7 +19,6 @@ class HomeController extends AbstractController
         SecurityUser $user,
         AuthorityRepository $authorityRepository,
         GroupSQL $groupSQL,
-        MessageAdminSQL $messageAdminSQL,
     ): Response {
         $authorityName = $authorityRepository->find($user->getAuthorityId())?->name;
 
@@ -34,23 +32,10 @@ class HomeController extends AbstractController
         $interval = $now->diff($user->getCertExpirationDate());
         $days_left = (int) $interval->format('%r%a');
 
-        $messageAdminOrNull = $messageAdminSQL->getMessages();
-        if (!empty($messageAdminOrNull)) {
-            $messageAdmin = [
-                'id' => $messageAdminOrNull['id'],
-                'css_level' => $messageAdminOrNull['niveau'],
-                'title' => $messageAdminOrNull['titre'],
-                'message' => $messageAdminOrNull['message'],
-            ];
-        } else {
-            $messageAdmin = null;
-        }
-
         return $this->render('index.html.twig', [
             'nb_day_before_certificate_expire' => $days_left,
             'authority_name' => $authorityName,
             'group_name' => $groupName,
-            'message_admin' => $messageAdmin,
         ]);
     }
 }

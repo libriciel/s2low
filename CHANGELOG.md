@@ -28,6 +28,8 @@ dépendances transitives.
 
 - Les écrans de gestion des messages d'urgence (`/admin/message/`), inutilisables depuis la 5.1.10, sont retirés, ainsi
   que leur lien dans la console d'administration. #1639
+- Le message d'urgence publié n'est plus affiché, ni sur l'accueil ni dans le menu : plus rien ne permettait de le
+  publier ni de le retirer. #1639
 
 ## [6.0.0]
 

@@ -11,12 +11,10 @@ use S2low\Security\LegacyAuthenticationBridge;
 use S2low\Security\SecurityUser;
 use S2low\Services\UserAffiliation;
 use S2low\Twig\Components\MenuComponent;
-use S2lowLegacy\Model\MessageAdminSQL;
 use S2lowLegacy\Model\UserSQL;
 
 class MenuComponentTest extends TestCase
 {
-    private MessageAdminSQL&MockObject $messageAdminSQL;
     private UserAffiliation&MockObject $userAffiliation;
     private UserSQL&MockObject $userSQL;
     private LegacyAuthenticationBridge&MockObject $authenticationBridge;
@@ -24,13 +22,11 @@ class MenuComponentTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->messageAdminSQL = $this->createMock(MessageAdminSQL::class);
         $this->userAffiliation = $this->createMock(UserAffiliation::class);
         $this->userSQL = $this->createMock(UserSQL::class);
         $this->authenticationBridge = $this->createMock(LegacyAuthenticationBridge::class);
 
         $this->menuComponent = new MenuComponent(
-            $this->messageAdminSQL,
             $this->userAffiliation,
             $this->userSQL,
             $this->authenticationBridge

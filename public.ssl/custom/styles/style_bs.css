@@ -1023,11 +1023,6 @@ form select {
     font-weight: normal;
 }
 
-.menu-message-admin {
-    display: inline-block;
-    margin-bottom: 0.75rem;
-}
-
 .menu-logout {
     position: absolute;
     top: 0;
