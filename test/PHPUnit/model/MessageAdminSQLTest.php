@@ -1,106 +1,45 @@
 <?php
 
-use S2lowLegacy\Class\Database;
-use S2lowLegacy\Model\MessageAdmin;
 use S2lowLegacy\Model\MessageAdminSQL;
 
 class MessageAdminSQLTest extends S2lowTestCase
 {
-    private const MESSAGE_TEST = "Ceci est un message";
+    private const int AUTHOR_ID = 13;
 
-    /**
-     * @var MessageAdminSQL
-     */
-    private $messageAdminSQL;
-    private $message_id;
+    private MessageAdminSQL $messageAdminSQL;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $database = self::getContainer()->get(Database::class);
-        $this->messageAdminSQL = new MessageAdminSQL($this->getSQLQuery(), $database, '/tmp/');
-        $this->message_id = $this->messageAdminSQL->edit(0, "titre", self::MESSAGE_TEST, 13, MessageAdmin::NIVEAU_DANGER);
+        $this->messageAdminSQL = new MessageAdminSQL($this->getSQLQuery(), '/tmp/');
     }
 
-    public function testEdit()
+    public function testNoMessageIsPublishedWhenNoneWasPublished(): void
     {
-        $result = $this->messageAdminSQL->getAll(0, 10);
-        $this->assertEquals(self::MESSAGE_TEST, $result[0]->message);
+        $this->insertMessage(isPublished: false, isWithdrawn: false);
+
+        self::assertNull($this->messageAdminSQL->getPublishedMessage()->message_id);
+        self::assertFalse($this->messageAdminSQL->getMessages());
     }
 
-    public function testEditExisting()
+    public function testThePublishedMessageIsTheOneNotWithdrawn(): void
     {
-        $message2 = "un autre message";
-        $this->messageAdminSQL->edit(0, "titre2", $message2, 13, MessageAdmin::NIVEAU_DANGER);
-        $result = $this->messageAdminSQL->getAll(0, 10);
-        $this->assertEquals($message2, $result[0]->message);
+        $this->insertMessage(isPublished: true, isWithdrawn: true);
+        $publishedId = $this->insertMessage(isPublished: true, isWithdrawn: false);
+
+        self::assertSame($publishedId, $this->messageAdminSQL->getPublishedMessage()->message_id);
+        self::assertSame($publishedId, $this->messageAdminSQL->getMessages()['id']);
     }
 
-    public function testGetInfo()
+    private function insertMessage(bool $isPublished, bool $isWithdrawn): int
     {
-        $messageAdmin = $this->messageAdminSQL->getMessage($this->message_id);
-        $this->assertEquals(self::MESSAGE_TEST, $messageAdmin->message);
-    }
-
-    public function testPublier()
-    {
-        $message_id_2 = $this->messageAdminSQL->edit(0, "titre2", self::MESSAGE_TEST, 13, MessageAdmin::NIVEAU_DANGER);
-
-        $this->messageAdminSQL->publier($this->message_id, 13);
-        $this->messageAdminSQL->publier($message_id_2, 13);
-
-        $messageAdmin1 = $this->messageAdminSQL->getMessage($this->message_id);
-
-        $this->assertEquals(MessageAdmin::ETAT_RETIRE, $messageAdmin1->getEtat());
-
-        $messageAdmin2 = $this->messageAdminSQL->getMessage($message_id_2);
-        $this->assertEquals(MessageAdmin::ETAT_PUBLIE, $messageAdmin2->getEtat());
-    }
-
-    public function testPublierReverseOrder()
-    {
-        $message_id_2 = $this->messageAdminSQL->edit(0, "titre2", self::MESSAGE_TEST, 13, MessageAdmin::NIVEAU_DANGER);
-
-        $this->messageAdminSQL->publier($message_id_2, 13);
-        $this->messageAdminSQL->publier($this->message_id, 13);
-
-
-        $messageAdmin1 = $this->messageAdminSQL->getMessage($this->message_id);
-        $this->assertEquals(MessageAdmin::ETAT_PUBLIE, $messageAdmin1->getEtat());
-
-        $messageAdmin2 = $this->messageAdminSQL->getMessage($message_id_2);
-        $this->assertEquals(MessageAdmin::ETAT_RETIRE, $messageAdmin2->getEtat());
-    }
-
-    public function testEditPulishMessage()
-    {
-        $this->messageAdminSQL->publier($this->message_id, 13);
-        $this->setExpectedException("Exception", "Impossible de modifier ce message qui n'est pas en cours de rédaction");
-        $this->messageAdminSQL->edit($this->message_id, 'test', 'toto', 13, MessageAdmin::NIVEAU_DANGER);
-    }
-
-    public function testRetirer()
-    {
-        $this->messageAdminSQL->publier($this->message_id, 13);
-        $this->messageAdminSQL->retirer($this->message_id, 13);
-        $message = $this->messageAdminSQL->getPublishedMessage();
-        $this->assertEquals(0, $message->message_id);
-    }
-
-    public function testEdit2()
-    {
-        $this->messageAdminSQL->edit($this->message_id, "titre2", "toto", 13, MessageAdmin::NIVEAU_DANGER);
-        $messageAdmin = $this->messageAdminSQL->getMessage($this->message_id);
-        $this->assertEquals("toto", $messageAdmin->message);
-    }
-
-    public function testgetPublishedMessage()
-    {
-        $messageAdmin = $this->messageAdminSQL->getPublishedMessage();
-        $this->assertEquals(0, $messageAdmin->message_id);
-        $this->messageAdminSQL->publier($this->message_id, 13);
-        $messageAdmin = $this->messageAdminSQL->getPublishedMessage();
-        $this->assertEquals($this->message_id, $messageAdmin->message_id);
+        return $this->getSQLQuery()->queryOne(
+            'INSERT INTO message_admin(titre, message, niveau, user_id, is_publie, is_retire) '
+            . "VALUES ('Titre', 'Texte', 3, ?, ?, ?) RETURNING id",
+            self::AUTHOR_ID,
+            $isPublished ? 't' : 'f',
+            $isWithdrawn ? 't' : 'f'
+        );
     }
 }

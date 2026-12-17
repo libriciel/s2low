@@ -24,6 +24,11 @@ dépendances transitives.
   par exemple une redirection vers `/connexion-status/` avec un certificat seul, ou la réponse `KO` « La connexion n'a
   pas pu être établie » avec un certificat partagé et un identifiant. #1637
 
+### Suppressions
+
+- Les écrans de gestion des messages d'urgence (`/admin/message/`), inutilisables depuis la 5.1.10, sont retirés, ainsi
+  que leur lien dans la console d'administration. #1639
+
 ## [6.0.0]
 
 ### Évolutions

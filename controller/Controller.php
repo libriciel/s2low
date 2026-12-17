@@ -18,7 +18,6 @@ use S2lowLegacy\Lib\JSONoutput;
 use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\RedirectException;
 use S2lowLegacy\Lib\SQLQuery;
-use S2lowLegacy\Model\MessageAdminSQL;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class Controller
@@ -352,14 +351,6 @@ class Controller
     public function log($message)
     {
         Log::newEntry(LOG_ISSUER_NAME, $message, 1, false, $this->me->get("role"), false, $this->me);
-    }
-
-    /**
-     * @return MessageAdminSQL
-     */
-    protected function getMessageAdminSQL()
-    {
-        return $this->getObjectInstancier()->get(MessageAdminSQL::class);
     }
 
     public function getUser(): User

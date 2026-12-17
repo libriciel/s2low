@@ -8,14 +8,6 @@ use Parsedown;
 
 class MessageAdmin
 {
-    public const ETAT_EN_COURS_DE_REDACTION = 0;
-    public const ETAT_PUBLIE = 1;
-    public const ETAT_RETIRE = 2;
-
-    public const NIVEAU_INFO = 1;
-    public const NIVEAU_WARNING = 2;
-    public const NIVEAU_DANGER = 3;
-
     private const DEFAULT_CACHE_PATH = "/var/run/htmlpurifier";
 
     public $message_id;
@@ -29,10 +21,6 @@ class MessageAdmin
     public $user_id_retireur;
     public $is_publie;
     public $is_retire;
-
-    public $user_name;
-    public $user_publieur_name;
-    public $user_retireur_name;
 
     public $cachePath;
 
@@ -52,38 +40,6 @@ class MessageAdmin
         $HTMLPurifier = new HTMLPurifier($purifyconfig);
         $result = $HTMLPurifier->purify($result);
         return $result;
-    }
-
-    public function getEtat()
-    {
-        if ($this->is_retire) {
-            return self::ETAT_RETIRE;
-        }
-        if ($this->is_publie) {
-            return self::ETAT_PUBLIE;
-        }
-        return self::ETAT_EN_COURS_DE_REDACTION;
-    }
-
-    public function getEtatLibelle()
-    {
-        $libelle = ['en cours de rédaction','publié','retiré'];
-        return $libelle[$this->getEtat()];
-    }
-
-    public function displayEtatLabel()
-    {
-        $label_type = ['label-warning','label-success','label-danger'];
-        ?>
-        <span class="label <?php echo $label_type[$this->getEtat()] ?>">
-            <?php hecho($this->getEtatLibelle()) ?>
-        </span>
-        <?php
-    }
-
-    public function getLibelleNiveau()
-    {
-        return [1 => 'Information',"Attention","Danger"];
     }
 
     private function getNiveauCSS()

@@ -5,7 +5,6 @@ namespace S2lowLegacy\Controller;
 use Exception;
 use S2low\DTO\AuthoritySearch;
 use S2lowLegacy\Class\PagerHTML;
-use S2lowLegacy\Lib\FancyDate;
 use S2lowLegacy\Lib\JSONoutput;
 use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\RedirectException;
@@ -16,7 +15,6 @@ use S2lowLegacy\Model\AuthoritySiretSQL;
 use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\AuthorityTypesSQL;
 use S2lowLegacy\Model\GroupSQL;
-use S2lowLegacy\Model\MessageAdmin;
 use S2lowLegacy\Model\UserSQL;
 
 class AdminController extends Controller
@@ -39,10 +37,6 @@ class AdminController extends Controller
     public array $authorities;
     protected array $authority_types;
     protected array $groupe_list;
-    protected int $offset;
-    protected array $message_list;
-    protected FancyDate $fancyDate;
-    protected MessageAdmin $messageAdmin;
 
     public function __construct(
         ObjectInstancier $objectInstancier,
@@ -262,75 +256,5 @@ class AdminController extends Controller
             $groupeSQL = $this->groupSQL;
             $this->groupe_list = $groupeSQL->getAll();
         }
-    }
-
-
-    public function messageAction()
-    {
-        $this->verifSuperAdmin();
-        $recuperateur = $this->getRecuperateurGet();
-        $this->offset = $recuperateur->getInt('offset', 0);
-        $this->message_list = $this->getMessageAdminSQL()->getAll($this->offset, 100);
-        $this->fancyDate = $this->getObjectInstancier()->get(FancyDate::class);
-    }
-
-    public function messageEditAction()
-    {
-        $this->verifSuperAdmin();
-        $recuperateur = $this->getRecuperateurGet();
-        $message_id = $recuperateur->getInt('message_id');
-        $this->messageAdmin = $this->getMessageAdminSQL()->getMessage($message_id);
-    }
-
-    /**
-     * @throws RedirectException
-     * @throws Exception
-     */
-    public function doMessageEditAction()
-    {
-        $this->verifSuperAdmin();
-        $recuperateur = $this->getRecuperateurPost();
-        $message_id = $recuperateur->getInt('message_id');
-        $titre = $recuperateur->get('titre');
-        $message = $recuperateur->get('message');
-        $niveau = $recuperateur->get('niveau');
-        $user_id = $this->me->getId();
-        $message_id = $this->getMessageAdminSQL()->edit($message_id, $titre, $message, $user_id, $niveau);
-        $this->redirect("/admin/message/detail.php?message_id=$message_id");
-    }
-
-    /**
-     * @throws RedirectException
-     */
-    public function messagePublierAction()
-    {
-        $this->verifSuperAdmin();
-        $recuperateur = $this->getRecuperateurGet();
-        $message_id = $recuperateur->getInt('message_id');
-        $user_id = $this->me->getId();
-        $this->getMessageAdminSQL()->publier($message_id, $user_id);
-        $this->redirect("/admin/message/detail.php?message_id=$message_id");
-    }
-
-    /**
-     * @throws RedirectException
-     */
-    public function messageRetirerAction()
-    {
-        $this->verifSuperAdmin();
-        $recuperateur = $this->getRecuperateurGet();
-        $message_id = $recuperateur->getInt('message_id');
-        $user_id = $this->me->getId();
-        $this->getMessageAdminSQL()->retirer($message_id, $user_id);
-        $this->redirect("/admin/message/detail.php?message_id=$message_id");
-    }
-
-    public function messageDetailAction()
-    {
-        $this->verifSuperAdmin();
-        $recuperateur = $this->getRecuperateurGet();
-        $message_id = $recuperateur->getInt('message_id');
-        $this->{'messageAdmin'} = $this->getMessageAdminSQL()->getMessage($message_id);
-        $this->{'fancyDate'} = $this->getObjectInstancier()->get(FancyDate::class);
     }
 }
