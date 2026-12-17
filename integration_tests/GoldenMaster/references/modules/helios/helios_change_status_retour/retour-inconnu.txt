@@ -3,9 +3,9 @@ en-têtes:
   Content-Type: text/html; charset=UTF-8
 session:
   id_login: 13
-  error: "Changement d'état effectué avec succès"
+  error: "Accès refusé"
 exceptions interceptées:
-  Message : Changement d&#039;état effectué avec succès
+  Message : Accès refusé
 diagnostics PHP: (aucun)
 corps:
   (vide)

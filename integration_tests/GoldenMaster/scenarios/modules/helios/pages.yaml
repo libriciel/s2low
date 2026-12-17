@@ -386,11 +386,19 @@ modules/helios/helios_change_status_retour.php:
     given: *donnees
     tables: [helios_retour]
   - id: retour-inconnu
-    type: nominal
+    type: refus
     role: USER
     query: {id: '999'}
     given: *donnees
     tables: [helios_retour]
+    note: refusé depuis la correction de D12 (décision du 2026-12-17)
+  - id: refus-retour-d-une-autre-collectivite
+    type: refus
+    role: USER
+    query: {id: '101'}
+    given: *donnees
+    tables: [helios_retour]
+    note: retour de la collectivité 2 ; refusé depuis la correction de D12 (décision du 2026-12-17)
   - id: refus-super-admin
     type: refus
     role: SADM
