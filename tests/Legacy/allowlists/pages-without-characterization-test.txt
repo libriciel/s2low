@@ -2,5 +2,4 @@ admin/utilities/certificate_list.php
 common/release_notes.php
 modules/actes/actes_batch_add_file.php
 modules/actes/actes_create_pdf.php
-modules/actes/actes_transac_validate.php
 test/connexion2.php

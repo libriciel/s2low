@@ -1,0 +1,86 @@
+# actes_transac_validate : enveloppes 100 (utilisateur 13, collectivité 1, archive fictive déposée par le scénario) et 101 (utilisateur 51, collectivité 2, archive absente).
+modules/actes/actes_transac_validate.php:
+  - id: archive-valide-sans-signature
+    type: nominal
+    role: SADM
+    query: {transaction_id: '100'}
+    given: &donnees-validation
+      - >-
+        INSERT INTO actes_envelopes(id, user_id, submission_date, siren, department, district, file_path) VALUES
+        (100, 13, '2020-03-10 10:00:00+01', '123456789', '001', '1', 'gm-validation/abc-TACT--123456789--20250313-1.tar.gz'),
+        (101, 51, '2020-04-11 11:00:00+01', '999999999', '034', '2', 'gm-validation/absente.tar.gz')
+      - >-
+        INSERT INTO actes_transactions(id, envelope_id, type, nature_code, nature_descr, subject, number, unique_id, last_status_id, user_id, authority_id) VALUES
+        (100, 100, '1', '1', 'Délibérations', 'Vote du budget', '2020-001', '001-123456789-20200309-2020-001-DE', 4, 13, 1),
+        (101, 101, '1', '3', 'Arrêtés individuels', 'Nomination', '2020-004', '034-999999999-20200410-2020-004-AI', 4, 51, 2)
+    stockage:
+      '{app.actes.files_upload_root}/gm-validation/abc-TACT--123456789--20250313-1.tar.gz': integration_tests/GoldenMaster/fixtures/validation/abc-TACT--123456789--20250313-1.tar.gz
+    externes:
+      http: [{url: pades-valid, réponse: '{"signed": false}'}]
+  - id: archive-non-conforme-au-schema
+    type: nominal
+    note: la fixture de televersement/ a une nature de collectivité sur un seul chiffre
+    role: SADM
+    query: {transaction_id: '100'}
+    given: *donnees-validation
+    stockage: &archive-a-valider
+      '{app.actes.files_upload_root}/gm-validation/abc-TACT--123456789--20250313-1.tar.gz': integration_tests/GoldenMaster/fixtures/televersement/abc-TACT--123456789--20250313-1.tar.gz
+    externes:
+      http: [{url: pades-valid, réponse: '{"signed": false}'}]
+  - id: validation-pades-en-erreur
+    type: nominal
+    note: le chemin d'un PDF réellement signé (certificats RGS, time()) n'est pas joué
+    role: SADM
+    query: {transaction_id: '100'}
+    given: *donnees-validation
+    stockage: *archive-a-valider
+    externes:
+      http: [{url: pades-valid, réponse: '', code: 503}]
+  - id: archive-absente-du-stockage
+    type: nominal
+    role: SADM
+    query: {transaction_id: '101'}
+    given: *donnees-validation
+    stockage: {}
+    externes: {}
+  - id: transaction-inconnue
+    type: nominal
+    role: SADM
+    query: {transaction_id: '999'}
+    given: *donnees-validation
+    stockage: {}
+    externes: {}
+  - id: sans-identifiant
+    type: nominal
+    role: SADM
+    given: *donnees-validation
+    stockage: {}
+    externes: {}
+  - id: refus-administrateur-de-groupe
+    type: refus
+    role: GADM
+    query: {transaction_id: '100'}
+    given: *donnees-validation
+    stockage: *archive-a-valider
+    externes: {}
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    query: {transaction_id: '100'}
+    given: *donnees-validation
+    stockage: *archive-a-valider
+    externes: {}
+  - id: refus-utilisateur
+    type: refus
+    role: USER
+    query: {transaction_id: '100'}
+    given: *donnees-validation
+    stockage: *archive-a-valider
+    externes: {}
+  - id: refus-anonyme
+    type: refus
+    role: anonyme
+    query: {transaction_id: '100'}
+    given: *donnees-validation
+    stockage: *archive-a-valider
+    externes: {}
