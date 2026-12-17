@@ -3574,6 +3574,18 @@
         "actes_transactions_authority_last_status_id_desc": {
             "tablename": "actes_transactions",
             "indexdef": "CREATE INDEX actes_transactions_authority_last_status_id_desc ON public.actes_transactions USING btree (authority_id, last_status_id, id DESC)"
+        },
+        "idx_users_perms_user_id": {
+            "tablename": "users_perms",
+            "indexdef": "CREATE INDEX idx_users_perms_user_id ON public.users_perms USING btree (user_id)"
+        },
+        "idx_modules_authorities_authority_id": {
+            "tablename": "modules_authorities",
+            "indexdef": "CREATE INDEX idx_modules_authorities_authority_id ON public.modules_authorities USING btree (authority_id)"
+        },
+        "idx_mail_included_file_mail_transaction_id": {
+            "tablename": "mail_included_file",
+            "indexdef": "CREATE INDEX idx_mail_included_file_mail_transaction_id ON public.mail_included_file USING btree (mail_transaction_id)"
         }
     }
 }

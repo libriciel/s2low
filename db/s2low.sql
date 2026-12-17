@@ -540,6 +540,9 @@ CREATE INDEX xml_nomfic_index ON public.helios_transactions USING btree (xml_nom
 CREATE INDEX helios_transactions_authority_last_status_id_desc ON public.helios_transactions USING btree (authority_id, last_status_id, id DESC);
 CREATE INDEX helios_retour_authority_id_status_idx ON public.helios_retour USING btree (authority_id, status);
 CREATE INDEX actes_transactions_authority_last_status_id_desc ON public.actes_transactions USING btree (authority_id, last_status_id, id DESC);
+CREATE INDEX idx_users_perms_user_id ON public.users_perms USING btree (user_id);
+CREATE INDEX idx_modules_authorities_authority_id ON public.modules_authorities USING btree (authority_id);
+CREATE INDEX idx_mail_included_file_mail_transaction_id ON public.mail_included_file USING btree (mail_transaction_id);
 ALTER TABLE mail_transaction ADD CONSTRAINT mail_transaction_pkey PRIMARY KEY (id);
 ALTER TABLE mail_included_file ADD CONSTRAINT mail_included_file_pkey PRIMARY KEY (id);
 ALTER TABLE mail_message_emis ADD CONSTRAINT mail_message_emis_pkey PRIMARY KEY (id);

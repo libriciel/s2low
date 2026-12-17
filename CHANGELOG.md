@@ -4,6 +4,13 @@ Ce changelog documente les correctifs de sécurité identifiés lors de la publi
 l'exhaustivité des correctifs, notamment concernant les vulnérabilités découvertes ultérieurement ou présentes dans les
 dépendances transitives.
 
+## [5.1.24]
+
+### Ajouts
+
+- Ajout d'index sur la récupération des droits des utilisateurs, des modules des collectivités et des fichiers joints
+  des mails sécurisés #1646
+
 ## [5.1.23] - 2026-12-14
 
 ### Corrections
