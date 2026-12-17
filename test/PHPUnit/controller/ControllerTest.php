@@ -291,6 +291,16 @@ class ControllerTest extends S2lowIntegrationTestCase
         $this->controller->verifAdmin(1);
     }
 
+    public function testVerifAdminRefusesGroupAdminOnAnUnknownAuthority(): void
+    {
+        $this->setUserWithRole(UserRole::AdministrateurGroupe);
+
+        $this->expectException(RedirectException::class);
+        $this->expectExceptionMessage('Accès refusé');
+
+        $this->controller->verifAdmin(2147483000);
+    }
+
     public function testVerifAdminOK()
     {
         $this->setUserWithRole(UserRole::AdministrateurCollectivite);
