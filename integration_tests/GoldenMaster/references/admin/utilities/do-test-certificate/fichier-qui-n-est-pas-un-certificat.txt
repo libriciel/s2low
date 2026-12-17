@@ -3,6 +3,7 @@ en-têtes:
   Location: /admin/utilities/test-certificate.php
   Content-Type: text/html; charset=UTF-8
 session:
+  id_login: 13
   error: "Erreur lors de l'analyse du certificat : Impossible de lire le certificat"
 exceptions interceptées: (aucun)
 diagnostics PHP: (aucun)

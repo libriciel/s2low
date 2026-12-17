@@ -30,6 +30,7 @@ class AdminUtilitiesCertificateController extends Controller
      */
     public function doTestAction()
     {
+        $this->verifSuperAdmin();
         $files = $this->getFiles();
         if (empty($files['certificat']['tmp_name'])) {
             $this->redirect("/admin/utilities/test-certificate.php", "Il faut fournir un fichier");

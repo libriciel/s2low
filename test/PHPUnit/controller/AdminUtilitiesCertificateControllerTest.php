@@ -37,6 +37,7 @@ class AdminUtilitiesCertificateControllerTest extends S2lowIntegrationTestCase
      */
     public function testDoAction()
     {
+        $this->setUserWithRole(UserRole::SuperAdministrateur);
         $environnement = self::getContainer()->get(Environnement::class);
         $adminUtilitiesCertificateController = self::getContainer()->get(AdminUtilitiesCertificateController::class);
         $adminUtilitiesCertificateController->setFiles([
@@ -56,11 +57,31 @@ class AdminUtilitiesCertificateControllerTest extends S2lowIntegrationTestCase
         $this->assertEquals(0, $result['nb_users']);
     }
 
+    public function testDoTestActionIsRefusedToAnAuthorityAdmin(): void
+    {
+        $this->setUserWithRole(UserRole::AdministrateurCollectivite);
+        $environnement = self::getContainer()->get(Environnement::class);
+        $adminUtilitiesCertificateController = self::getContainer()->get(AdminUtilitiesCertificateController::class);
+        $adminUtilitiesCertificateController->setFiles([
+            'certificat' => ['tmp_name' => __DIR__ . '/fixtures/contact@example.org.pem'],
+        ]);
+
+        try {
+            $adminUtilitiesCertificateController->doTestAction();
+            static::fail('Le test de certificat aurait dû être refusé');
+        } catch (RedirectException $e) {
+            static::assertStringEndsWith('with message : Accès refusé', $e->getMessage());
+        }
+
+        static::assertFalse($environnement->session()->get(AdminUtilitiesCertificateController::SESSION_KEY));
+    }
+
     /**
      * @throws RedirectException
      */
     public function testDoActionNoFile()
     {
+        $this->setUserWithRole(UserRole::SuperAdministrateur);
         $adminUtilitiesCertificateController = self::getContainer()->get(AdminUtilitiesCertificateController::class);
         $adminUtilitiesCertificateController->setFiles([]);
         $this->expectException(RedirectException::class);
@@ -73,6 +94,7 @@ class AdminUtilitiesCertificateControllerTest extends S2lowIntegrationTestCase
      */
     public function testDoActionNoCertificate()
     {
+        $this->setUserWithRole(UserRole::SuperAdministrateur);
         $adminUtilitiesCertificateController = self::getContainer()->get(AdminUtilitiesCertificateController::class);
         $adminUtilitiesCertificateController->setFiles([
             'certificat' => [
@@ -89,6 +111,7 @@ class AdminUtilitiesCertificateControllerTest extends S2lowIntegrationTestCase
      */
     public function testDoActionNoUsers()
     {
+        $this->setUserWithRole(UserRole::SuperAdministrateur);
         $adminUtilitiesCertificateController = self::getContainer()->get(AdminUtilitiesCertificateController::class);
         $adminUtilitiesCertificateController->setFiles([
             'certificat' => [

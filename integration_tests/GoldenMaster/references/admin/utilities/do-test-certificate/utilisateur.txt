@@ -1,9 +1,10 @@
 statut: 302
 en-têtes:
-  Location: /admin/utilities/test-certificate.php
+  Location: {WEBSITE_SSL}/
   Content-Type: text/html; charset=UTF-8
 session:
-  error: "Il faut fournir un fichier"
+  id_login: 13
+  error: "Accès refusé"
 exceptions interceptées: (aucun)
 diagnostics PHP: (aucun)
 corps:

@@ -46,7 +46,13 @@ admin/utilities/do-test-certificate.php:
     type: refus
     role: USER
     method: POST
-    note: accès non refusé, constaté
+    note: refusé depuis la correction de D5 (décision du 2026-12-17)
+  - id: refus-administrateur-de-collectivite
+    type: refus
+    role: ADM
+    method: POST
+    files: {certificat: integration_tests/GoldenMaster/fixtures/sirens.txt}
+    note: ajouté avec la correction de D5 (décision du 2026-12-17) ; même garde que le formulaire
 admin/utilities/certificate.php:
   - id: certificat-inconnu
     type: nominal
