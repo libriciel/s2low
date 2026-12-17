@@ -41,7 +41,6 @@ src/Controller/HeliosPesAllerListController.php
 src/Controller/HeliosRetourController.php
 src/Controller/HomeController.php
 src/Controller/Internal/AvailableSirensController.php
-src/Controller/MailSecuriseController.php
 src/Controller/NotConnectedController.php
 src/Factory/ActesPdfFactory.php
 src/Factory/EnvironnementFactory.php

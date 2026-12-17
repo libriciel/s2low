@@ -71,9 +71,6 @@ corps:
                 <li>
                   <a href="{WEBSITE_SSL}/modules/helios/index.php">
                     Transactions Helios
-                <li>
-                  <a href="{WEBSITE_SSL}/modules/mail/index.php">
-                    MailSec
                 <li class="menu-list-title">
                   Export des informations
                 <li>

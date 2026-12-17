@@ -46,9 +46,6 @@ corps:
                 <li class="menu-list-title">
                   Administration
                 <li>
-                  <a href="{WEBSITE_SSL}/modules/mail/index.php?command=annuaire">
-                    Carnet d'adresses de la collectivité
-                <li>
                   <a href="{WEBSITE_SSL}/admin/authorities/admin_authority_edit.php?id=1">
                     Paramètres collectivité
                 <li>

@@ -106,7 +106,6 @@ class MenuHTML
                 <li><a href="<?php echo Helpers::getLink('/admin/authorities/admin_authorities.php')?>">Gestion des collectivités</a></li>
             <?php endif?>
             <?php if ($userInfo['role'] == 'ADM') : ?>
-                <li><a href="<?php echo Helpers::getLink('/modules/mail/index.php?command=annuaire');?>">Carnet d'adresses de la collectivité</a></li>
                 <li><a href="<?php echo Helpers::getLink("/admin/authorities/admin_authority_edit.php?id=" . $userInfo["authority_id"]); ?>">Paramètres collectivité</a></li>
             <?php endif;?>
             <?php if (! in_array($userInfo['role'], [User::USER,User::ARCH])) : ?>

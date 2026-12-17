@@ -3,7 +3,6 @@ custom/templates/new.generic.tpl.php
 custom/templates/xhtml_default.tpl.php
 custom/templates/xhtml_home.tpl.php
 custom/templates/xhtml_mail.tpl.php
-custom/templates/xhtml_mail_ssl.tpl.php
 custom/templates/xhtml_prerequis.tpl.php
 custom/templates/xhtml_simple.tpl.php
 index.php
@@ -19,7 +18,6 @@ modules/helios/class/HeliosRetour.class.php
 modules/helios/class/HeliosTransaction.class.php
 modules/helios/class/HeliosTransactionWorkflow.class.php
 modules/helios/class/HeliosTransmissionWindow.class.php
-modules/mail/controller/MailController.php
 modules/mail/lib/Annuaire.php
 modules/mail/lib/GroupeMail.php
 modules/mail/lib/MailAnnuaire.php
@@ -31,6 +29,3 @@ modules/mail/lib/MailMessageEmis.php
 modules/mail/lib/MailPeer.php
 modules/mail/lib/MailTransaction.php
 modules/mail/lib/MailUtil.php
-modules/mail/template/annuaire.php
-modules/mail/template/list.php
-modules/mail/template/show.php

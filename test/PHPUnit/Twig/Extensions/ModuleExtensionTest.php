@@ -42,7 +42,7 @@ class ModuleExtensionTest extends S2lowTestCase
     {
         $menu = $this->extension()->getModuleMenu($this->user(self::SUPER_ADMIN));
 
-        static::assertSame(['actes', 'helios', 'mail'], array_column($menu->transactions, 'name'));
+        static::assertSame(['actes', 'helios'], array_column($menu->transactions, 'name'));
         static::assertSame(['actes', 'helios'], array_column($menu->administrations, 'name'));
     }
 

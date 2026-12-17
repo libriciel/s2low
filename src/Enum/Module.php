@@ -22,6 +22,11 @@ enum Module : int
         };
     }
 
+    public function hasTransactionPages(): bool
+    {
+        return $this === self::ACTES || $this === self::HELIOS;
+    }
+
     public function hasStatisticsPage(): bool
     {
         return $this === self::ACTES || $this === self::HELIOS;

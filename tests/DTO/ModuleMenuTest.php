@@ -15,13 +15,24 @@ class ModuleMenuTest extends TestCase
     private const array ACTES = ['id' => 1, 'name' => 'actes', 'menu_entry' => 'Transactions Actes'];
     private const array HELIOS = ['id' => 2, 'name' => 'helios', 'menu_entry' => 'Transactions Helios'];
     private const array MAIL = ['id' => 3, 'name' => 'mail', 'menu_entry' => 'Transactions Mail'];
+    private const array MAIL_OF_A_NEW_INSTALLATION = ['id' => 4, 'name' => 'mail', 'menu_entry' => 'Transactions Mail'];
     private const array UNKNOWN = ['id' => 99, 'name' => 'inconnu', 'menu_entry' => 'Transactions inconnues'];
 
     public function testListsAccessibleModulesAsTransactions(): void
     {
-        $menu = new ModuleMenu(UserRole::Utilisateur, [self::HELIOS, self::MAIL]);
+        $menu = new ModuleMenu(UserRole::Utilisateur, [self::ACTES, self::HELIOS]);
 
-        self::assertSame(['helios', 'mail'], self::names($menu->transactions));
+        self::assertSame(['actes', 'helios'], self::names($menu->transactions));
+    }
+
+    public function testNeverListsTheRemovedMailModule(): void
+    {
+        $menu = new ModuleMenu(UserRole::SuperAdministrateur, [self::HELIOS, self::MAIL, self::MAIL_OF_A_NEW_INSTALLATION]);
+
+        self::assertSame(['helios'], self::names($menu->transactions));
+        self::assertSame(['helios'], self::names($menu->statistics));
+        self::assertSame([], $menu->exports);
+        self::assertSame(['helios'], self::names($menu->administrations));
     }
 
     public function testLabelsTransactionsWithTheMenuEntryOfTheDatabase(): void

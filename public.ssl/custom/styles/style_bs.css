@@ -300,27 +300,6 @@ span.form-control {
 }
 
 /*---------------------------------------------
- Address book page (index.php?command=annuaire)
- ----------------------------------------------*/
-#address-book .contact-list {
-    margin-top : 15px;
-    margin-left : 15px;
-}
-
-#address-book .contact {
-    margin-left : 5px;
-}
-
-#address-book h2 {
-    margin-top: 25px;
-    font-size: 16px;
-}
-#address-book .actionmail  li {
-    margin-bottom: 5px;
-    list-style-type: none;
-}
-
-/*---------------------------------------------
  Add lot success page (modules/actes/actes_batch_add.php)
  ----------------------------------------------*/
 .lot-action {

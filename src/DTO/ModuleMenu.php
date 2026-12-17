@@ -23,6 +23,9 @@ final readonly class ModuleMenu
         $transactions = [];
         $knownModules = [];
         foreach ($accessibleModules as $accessibleModule) {
+            if (Module::fromName((string)$accessibleModule['name'])?->hasTransactionPages() === false) {
+                continue;
+            }
             $transactions[] = new ModuleMenuEntry(
                 (string)$accessibleModule['name'],
                 (string)$accessibleModule['menu_entry'],
