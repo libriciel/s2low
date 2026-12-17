@@ -3,7 +3,9 @@
 namespace S2lowLegacy\Class\actes;
 
 use S2low\Enum\ActesStatus;
+use S2low\Services\Actes\ActesStatusChange;
 use S2lowLegacy\Lib\SQL;
+use S2lowLegacy\Lib\SQLQuery;
 use S2lowLegacy\Model\ModuleSQL;
 
 class ActesTransactionsSQL extends SQL
@@ -12,6 +14,11 @@ class ActesTransactionsSQL extends SQL
 
     public const AUTHORITY_ID = 'authority_id';
     public const ENVELOPE_ID = 'envelope_id';
+
+    public function __construct(SQLQuery $sqlQuery, private readonly ActesStatusChange $statusChange)
+    {
+        parent::__construct($sqlQuery);
+    }
 
     public function getInfo($id)
     {
@@ -78,25 +85,13 @@ class ActesTransactionsSQL extends SQL
 
         $message = mb_substr($message ?? '', 0, 512); // quickfix transition 8.0
 
-        if ($date === null) {
-            $date = date('Y-m-d H:i:s');
-        }
-        $sql = 'INSERT INTO actes_transactions_workflow (transaction_id, status_id, date, message ) ' .
-            ' VALUES( ? , ? , ? , ? ) RETURNING ID';
-
-        $id = $this->queryOne($sql, $transaction_id, $status_id, $date, $message);
-
-        if (!empty($flux_retour)) {
-            $sql = 'UPDATE actes_transactions_workflow SET flux_retour = ? WHERE id = ?';
-            $this->getConnection()->executeStatement(
-                $sql,
-                [$flux_retour, $id],
-                [\Doctrine\DBAL\ParameterType::LARGE_OBJECT, \Doctrine\DBAL\ParameterType::INTEGER]
-            );
-        }
-        $sql = 'UPDATE actes_transactions SET last_status_id=? WHERE id=?';
-        $this->query($sql, $status_id, $transaction_id);
-        return $id;
+        return $this->statusChange->change(
+            $transaction_id,
+            $status_id,
+            $message,
+            empty($flux_retour) ? '' : $flux_retour,
+            $date
+        );
     }
 
     public function getArchiveFStatus($status_id, $authority_id = 0)

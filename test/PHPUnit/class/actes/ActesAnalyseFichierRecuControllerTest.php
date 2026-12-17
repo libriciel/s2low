@@ -2,6 +2,7 @@
 
 use Monolog\Level;
 use S2low\Exceptions\ARActeAlreadyReadException;
+use S2low\Services\Actes\ActesStatusChange;
 use S2low\Services\LocalFileResolver;
 use S2lowLegacy\Class\actes\ActesAnalyseFichierRecuController;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
@@ -10,7 +11,6 @@ use S2lowLegacy\Class\actes\ActesScriptHelper;
 use S2low\Enum\ActesStatus;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\actes\ActesUpdateClassificationSQL;
-use S2lowLegacy\Class\Database;
 use S2lowLegacy\Class\TmpFolder;
 use S2lowLegacy\Model\LogsSQL;
 
@@ -166,7 +166,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
     private function mockGetBySirenAndNumeroInterne($transaction_id)
     {
         $actesTransactionsSQL = $this->getMockBuilder(ActesTransactionsSQL::class)
-            ->setConstructorArgs(array($this->getSQLQuery(), self::getContainer()->get(Database::class)))
+            ->setConstructorArgs(array($this->getSQLQuery(), new ActesStatusChange($this->getSQLQuery()->getConnection())))
             ->setMethods(array('getBySirenAndNumeroInterne'))
             ->getMock();
         $actesTransactionsSQL->method('getBySirenAndNumeroInterne')->willReturn($transaction_id);

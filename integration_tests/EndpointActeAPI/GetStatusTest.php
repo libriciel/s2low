@@ -5,6 +5,7 @@ namespace IntegrationTests\EndpointActeAPI;
 use IntegrationTests\S2lowIntegrationTestCase;
 use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\UserRole;
+use S2low\Services\Actes\ActesStatusChange;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 
 class GetStatusTest extends S2lowIntegrationTestCase
@@ -16,7 +17,7 @@ class GetStatusTest extends S2lowIntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actesTransactionsSQL = new ActesTransactionsSQL($this->sqlQuery);
+        $this->actesTransactionsSQL = new ActesTransactionsSQL($this->sqlQuery, new ActesStatusChange($this->sqlQuery->getConnection()));
         $this->client = $this->getAuthenticatedClientWithUserLoggedAs(UserRole::Utilisateur);
     }
 
