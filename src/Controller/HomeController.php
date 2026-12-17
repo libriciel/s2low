@@ -3,8 +3,8 @@
 namespace S2low\Controller;
 
 use DateTimeImmutable;
+use S2low\Repository\AuthorityRepository;
 use S2low\Security\SecurityUser;
-use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\GroupSQL;
 use S2lowLegacy\Model\MessageAdminSQL;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -18,12 +18,11 @@ class HomeController extends AbstractController
     public function index(
         #[CurrentUser]
         SecurityUser $user,
-        AuthoritySQL $authoritySQL,
+        AuthorityRepository $authorityRepository,
         GroupSQL $groupSQL,
         MessageAdminSQL $messageAdminSQL,
     ): Response {
-        $authority = $authoritySQL->getInfo($user->getAuthorityId());
-        $authorityName = $authority['name'];
+        $authorityName = $authorityRepository->find($user->getAuthorityId())?->name;
 
         // Le groupe annoncé est celui de l'utilisateur : sa collectivité en désigne un par module,
         // et ce n'est pas d'elle qu'il tient son rôle d'administrateur de groupe.

@@ -5,6 +5,7 @@ namespace S2lowLegacy\Controller;
 use Exception;
 use S2low\DTO\AdministeringGroups;
 use S2low\Enum\AdministeredModule;
+use S2low\Repository\AuthorityRepository;
 use S2low\Security\Voter\AdministrationAttribute;
 use S2low\Security\Voter\AuthorityAttribute;
 use S2low\Security\Voter\AuthorityScope;
@@ -17,7 +18,6 @@ use S2lowLegacy\Lib\JSONoutput;
 use S2lowLegacy\Lib\ObjectInstancier;
 use S2lowLegacy\Lib\RedirectException;
 use S2lowLegacy\Lib\SQLQuery;
-use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\MessageAdminSQL;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
@@ -223,12 +223,12 @@ class Controller
 
     private function getAuthorityScope(int|string $authorityId): AuthorityScope
     {
-        $info = $this->objectInstancier->get(AuthoritySQL::class)->getInfo($authorityId);
-        if (! $info) {
+        $authority = $this->objectInstancier->get(AuthorityRepository::class)->find($authorityId);
+        if ($authority === null) {
             return AuthorityScope::unknown();
         }
 
-        return AuthorityScope::existing((int)$info['id'], AdministeringGroups::fromAuthorityInfo($info));
+        return AuthorityScope::existing($authority->id, $authority->administeringGroups);
     }
 
     /**

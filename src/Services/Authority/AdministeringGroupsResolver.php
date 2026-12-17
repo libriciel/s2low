@@ -8,15 +8,15 @@ use S2low\DTO\AdministeringGroups;
 use S2low\DTO\ModuleActivationRequest;
 use S2low\Enum\AdministeredModule;
 use S2low\Exceptions\GroupDesignationRefusedException;
+use S2low\Repository\AuthorityRepository;
 use S2low\Security\SecurityUser;
 use S2lowLegacy\Model\AuthorityGroupSirenSQL;
-use S2lowLegacy\Model\AuthoritySQL;
 use S2lowLegacy\Model\GroupSQL;
 
 final readonly class AdministeringGroupsResolver
 {
     public function __construct(
-        private AuthoritySQL $authoritySQL,
+        private AuthorityRepository $authorityRepository,
         private AuthorityGroupSirenSQL $authorityGroupSirenSQL,
         private GroupSQL $groupSQL,
     ) {
@@ -116,6 +116,6 @@ final readonly class AdministeringGroupsResolver
             return AdministeringGroups::none();
         }
 
-        return AdministeringGroups::fromAuthorityInfo($this->authoritySQL->getInfo($authorityId) ?: []);
+        return $this->authorityRepository->find($authorityId)?->administeringGroups ?? AdministeringGroups::none();
     }
 }
