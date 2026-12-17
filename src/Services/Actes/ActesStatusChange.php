@@ -6,6 +6,7 @@ namespace S2low\Services\Actes;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use S2low\DTO\ActesStatusHistoryEntry;
 
 final class ActesStatusChange
 {
@@ -13,12 +14,14 @@ final class ActesStatusChange
     {
     }
 
-    public function change(int $transactionId, int $statusId, ?string $message, string $fluxRetour, ?string $date): int
+    public function change(int $transactionId, int $statusId, ActesStatusHistoryEntry $entry): int
     {
         return $this->connection->transactional(
-            function () use ($transactionId, $statusId, $message, $fluxRetour, $date): int {
-                $historyId = $this->appendHistory($transactionId, $statusId, $message, $date ?? date('Y-m-d H:i:s'));
-                if ($fluxRetour !== '') {
+            function () use ($transactionId, $statusId, $entry): int {
+                $date = $entry->date() ?? date('Y-m-d H:i:s');
+                $historyId = $this->appendHistory($transactionId, $statusId, $entry->message(), $date);
+                $fluxRetour = $entry->fluxRetour();
+                if ($fluxRetour !== null) {
                     $this->attachFluxRetour($historyId, $fluxRetour);
                 }
                 $this->setCurrentStatus($transactionId, $statusId);

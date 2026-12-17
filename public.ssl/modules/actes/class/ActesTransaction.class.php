@@ -1,6 +1,7 @@
 <?php
 
 use S2lowLegacy\Class\actes\ActesClassificationCodesSQL;
+use S2low\DTO\ActesStatusHistoryEntry;
 use S2low\Enum\ActesStatus;
 use S2low\Services\Actes\ActesStatusChange;
 use S2lowLegacy\Class\actes\TypeTransaction;
@@ -1563,7 +1564,11 @@ class ActesTransaction extends DataObject
    */
     public function setNewStatus($new_status_id, $message)
     {
-        LegacyObjectsManager::getObject(ActesStatusChange::class)->change($this->id, $new_status_id, $message, '', null);
+        LegacyObjectsManager::getObject(ActesStatusChange::class)->change(
+            $this->id,
+            $new_status_id,
+            ActesStatusHistoryEntry::writtenNow($message)
+        );
         return true;
     }
 

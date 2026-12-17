@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Class\actes;
 
+use S2low\DTO\ActesStatusHistoryEntry;
 use S2low\Enum\ActesStatus;
 use S2low\Services\Actes\ActesStatusChange;
 use S2lowLegacy\Lib\SQL;
@@ -83,15 +84,15 @@ class ActesTransactionsSQL extends SQL
         ?string $date = null
     ): int {
 
-        $message = mb_substr($message ?? '', 0, 512); // quickfix transition 8.0
+        $entry = ActesStatusHistoryEntry::writtenNow(mb_substr($message ?? '', 0, 512)); // quickfix transition 8.0
+        if (!empty($flux_retour)) {
+            $entry = $entry->withFluxRetour($flux_retour);
+        }
+        if ($date !== null) {
+            $entry = $entry->at($date);
+        }
 
-        return $this->statusChange->change(
-            $transaction_id,
-            $status_id,
-            $message,
-            empty($flux_retour) ? '' : $flux_retour,
-            $date
-        );
+        return $this->statusChange->change($transaction_id, $status_id, $entry);
     }
 
     public function getArchiveFStatus($status_id, $authority_id = 0)

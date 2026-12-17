@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace S2low\Tests\Services\Actes;
 
 use Exception;
+use S2low\DTO\ActesStatusHistoryEntry;
 use S2low\Services\Actes\ActesStatusChange;
 use S2low\Tests\S2lowLegacy\Class\actes\Status\ActesStatusTestData;
 use S2lowTestCase;
@@ -27,7 +28,7 @@ final class ActesStatusChangeTest extends S2lowTestCase
         $transactionId = $this->insertTransaction(self::TRANSMIS);
 
         $before = date('Y-m-d H:i:s');
-        $historyId = $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, 'Acquittement reçu', '', null);
+        $historyId = $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, ActesStatusHistoryEntry::writtenNow('Acquittement reçu'));
         $after = date('Y-m-d H:i:s');
 
         $history = $this->historyOf($transactionId);
@@ -44,16 +45,26 @@ final class ActesStatusChangeTest extends S2lowTestCase
     {
         $transactionId = $this->insertTransaction(self::TRANSMIS);
 
-        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, 'daté', '', '2017-07-01');
+        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, ActesStatusHistoryEntry::writtenNow('daté')->at('2017-07-01'));
 
         self::assertSame('2017-07-01 00:00:00+02', $this->historyOf($transactionId)[0]['date']);
+    }
+
+    public function testChangeLetsPostgresqlReadTheGivenDate(): void
+    {
+        $transactionId = $this->insertTransaction(self::TRANSMIS);
+        $entry = ActesStatusHistoryEntry::writtenNow('daté')->at('2017-07-01 10:00:00.123456+00');
+
+        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, $entry);
+
+        self::assertSame('2017-07-01 12:00:00.123456+02', $this->historyOf($transactionId)[0]['date']);
     }
 
     public function testChangeStoresTheFluxRetourAsBytes(): void
     {
         $transactionId = $this->insertTransaction(self::TRANSMIS);
 
-        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, 'Acquittement reçu', self::FLUX_RETOUR, null);
+        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, ActesStatusHistoryEntry::writtenNow('Acquittement reçu')->withFluxRetour(self::FLUX_RETOUR));
 
         self::assertSame(self::FLUX_RETOUR, $this->historyOf($transactionId)[0]['flux_retour']);
     }
@@ -62,7 +73,7 @@ final class ActesStatusChangeTest extends S2lowTestCase
     {
         $transactionId = $this->insertTransaction(self::TRANSMIS);
 
-        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, null, '', null);
+        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, ActesStatusHistoryEntry::writtenNow(null));
 
         self::assertNull($this->historyOf($transactionId)[0]['message']);
     }
@@ -74,7 +85,7 @@ final class ActesStatusChangeTest extends S2lowTestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessageMatches(self::STRING_TOO_LONG_SQL_ERROR);
 
-        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, str_repeat('é', 513), '', null);
+        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, ActesStatusHistoryEntry::writtenNow(str_repeat('é', 513)));
     }
 
     public function testChangeRefusesAStatusAbsentFromTheTable(): void
@@ -84,7 +95,7 @@ final class ActesStatusChangeTest extends S2lowTestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessageMatches('/actes_transactions_workflow_status_id_fk/');
 
-        $this->statusChange()->change($transactionId, self::STATUS_ABSENT_FROM_TABLE, 'hors liste', '', null);
+        $this->statusChange()->change($transactionId, self::STATUS_ABSENT_FROM_TABLE, ActesStatusHistoryEntry::writtenNow('hors liste'));
     }
 
     public function testChangeRefusesAnUnknownTransaction(): void
@@ -92,7 +103,7 @@ final class ActesStatusChangeTest extends S2lowTestCase
         $this->expectException(Exception::class);
         $this->expectExceptionMessageMatches('/actes_transactions_workflow_transaction_id_fk/');
 
-        $this->statusChange()->change(self::UNKNOWN_TRANSACTION_ID, self::POSTE, 'orphelin', '', null);
+        $this->statusChange()->change(self::UNKNOWN_TRANSACTION_ID, self::POSTE, ActesStatusHistoryEntry::writtenNow('orphelin'));
     }
 
     public function testChangeLeavesOtherTransactionsUntouched(): void
@@ -100,7 +111,7 @@ final class ActesStatusChangeTest extends S2lowTestCase
         $transactionId = $this->insertTransaction(self::TRANSMIS);
         $otherTransactionId = $this->insertTransaction(self::TRANSMIS);
 
-        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, 'Acquittement reçu', '', null);
+        $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, ActesStatusHistoryEntry::writtenNow('Acquittement reçu'));
 
         self::assertSame(self::TRANSMIS, $this->currentStatusColumn($otherTransactionId));
         self::assertSame([], $this->historyOf($otherTransactionId));
@@ -112,7 +123,7 @@ final class ActesStatusChangeTest extends S2lowTestCase
         $this->refuseCurrentStatus($transactionId, self::ACQUITTEMENT_RECU);
 
         try {
-            $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, 'Acquittement reçu', self::FLUX_RETOUR, null);
+            $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, ActesStatusHistoryEntry::writtenNow('Acquittement reçu')->withFluxRetour(self::FLUX_RETOUR));
             self::fail("L'écriture du statut courant aurait dû échouer");
         } catch (Exception $exception) {
             self::assertMatchesRegularExpression(self::CHECK_VIOLATION_SQL_ERROR, $exception->getMessage());
@@ -128,10 +139,10 @@ final class ActesStatusChangeTest extends S2lowTestCase
         $otherTransactionId = $this->insertTransaction(self::TRANSMIS);
         $this->refuseCurrentStatus($transactionId, self::ACQUITTEMENT_RECU);
         $this->connection()->beginTransaction();
-        $this->statusChange()->change($otherTransactionId, self::ACQUITTEMENT_RECU, 'écrit avant', '', null);
+        $this->statusChange()->change($otherTransactionId, self::ACQUITTEMENT_RECU, ActesStatusHistoryEntry::writtenNow('écrit avant'));
 
         try {
-            $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, 'Acquittement reçu', self::FLUX_RETOUR, null);
+            $this->statusChange()->change($transactionId, self::ACQUITTEMENT_RECU, ActesStatusHistoryEntry::writtenNow('Acquittement reçu')->withFluxRetour(self::FLUX_RETOUR));
             self::fail("L'écriture du statut courant aurait dû échouer");
         } catch (Exception $exception) {
             self::assertMatchesRegularExpression(self::CHECK_VIOLATION_SQL_ERROR, $exception->getMessage());
