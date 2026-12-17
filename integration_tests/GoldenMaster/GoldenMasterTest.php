@@ -24,6 +24,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private const string ABORTED_TRANSACTION_STATE = '25P02';
     private const string DATED_ARCHIVE_SIZE = '"file_size":%d';
     private const string DATED_ARCHIVE_SIZE_MARKER = '"file_size":"{TAILLE_ARCHIVE_DATEE}"';
+    private const array TABLES_READ_WITHOUT_ORDER_BY = ['helios_status'];
     private const string UNOBSERVABLE_TABLE = '(état non observable : une requête de la page a échoué et annulé la transaction du test)';
     private const string RESET_SEQUENCES = <<<'SQL'
         DO $$
@@ -146,6 +147,7 @@ final class GoldenMasterTest extends S2lowIntegrationTestCase
     private function startFromTheBaseState(Scenario $scenario): void
     {
         $this->sqlQuery->query(sprintf(self::RESET_SEQUENCES, self::FIRST_GENERATED_ID));
+        (new FreshTableLayout($this->sqlQuery, self::TABLES_READ_WITHOUT_ORDER_BY))->restore();
         mt_srand(self::RANDOM_SEED);
         if ($scenario->role === null) {
             $this->client = $this->createClientWithCertificat('', false);

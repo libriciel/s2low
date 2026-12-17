@@ -5,8 +5,7 @@ modules/helios/index.php:
     type: nominal
     role: USER
     query: &periode {min_submission_date: '2020-01-01', max_submission_date: '2020-12-31'}
-    # helios_status est lu sans ORDER BY : « Posté » (id 1, jeu de test) est récrit par la même requête que les autres
-    # statuts pour que tous prennent des emplacements croissants dans la table, quel que soit l'état du nettoyage de PostgreSQL.
+    # helios_status est lu sans ORDER BY : le harnais la remet en disposition neuve avant ces requêtes (FreshTableLayout).
     given: &donnees
       - &d-statuts >-
         INSERT INTO helios_status(id, name) VALUES (1, 'Posté'), (2, 'En attente'), (3, 'Transmis'), (4, 'Acquitté'), (14, 'En attente de postage')
