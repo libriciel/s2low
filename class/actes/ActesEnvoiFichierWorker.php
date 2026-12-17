@@ -3,6 +3,7 @@
 namespace S2lowLegacy\Class\actes;
 
 use S2low\Enum\ActesStatus;
+use S2low\Repository\ActesTransactionRepository;
 use Psr\Log\LoggerInterface;
 use S2low\Services\LocalFileResolver;
 use S2lowLegacy\Class\IWorker;
@@ -31,7 +32,8 @@ class ActesEnvoiFichierWorker implements IWorker
         ActesFileSender $actesFileSender,
         $actes_ministere_acronyme,
         #[Autowire(service: 'app.localFileResolver.acte_enveloppe')]
-        private readonly LocalFileResolver $localFileResolver
+        private readonly LocalFileResolver $localFileResolver,
+        private readonly ActesTransactionRepository $repository,
     ) {
         $this->logger = $logger;
         $this->actesTransactionsSQL = $actesTransactionsSQL;
@@ -72,10 +74,10 @@ class ActesEnvoiFichierWorker implements IWorker
         //On vérifie qu'on est dans l'état qui va bien car si on fait un rebuild-queue pendant le traitement d'une transaction,
         //celle-ci peut être envoyé deux fois.
         foreach ($transaction_ids as $transaction_id) {
-            $transaction_info = $this->actesTransactionsSQL->getInfo($transaction_id);
-            if ($transaction_info['last_status_id'] != ActesStatus::EN_ATTENTE_DE_TRANSMISSION->value) {
+            $currentStatus = $this->repository->currentStatus($transaction_id);
+            if ($currentStatus !== ActesStatus::EN_ATTENTE_DE_TRANSMISSION) {
                 $this->logger->error(
-                    "La transaction $transaction_id à poster n'est pas en attente de transmission : état {$transaction_info['last_status_id']} trouvé"
+                    "La transaction $transaction_id à poster n'est pas en attente de transmission : état {$currentStatus?->value} trouvé"
                 );
                 return false;
             }

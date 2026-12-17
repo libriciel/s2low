@@ -7,6 +7,7 @@ namespace PHPUnit\class\actes;
 use Exception;
 use Monolog\Level;
 use PHPUnit\Framework\MockObject\MockObject;
+use S2low\Repository\ActesTransactionRepository;
 use S2lowLegacy\Class\actes\ActesEnvelopeSQL;
 use S2lowLegacy\Class\actes\ActesEnvoiFichierWorker;
 use S2lowLegacy\Class\actes\ActesFileSender;
@@ -168,6 +169,7 @@ class ActesEnvoiFichierWorkerTest extends S2lowTestCase
             self::getContainer()->get(ActesFileSender::class),
             self::getContainer()->getParameter('app.actes_ministere_acronyme'),
             self::getContainer()->get('app.localFileResolver.acte_enveloppe'),
+            self::getContainer()->get(ActesTransactionRepository::class),
         );
     }
 }
