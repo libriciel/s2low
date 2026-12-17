@@ -207,7 +207,7 @@ class ActesTransactionsSQL extends SQL
             //echo "$transaction_id : ";
             $status = $this->getlaststatusforid($transaction_id);
             //echo "$status\n";
-            $sqlupdate = "update actes_transactions set last_status_id = ? where  id = ?";
+            // E3 : la requête exécutée est le SELECT ci-dessus, qui lève SQLSTATE 08P01 ; rien n'est écrit.
             $this->query($sql, $status, $transaction_id);
         }
     }
