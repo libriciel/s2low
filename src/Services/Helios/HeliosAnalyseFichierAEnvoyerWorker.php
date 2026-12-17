@@ -4,6 +4,7 @@ namespace S2low\Services\Helios;
 
 use Exception;
 use S2low\Enum\HeliosStatus;
+use S2low\Repository\HeliosTransactionRepository;
 use S2lowLegacy\Class\IWorker;
 use S2lowLegacy\Class\WorkerScript;
 use S2lowLegacy\Model\HeliosTransactionsSQL;
@@ -20,7 +21,8 @@ class HeliosAnalyseFichierAEnvoyerWorker implements IWorker
     public function __construct(
         HeliosEnvoiControler $heliosEnvoiControler,
         HeliosTransactionsSQL $heliosTransactionsSQL,
-        WorkerScript $workerScript
+        WorkerScript $workerScript,
+        private readonly HeliosTransactionRepository $heliosTransactionRepository,
     ) {
         $this->heliosEnvoiControler = $heliosEnvoiControler;
         $this->heliosTransactionsSQL = $heliosTransactionsSQL;
@@ -56,8 +58,7 @@ class HeliosAnalyseFichierAEnvoyerWorker implements IWorker
 
     public function isDataValid($data): bool
     {
-        $status_id = $this->heliosTransactionsSQL->getLatestStatusId($data);
-        return $status_id == HeliosStatus::POSTE->value;
+        return $this->heliosTransactionRepository->latestHistoryEntry($data)?->status() === HeliosStatus::POSTE;
     }
 
     /**
