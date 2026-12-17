@@ -11,7 +11,6 @@
             "TDT_FROM_EMAIL": "TdT <tdt@s2low.invalid>",
             "EMAIL_ADMIN_TECHNIQUE": "admin-technique@s2low.invalid",
             "APP_HOST": "s2low.invalid",
-            "MAILSEC_HOST": "mailsec.s2low.invalid",
             "HTTP_PORT": "8080",
             "HTTPS_PORT": "8443",
             "OPERATEUR_DE_TELETRANSMISSION": "Opérateur de test",
@@ -122,8 +121,7 @@
             "HELIOS_SENDING_DESTINATION": "/entree/",
             "TDT_FROM_EMAIL": "TdT <tdt@s2low.invalid>",
             "EMAIL_ADMIN_TECHNIQUE": "admin-technique@s2low.invalid",
-            "APP_HOST": "s2low.invalid",
-            "MAILSEC_HOST": "mailsec.s2low.invalid"
+            "APP_HOST": "s2low.invalid"
         },
         "constants": {
             "ACTES_ALWAYS_CAN_VALIDATE": false,
