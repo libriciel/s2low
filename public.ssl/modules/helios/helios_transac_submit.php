@@ -66,7 +66,7 @@ if (! $authorizationChecker->isGranted(TransactionAttribute::View, $transaction)
 }
 
 $currentStatusId = HeliosTransactionWorkflow::getCurrentStatusId($id);
-if ($currentStatusId != 14) {
+if ($currentStatusId != HeliosStatus::ATTENTE_POSTEE->value) {
     $_SESSION["error"] = "\nLa transaction n'est pas dans le bon état";
     header("Location: " . Helpers::getLink("/modules/helios/helios_transac_show.php?id=") . $id);
     exit();
