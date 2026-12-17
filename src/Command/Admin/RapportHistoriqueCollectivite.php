@@ -2,6 +2,7 @@
 
 namespace S2low\Command\Admin;
 
+use S2low\Repository\AuthorityRepository;
 use S2low\Services\MailActesNotifications\MailerSymfonyFactory;
 use S2lowLegacy\Lib\SQLQuery;
 use Symfony\Component\Console\Command\Command;
@@ -26,6 +27,7 @@ class RapportHistoriqueCollectivite extends Command
         MailerSymfonyFactory $mailerSymfonyFactory,
         #[Autowire('%app.email_admin_technique%')]
         private readonly string $emailAdminTechnique,
+        private readonly AuthorityRepository $authorityRepository,
     ) {
         $this->sqlQuery = $SQLQuery;
         $this->mailerSymfonyFactory = $mailerSymfonyFactory;
@@ -52,12 +54,9 @@ class RapportHistoriqueCollectivite extends Command
 // Retourne la taille du dossier actes et la taille des flux PES
         $authority_id = $input->getArgument('authority_id');
 
-        $sql = "SELECT name FROM authorities WHERE id = ?";
-        $namecoll = $this->sqlQuery->queryOne($sql, $authority_id);
-
-
-        $sql = "SELECT siren FROM authorities WHERE id= ?";
-        $siren = $this->sqlQuery->queryOne($sql, $authority_id);
+        $authority = $this->authorityRepository->find($authority_id);
+        $namecoll = $authority?->name;
+        $siren = $authority === null ? false : $authority->siren;
         echo "$siren\n";
 
         $message = "---------------------------------\n" .
