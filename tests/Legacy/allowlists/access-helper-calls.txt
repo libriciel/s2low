@@ -34,7 +34,6 @@ public.ssl/admin/authorities/admin_authority_detail.php isGroupAdminOrSuper 2
 public.ssl/admin/authorities/admin_authority_edit.php isGroupAdmin 3
 public.ssl/admin/authorities/admin_authority_edit.php isGroupAdminOrSuper 9
 public.ssl/admin/authorities/admin_authority_edit.php isSuper 5
-public.ssl/admin/users/admin_user_delete.php canEditUser 1
 public.ssl/admin/users/admin_user_delete_certificat_rgs_2_etoiles.php canEditUser 1
 public.ssl/admin/users/admin_user_detail.php canEditUser 1
 public.ssl/admin/users/admin_user_edit.php canEditUser 2

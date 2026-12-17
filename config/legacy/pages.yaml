@@ -5,7 +5,6 @@
 - admin/authorities/admin_authorities_add_siren.php
 - admin/authorities/admin_authorities_export.php
 - admin/authorities/admin_authorities_siren.php
-- admin/authorities/admin_authority_delete.php
 - admin/authorities/admin_authority_detail.php
 - admin/authorities/admin_authority_download_convention.php
 - admin/authorities/admin_authority_edit.php
@@ -51,7 +50,6 @@
 - admin/stats-sae.php
 - admin/stats.php
 - admin/users/add-user-to-service.php
-- admin/users/admin_user_delete.php
 - admin/users/admin_user_delete_certificat_rgs_2_etoiles.php
 - admin/users/admin_user_detail.php
 - admin/users/admin_user_download_cert.php
