@@ -10,6 +10,7 @@ use PHPUnit\ActesUtilitiesTestTrait;
 use S2low\Enum\ModulePermission;
 use S2low\Enum\UserRole;
 use S2low\Enum\ActesStatus;
+use S2low\Repository\ActesTransactionRepository;
 use S2low\Services\Actes\ActesStatusChange;
 use S2lowLegacy\Class\actes\ActesTransactionsSQL;
 use S2lowLegacy\Class\Database;
@@ -25,7 +26,11 @@ class ActesIntegrationTest extends S2lowIntegrationTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actesTransactionsSQL = new ActesTransactionsSQL($this->sqlQuery, new ActesStatusChange($this->sqlQuery->getConnection()));
+        $this->actesTransactionsSQL = new ActesTransactionsSQL(
+            $this->sqlQuery,
+            new ActesStatusChange($this->sqlQuery->getConnection()),
+            new ActesTransactionRepository($this->sqlQuery->getConnection())
+        );
     }
     protected function tearDown(): void
     {

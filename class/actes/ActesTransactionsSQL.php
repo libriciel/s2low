@@ -4,6 +4,7 @@ namespace S2lowLegacy\Class\actes;
 
 use S2low\DTO\ActesStatusHistoryEntry;
 use S2low\Enum\ActesStatus;
+use S2low\Repository\ActesTransactionRepository;
 use S2low\Services\Actes\ActesStatusChange;
 use S2lowLegacy\Lib\SQL;
 use S2lowLegacy\Lib\SQLQuery;
@@ -16,15 +17,17 @@ class ActesTransactionsSQL extends SQL
     public const AUTHORITY_ID = 'authority_id';
     public const ENVELOPE_ID = 'envelope_id';
 
-    public function __construct(SQLQuery $sqlQuery, private readonly ActesStatusChange $statusChange)
-    {
+    public function __construct(
+        SQLQuery $sqlQuery,
+        private readonly ActesStatusChange $statusChange,
+        private readonly ActesTransactionRepository $repository,
+    ) {
         parent::__construct($sqlQuery);
     }
 
     public function getInfo($id)
     {
-        $sql = "SELECT * FROM actes_transactions WHERE id=?";
-        return $this->queryOne($sql, $id);
+        return $this->repository->findRow($id) ?? false;
     }
 
     public function getStatusInfo($id, $status)
@@ -57,8 +60,7 @@ class ActesTransactionsSQL extends SQL
 
     public function getLastStatusInfo($id)
     {
-        $sql = "SELECT * FROM actes_transactions_workflow WHERE transaction_id=? ORDER BY date DESC,id DESC LIMIT 1";
-        return $this->queryOne($sql, $id);
+        return $this->repository->latestHistoryRow($id) ?? false;
     }
 
 

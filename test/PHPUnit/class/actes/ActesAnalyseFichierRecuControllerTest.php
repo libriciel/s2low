@@ -2,6 +2,7 @@
 
 use Monolog\Level;
 use S2low\Exceptions\ARActeAlreadyReadException;
+use S2low\Repository\ActesTransactionRepository;
 use S2low\Services\Actes\ActesStatusChange;
 use S2low\Services\LocalFileResolver;
 use S2lowLegacy\Class\actes\ActesAnalyseFichierRecuController;
@@ -166,7 +167,11 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
     private function mockGetBySirenAndNumeroInterne($transaction_id)
     {
         $actesTransactionsSQL = $this->getMockBuilder(ActesTransactionsSQL::class)
-            ->setConstructorArgs(array($this->getSQLQuery(), new ActesStatusChange($this->getSQLQuery()->getConnection())))
+            ->setConstructorArgs([
+                $this->getSQLQuery(),
+                new ActesStatusChange($this->getSQLQuery()->getConnection()),
+                new ActesTransactionRepository($this->getSQLQuery()->getConnection()),
+            ])
             ->setMethods(array('getBySirenAndNumeroInterne'))
             ->getMock();
         $actesTransactionsSQL->method('getBySirenAndNumeroInterne')->willReturn($transaction_id);
@@ -358,7 +363,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
 
         $transaction_id = $actesTransactionSQL->getIdByEnvelopeId($enveloppe_info['id']);
 
-        $info = $actesTransactionSQL->getInfo($transaction_id);
+        $info = $actesTransactionSQL->getInfo($transaction_id[0]);
 
         $this->assertNotEmpty($actesTransactionSQL->getRelatedTransaction($transaction_id_orig));
 
@@ -396,7 +401,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
 
         $transaction_id = $actesTransactionSQL->getIdByEnvelopeId($enveloppe_info['id']);
 
-        $info = $actesTransactionSQL->getInfo($transaction_id);
+        $info = $actesTransactionSQL->getInfo($transaction_id[0]);
 
         $this->assertNotEmpty($actesTransactionSQL->getRelatedTransaction($transaction_id_orig));
 
@@ -474,7 +479,7 @@ class ActesAnalyseFichierRecuControllerTest extends S2lowTestCase
 
         $transaction_id = $actesTransactionSQL->getIdByEnvelopeId($enveloppe_info['id']);
 
-        $info = $actesTransactionSQL->getInfo($transaction_id);
+        $info = $actesTransactionSQL->getInfo($transaction_id[0]);
 
         $this->assertEquals("2017-07-25", mb_substr($info['decision_date'], 0, 10));
 
