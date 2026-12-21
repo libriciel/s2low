@@ -44,6 +44,9 @@ dépendances transitives.
   compris lorsqu'il est réservé à plusieurs groupes. #1576
 - La gestion des utilisateurs propose à l'administrateur de groupe, pour filtrer la liste comme pour rattacher un utilisateur,
   toutes les collectivités dont son groupe administre Actes ou Helios ; le filtre « Groupe » du super administrateur les retient aussi. #1597
+- L'identification HTTP Basic de l'API parvient de nouveau à S2low : le nonce de télétransmission est délivré, un
+  certificat partagé se connecte sur le compte désigné, et un mot de passe faux est refusé même avec un certificat
+  unique. #1649
 
 ### Sécurité
 
