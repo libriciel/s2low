@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace S2low\DTO;
 
+use S2low\Enum\FrenchDiallingCode;
 use S2low\Enum\GroupContactField;
 use S2low\Exceptions\InvalidGroupContactException;
 
 final readonly class GroupContact
 {
-    private const string PHONE_PATTERN = '/^(?<prefix>0|\+33|0033)(?<number>[1-9]\d{8})$/';
+    private const string PHONE_PATTERN = '/^(?:0(?<national>[1-9]\d{8})|(?<prefix>\+|00)(?<code>%s)(?<number>[1-9]\d*))$/';
     private const string NATIONAL_PREFIX = '0';
     private const string PHONE_SEPARATORS_PATTERN = '/[\s.\-]/u';
     private const int EMAIL_MAX_LENGTH = 255;
@@ -101,12 +102,13 @@ final readonly class GroupContact
             return '';
         }
 
-        $number = $parts['number'];
-        $prefixedFirstDigit = $parts['prefix'] === self::NATIONAL_PREFIX
-            ? self::NATIONAL_PREFIX . $number[0]
-            : $parts['prefix'] . ' ' . $number[0];
+        if ($parts['national'] !== null) {
+            return self::NATIONAL_PREFIX . FrenchDiallingCode::METROPOLE->formatSubscriberNumber($parts['national']);
+        }
 
-        return $prefixedFirstDigit . ' ' . implode(' ', str_split(substr($number, 1), 2));
+        $code = FrenchDiallingCode::from((string) $parts['code']);
+
+        return $parts['prefix'] . $code->value . ' ' . $code->formatSubscriberNumber((string) $parts['number']);
     }
 
     public function hasFieldToDisplay(): bool
@@ -122,7 +124,8 @@ final readonly class GroupContact
         if ($this->phone->value !== '' && $this->phoneParts() === []) {
             throw new InvalidGroupContactException(
                 GroupContactField::PHONE,
-                'Le numéro de téléphone doit être au format 05 55 12 34 56, +33 5 55 12 34 56 ou 0033 5 55 12 34 56.'
+                'Le numéro de téléphone doit être au format 05 55 12 34 56, +33 5 55 12 34 56 ou 0033 5 55 12 34 56 ;'
+                . ' en outre-mer, +262, +508, +590, +594, +596, +681, +687 ou +689 remplacent +33.'
             );
         }
 
@@ -136,15 +139,27 @@ final readonly class GroupContact
     }
 
     /**
-     * @return array<int|string, string>
+     * @return array<int|string, string|null>
      */
     private function phoneParts(): array
     {
-        if (preg_match(self::PHONE_PATTERN, $this->phone->value, $parts) !== 1) {
+        if (preg_match(self::phonePattern(), $this->phone->value, $parts, PREG_UNMATCHED_AS_NULL) !== 1) {
+            return [];
+        }
+
+        $code = $parts['code'];
+        if ($code !== null && strlen((string) $parts['number']) !== FrenchDiallingCode::from($code)->subscriberNumberLength()) {
             return [];
         }
 
         return $parts;
+    }
+
+    private static function phonePattern(): string
+    {
+        $codes = array_map(static fn (FrenchDiallingCode $code): string => $code->value, FrenchDiallingCode::cases());
+
+        return sprintf(self::PHONE_PATTERN, implode('|', $codes));
     }
 
     private function assertNotLongerThan(GroupContactField $field, ContactField $contactField, int $maxLength): void

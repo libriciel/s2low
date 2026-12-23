@@ -121,6 +121,11 @@ class GroupContactTest extends TestCase
             '0033 suivi du zéro national' => ['00330555123456'],
             '+33 avec un chiffre de trop' => ['+3355512345678'],
             'indicatif étranger' => ['+32555123456'],
+            'Comores, hors indicatifs français' => ['+269321234567'],
+            '+262 avec un chiffre de moins' => ['+26226212345'],
+            '+262 suivi du zéro national' => ['+2620262123456'],
+            '+689 avec neuf chiffres' => ['+689401234567'],
+            '+687 avec huit chiffres' => ['+68728123456'],
             'plus au milieu' => ['05+55123456'],
         ];
     }
@@ -144,6 +149,15 @@ class GroupContactTest extends TestCase
             'national' => ['05 55.12-34 56', '0555123456', '05 55 12 34 56'],
             'international avec +33' => ['+33 5 55 12 34 56', '+33555123456', '+33 5 55 12 34 56'],
             'international avec 0033' => ['0033-5-55-12-34-56', '0033555123456', '0033 5 55 12 34 56'],
+            'national outre-mer' => ['0262 12 34 56', '0262123456', '02 62 12 34 56'],
+            'Réunion et Mayotte avec +262' => ['+262 262 12 34 56', '+262262123456', '+262 262 12 34 56'],
+            'Guadeloupe avec 00590' => ['00590 690 12 34 56', '00590690123456', '00590 690 12 34 56'],
+            'Guyane avec +594' => ['+594 594 12 34 56', '+594594123456', '+594 594 12 34 56'],
+            'Martinique avec +596' => ['+596 696 12 34 56', '+596696123456', '+596 696 12 34 56'],
+            'Polynésie française avec +689' => ['+689 40 12 34 56', '+68940123456', '+689 40 12 34 56'],
+            'Nouvelle-Calédonie avec +687' => ['+687 28 12 34', '+687281234', '+687 28 12 34'],
+            'Wallis-et-Futuna avec +681' => ['+681 72 12 34', '+681721234', '+681 72 12 34'],
+            'Saint-Pierre-et-Miquelon avec +508' => ['+508 41 23 45', '+508412345', '+508 41 23 45'],
         ];
     }
 

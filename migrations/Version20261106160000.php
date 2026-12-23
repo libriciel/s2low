@@ -18,7 +18,7 @@ final class Version20261106160000 extends AbstractMigration
     {
         $this->addSql(
             "ALTER TABLE authority_groups
-                    ADD contact_phone VARCHAR(13) DEFAULT '' NOT NULL,
+                    ADD contact_phone VARCHAR(14) DEFAULT '' NOT NULL,
                     ADD contact_phone_shown BOOLEAN DEFAULT TRUE NOT NULL,
                     ADD contact_email VARCHAR(255) DEFAULT '' NOT NULL,
                     ADD contact_email_shown BOOLEAN DEFAULT TRUE NOT NULL,
@@ -26,7 +26,7 @@ final class Version20261106160000 extends AbstractMigration
                     ADD contact_hours_shown BOOLEAN DEFAULT TRUE NOT NULL,
                     ADD contact_message VARCHAR(1000) DEFAULT '' NOT NULL,
                     ADD contact_message_shown BOOLEAN DEFAULT TRUE NOT NULL,
-                    ADD CONSTRAINT authority_groups_contact_phone_check CHECK (contact_phone ~ '^((0|[+]33|0033)[1-9][0-9]{8})?$')"
+                    ADD CONSTRAINT authority_groups_contact_phone_check CHECK (contact_phone ~ '^(0[1-9][0-9]{8}|([+]|00)((33|262|590|594|596)[1-9][0-9]{8}|689[1-9][0-9]{7}|(508|681|687)[1-9][0-9]{5}))?$')"
         );
     }
 

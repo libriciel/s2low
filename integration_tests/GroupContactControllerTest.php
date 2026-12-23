@@ -92,6 +92,9 @@ class GroupContactControllerTest extends S2lowIntegrationTestCase
             'national' => ['05 55 12 34 56', '0555123456', '05 55 12 34 56'],
             'international avec +33' => ['+33 5 55 12 34 56', '+33555123456', '+33 5 55 12 34 56'],
             'international avec 0033' => ['0033 5 55 12 34 56', '0033555123456', '0033 5 55 12 34 56'],
+            'outre-mer avec 00262, le plus long' => ['00262 262 12 34 56', '00262262123456', '00262 262 12 34 56'],
+            'outre-mer avec +689' => ['+689 40 12 34 56', '+68940123456', '+689 40 12 34 56'],
+            'outre-mer avec +687' => ['+687 28 12 34', '+687281234', '+687 28 12 34'],
         ];
     }
 
@@ -119,6 +122,7 @@ class GroupContactControllerTest extends S2lowIntegrationTestCase
         $page = $this->client->request('GET', self::URL)->html();
 
         static::assertStringContainsString('05 55 12 34 56, +33 5 55 12 34 56 ou 0033 5 55 12 34 56', $page);
+        static::assertStringContainsString('+262, +508, +590, +594, +596, +681, +687 ou +689', $page);
     }
 
     public function testMaskedFieldKeepsItsValue(): void

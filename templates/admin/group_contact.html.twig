@@ -3,7 +3,7 @@
 {% block h1 %}Assistance aux utilisateurs du groupe « {{ group_name }} »{% endblock %}
 {% block body %}
     {% set inputs = {
-        phone: {type: 'tel', placeholder: '05 55 12 34 56', hint: 'Formats acceptés : 05 55 12 34 56, +33 5 55 12 34 56 ou 0033 5 55 12 34 56.'},
+        phone: {type: 'tel', placeholder: '05 55 12 34 56', hint: 'Formats acceptés : 05 55 12 34 56, +33 5 55 12 34 56 ou 0033 5 55 12 34 56. En outre-mer, +262, +508, +590, +594, +596, +681, +687 ou +689 remplacent +33.'},
         email: {type: 'email', placeholder: 'support@exemple.invalid', hint: '255 caractères au plus.'},
         hours: {type: 'text', placeholder: 'Lun-ven 9h-12h / 14h-17h', hint: '80 caractères au plus.'},
         message: {type: 'textarea', placeholder: 'Information complémentaire pour vos utilisateurs', hint: '1 000 caractères au plus. Le menu en affiche 2 lignes, puis « Voir plus ».'}
