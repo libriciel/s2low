@@ -11,6 +11,12 @@ dépendances transitives.
 - Ajout d'index sur la récupération des droits des utilisateurs, des modules des collectivités et des fichiers joints
   des mails sécurisés #1646
 
+### Corrections
+
+- Les processus qui échangent avec le cloud (ménage, envoi des fichiers) ne restent plus bloqués quand le cloud ne
+  répond pas : la requête est abandonnée après une minute sans échange, et le processus se met en pause après plusieurs
+  échecs consécutifs au lieu de poursuivre fichier après fichier.
+
 ## [5.1.23] - 2026-12-14
 
 ### Corrections
