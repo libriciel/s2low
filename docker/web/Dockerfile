@@ -1,4 +1,4 @@
-FROM hubdocker.libriciel.fr/node:26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f AS node_modules
+FROM hubdocker.libriciel.fr/node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS node_modules
 WORKDIR /app/
 COPY package*.json ./
 RUN npm install
@@ -6,7 +6,7 @@ COPY webpack.config.js ./
 COPY src_js/ ./src_js/
 RUN npx webpack --config webpack.config.js
 
-FROM hubdocker.libriciel.fr/httpd:2.4.71-alpine3.24@sha256:32bd0639bcc4917ef1fd9363a1d9dd2dd9c498565118b062a10d51e43a5c3a24
+FROM hubdocker.libriciel.fr/httpd:2.4.72-alpine3.25@sha256:5f1037c652aeef1cba075073b478cccb3427c3926acf939f838f3eba33425b34
 
 RUN apk update && apk upgrade --no-cache && \
     apk add --no-cache \
