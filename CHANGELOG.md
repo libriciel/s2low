@@ -16,6 +16,8 @@ dépendances transitives.
 - Les processus qui échangent avec le cloud (ménage, envoi des fichiers) ne restent plus bloqués quand le cloud ne
   répond pas : la requête est abandonnée après une minute sans échange, et le processus se met en pause après plusieurs
   échecs consécutifs au lieu de poursuivre fichier après fichier.
+- Un utilisateur du même service que l'auteur d'un acte peut récupérer par l'API la liste des fichiers, le statut et
+  l'acte tamponné, comme il le peut déjà dans l'interface #1645
 
 ## [5.1.23] - 2026-12-14
 

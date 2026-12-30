@@ -11,26 +11,29 @@
 
 // Instanciation du module courant
 use S2lowLegacy\Class\Authority;
+use S2lowLegacy\Class\DatabasePool;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Module;
+use S2lowLegacy\Class\ModulePermission;
+use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 
 $module = new Module();
 if (! $module->initByName("actes")) {
     echo "KO\nErreur d'initialisation du module";
-    exit();
+    exit_wrapper();
 }
 
 $me = new User();
 
 if (! $me->authenticate()) {
     echo "KO\nÉchec de l'authentification";
-    exit();
+    exit_wrapper();
 }
 
 if ($me->isGroupAdminOrSuper() || ! $module->isActive() || !$me->canEdit($module->get("name"))) {
     echo "KO\nAccès refusé";
-    exit();
+    exit_wrapper();
 }
 
 $myAuthority = new Authority($me->get("authority_id"));
@@ -40,7 +43,7 @@ try {
     $transId = Helpers::getIntFromGet("transaction", true);
 } catch (Exception $e) {
     echo $e->getMessage();
-    exit();
+    exit_wrapper();
 }
 $transUniqueId = Helpers::getVarFromGet("unique_id");
 
@@ -54,29 +57,29 @@ if (isset($transId) && ! empty($transId)) {
     $zeTrans->setId($transId);
 } else {
     echo "KO\nNuméro de transaction invalide.";
-    exit();
+    exit_wrapper();
 }
 
-if ($zeTrans->init()) {
-    $owner = new User($zeTrans->get("user_id"));
-    $owner->init();
-} else {
+if (!$zeTrans->init()) {
     echo "KO\nNuméro de transaction invalide.";
-    exit();
+    exit_wrapper();
 }
 
 $zeEnv = new ActesEnvelope($zeTrans->get("envelope_id"));
 if (! $zeEnv->init()) {
     echo "KO\nEnveloppe invalide.";
-    exit();
+    exit_wrapper();
 }
 
-// Vérification des permissions
-if (! $me->isSuper()) {
-    if (! ($me->isAdmin() && $me->get("authority_id") == $owner->get("authority_id")) && ! ($me->getId() == $zeEnv->get("user_id") && $me->canAccess($module->get("name")))) {
-        echo "KO\nAccès refusé";
-        exit();
-    }
+$owner = new User($zeEnv->get('user_id'));
+$owner->init();
+
+// Check the permissions specific to the transaction
+$serviceUser = new ServiceUser(DatabasePool::getInstance());
+$permission = new ModulePermission($serviceUser, 'actes');
+if (! $permission->canView($me, $owner)) {
+    echo "KO\nAccès refusé";
+    exit_wrapper();
 }
 
 $workflow = $zeTrans->fetchWorkflow();
@@ -90,14 +93,14 @@ foreach ($workflow as $stage) {
 }
 if (! $has_file) {
     echo "KO\nPas d'acquittement recu";
-    exit();
+    exit_wrapper();
 }
 
 
 $files = $zeTrans->fetchFilesList();
 foreach ($files as $file) {
     if (preg_match("/pdf$/i", $file["posted_filename"])) {
-        header("Location:  actes_download_file.php?file={$file['id']}&tampon=true");
-        exit;
+        header_wrapper("Location: actes_download_file.php?file={$file['id']}&tampon=true");
+        exit_wrapper();
     }
 }

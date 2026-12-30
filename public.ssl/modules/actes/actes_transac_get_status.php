@@ -2,8 +2,11 @@
 
 // Instanciation du module courant
 use S2lowLegacy\Class\Authority;
+use S2lowLegacy\Class\DatabasePool;
 use S2lowLegacy\Class\Helpers;
 use S2lowLegacy\Class\Module;
+use S2lowLegacy\Class\ModulePermission;
+use S2lowLegacy\Class\ServiceUser;
 use S2lowLegacy\Class\User;
 
 $module = new Module();
@@ -43,10 +46,7 @@ if (! empty($transId)) {
     exit_wrapper();
 }
 
-if ($zeTrans->init()) {
-    $owner = new User($zeTrans->get('user_id'));
-    $owner->init();
-} else {
+if (!$zeTrans->init()) {
     echo "KO\nNuméro de transaction invalide.";
     exit_wrapper();
 }
@@ -57,15 +57,14 @@ if (! $zeEnv->init()) {
     exit_wrapper();
 }
 
-// Vérification des permissions spécifiques à la transaction
-if (
-    ! ($me->getId() == $zeEnv->get('user_id'))
-    &&
-    !$me->isAuthorityAdminFor($owner->get('authority_id'))
-    &&
-    ! $me->isArchivistFor($owner->get('authority_id'))
-) {
-        echo "KO\nAccès refusé";
+$owner = new User($zeEnv->get('user_id'));
+$owner->init();
+
+// Check the permissions specific to the transaction
+$serviceUser = new ServiceUser(DatabasePool::getInstance());
+$permission = new ModulePermission($serviceUser, 'actes');
+if (! $permission->canView($me, $owner)) {
+    echo "KO\nAccès refusé";
     exit_wrapper();
 }
 
