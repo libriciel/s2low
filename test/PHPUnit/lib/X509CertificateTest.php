@@ -23,7 +23,7 @@ class X509CertificateTest extends S2lowTestCase
     }
 
 
-    public function testPemCleaning()
+    public function testPemCleaning(): void
     {
         $not_clean_pem = file_get_contents(__DIR__ . "/fixtures/pem_with_text.pem");
         $clean_pem = $this->x509Certificate->pemClean($not_clean_pem);
@@ -31,46 +31,46 @@ class X509CertificateTest extends S2lowTestCase
     }
 
 
-    public function testPemCleaningBadData()
+    public function testPemCleaningBadData(): void
     {
-        $this->setExpectedException("Exception", "Impossible de lire le certificat");
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Impossible de lire le certificat');
         $this->x509Certificate->pemClean("not a pem file");
     }
 
-    public function testRetrieveClientInfo()
+    public function testRetrieveClientInfo(): void
     {
         $_SERVER['SSL_CLIENT_VERIFY'] = false;
         $this->assertFalse($this->x509Certificate->retrieveClientInfo());
     }
 
-    public function testRetrieveClientInfoFailed()
+    public function testRetrieveClientInfoFailed(): void
     {
         $_SERVER['SSL_CLIENT_VERIFY'] = "FAILED";
         $this->assertFalse($this->x509Certificate->retrieveClientInfo());
     }
 
-    public function testRetrieveClientInfoWithEmptyCert()
+    public function testRetrieveClientInfoWithEmptyCert(): void
     {
-//        $_SERVER = [];
         $_SERVER['SSL_CLIENT_VERIFY'] = "SUCCESS";
         $info = $this->x509Certificate->retrieveClientInfo();
         $this->assertFalse($info);
     }
 
-    public function testRetrieveClientInfoWithCert()
+    public function testRetrieveClientInfoWithCert(): void
     {
         $_SERVER['SSL_CLIENT_VERIFY'] = "SUCCESS";
         $_SERVER['SSL_CLIENT_S_DN'] = "test_subject";
         $_SERVER['SSL_CLIENT_I_DN'] = "test_issuer";
         $_SERVER['SSL_CLIENT_CERT'] = file_get_contents(__DIR__ . "/fixtures/clean_pem.pem");
         $info = $this->x509Certificate->retrieveClientInfo();
-        $this->assertEquals(
+        $this->assertSame(
             '/C=FR/ST=France/L=Lyon/O=Sigmalis/CN=Sigmalis Certificate Autority/emailAddress=eric@sigmalis.com',
             $info['issuer']
         );
     }
 
-    public function testRetrieveClientInfoWithBadCert()
+    public function testRetrieveClientInfoWithBadCert(): void
     {
         $_SERVER['SSL_CLIENT_VERIFY'] = "SUCCESS";
         $_SERVER['SSL_CLIENT_S_DN'] = "test_subject";
@@ -79,46 +79,53 @@ class X509CertificateTest extends S2lowTestCase
         $this->assertFalse($this->x509Certificate->retrieveClientInfo());
     }
 
-    public function testGetExpirationDate()
+    public function testGetExpirationDate(): void
     {
         $info = $this->x509Certificate->getExpirationDate(file_get_contents(__DIR__ . "/fixtures/clean_pem.pem"));
-        $this->assertEquals("2025-08-16 10:33:59", $info);
+        $this->assertSame("2025-08-16 10:33:59", $info);
     }
 
-    public function testGetExpirationDateFailed()
+    public function testGetExpirationDateFailed(): void
     {
         $this->assertFalse($this->x509Certificate->getExpirationDate(false));
     }
 
-    public function testGetInfo()
+    public function testGetInfo(): void
     {
         $info = $this->x509Certificate->getInfo(file_get_contents(__DIR__ . "/fixtures/clean_pem.pem"));
-        $this->assertEquals("2025-08-16 10:33:59", $info['expiration_date']);
+        $this->assertSame("2025-08-16 10:33:59", $info['expiration_date']);
     }
 
-    public function testGetInfoFailed()
+    public function testGetInfoFailed(): void
     {
         $this->assertFalse($this->x509Certificate->getInfo(false));
     }
 
-    public function testGetInfoFailed2()
+    public function testGetInfoFailed2(): void
     {
-        $this->expectException("Exception");
+        $this->expectException(Exception::class);
         $this->expectExceptionMessage("Impossible de lire le certificat");
         $this->x509Certificate->getInfo("toto");
     }
 
-    public function testGetBase64Hash()
+    public function testGetBase64Hash(): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             "ieQoLUcitdU9iZIJLPoIdp8TcUY=",
             $this->x509Certificate->getBase64Hash(file_get_contents(__DIR__ . "/fixtures/clean_pem.pem"), 'sha1')
         );
     }
 
-    public function testGetIssuerDN()
+    public function testGetBase64HashWithUnreadableCertificate(): void
     {
-        $this->assertEquals(
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Impossible de lire le certificat');
+        $this->x509Certificate->getBase64Hash('not a pem file');
+    }
+
+    public function testGetIssuerDN(): void
+    {
+        $this->assertSame(
             "emailAddress=eric@sigmalis.com, CN=Sigmalis Certificate Autority, O=Sigmalis, L=Lyon, ST=France, C=FR",
             $this->x509Certificate->getIssuerDN(file_get_contents(__DIR__ . "/fixtures/clean_pem.pem"))
         );

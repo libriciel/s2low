@@ -2,6 +2,7 @@
 
 namespace S2lowLegacy\Model;
 
+use Exception;
 use S2lowLegacy\Class\User;
 use S2lowLegacy\Lib\SQL;
 use S2lowLegacy\Lib\X509Certificate;
@@ -205,13 +206,21 @@ class UserSQL extends SQL
         return ($result[0] != $user_id);
     }
 
+    /**
+     * @deprecated 5.1.24 unused, deleted in 6.0
+     */
     public function fixCerticateFingerprint(X509Certificate $x509Certificate)
     {
         $result = $this->query("SELECT id,certificate FROM users ");
         $query = "UPDATE users SET certificate_hash = ? WHERE id=?";
         foreach ($result as $line) {
             if ($line['certificate']) {
-                $hash = $x509Certificate->getBase64Hash($line['certificate'], self::CERTIFICATE_FINGERPRINT_HASH_ALG);
+                try {
+                    $hash = $x509Certificate->getBase64Hash($line['certificate'], self::CERTIFICATE_FINGERPRINT_HASH_ALG);
+                } catch (Exception) {
+                    // One unreadable certificate must not stop the others from being fixed
+                    continue;
+                }
                 $this->query($query, $hash, $line['id']);
             }
         }
