@@ -236,7 +236,7 @@ services:
     mem_limit: 768M
 
   pdf-stamp:
-    image: registry.libriciel.fr/public/signature/pdf-stamp:4.1.21@sha256:4eba5a5359a3ada8694df4bb1419eb3f05ee58c15a2fdd6319d6e2dd99f592f7
+    image: registry.libriciel.fr/public/signature/pdf-stamp:4.1.22@sha256:32feb48fc8d9a6f0d4345183dc2d8de71855150dfba5b36195f87abbd49ae1ba
     restart: unless-stopped
     read_only: true
     cap_drop:
